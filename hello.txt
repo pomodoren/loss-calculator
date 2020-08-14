@@ -1,1 +1,2 @@
-hello world, how is everything? foo
+Welcome to our loss calculator!
+
