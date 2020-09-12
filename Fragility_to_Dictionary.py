@@ -24,5 +24,5 @@ for mappingItem in taxonomyToFragilitySource:
     if mappingItem[0] in taxonomyToFragilityMap:
     # implement your duplicate row handling here
         pass
-    taxonomyConversionDict[mappingItem[0]] = [mappingItem[1], gmDict[data[0][0]]]
-return(taxonomyConversionDict)
+    taxonomyToFragilityMap[mappingItem[0]] = [mappingItem[1], gmDict[data[0][0]]]
+return(taxonomyToFragilityMap)
