@@ -7,7 +7,7 @@ import csv
 import datetime
 import losslib
 
-def LossCalculatorWrap9(Result_path,fragilityFileDir,exposures_path,\
+def main(Result_path,fragilityFileDir,exposures_path,\
 taxonomy_conversion_path,shakemap_path,polygonSource_path,exposureType,method):
     # This function prepares the inputs and calls the functions needed.
     startTime = datetime.datetime.now()
