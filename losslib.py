@@ -5,70 +5,66 @@ import csv
 from scipy import interpolate
     
 def Get_Full_GMF(groundMotionField, lons, lats, method='linear'):
+    
     """     
     Returns ground-motion values using 2-dimensional interpolation for the
     given longitudes and latitudes. The deafult interpolation method is linear.
     
-    Input:
-    ------
-    - groundMotionField: contains locations and the ground-motion values of 
-    each location in the format of lon,lat,gmValueofType1,gmValueofType2,etc. 
-    Please note that if the groundMotionField contains values for more than one 
-    ground motion type, This function will do interpolation multiple times and 
-    each time using one of the gmValueTypes (Numpy nd-array of shape (m,n)) 
-    with the format as below. 
-    
-    [lon,lat,gmValueofType1,gmValueofType2...]
-    As an example:
-    [23.6875,38.3402777778,'PGA','SA(0.3)','SA(0.6)','SA(1.0)']
-    
-	Example extract:
-	>>> groundMotionField
-array([[2.289028e+01, 3.631806e+01, 4.822530e-03, 1.255729e-02,
-        8.736364e-03, 5.612176e-03],
-       [2.289028e+01, 3.632083e+01, 4.830462e-03, 1.257595e-02,
-        8.748890e-03, 5.619673e-03],
-       ...,
-       [2.410694e+01, 3.818194e+01, 4.961839e-02, 1.078893e-01,
-        7.710517e-02, 4.852522e-02]])
-	  
-     - lons: longitudes of the locations we want to interpolate over
-    (pandas.DataFrame(series) OR numpy-1darray of len a)
+    Input:    
+    ------  
+    - groundMotionField: (Numpy nd-array of shape(m,n); m records with long, 
+        lat, and n-2 gm-types)
+        contains locations and the ground-motion values of each location
+        in the format of lon, lat, gmValueofType1, gmValueofType2, ...,
+        gmValueofTypeN. 
+        Please note that if the groundMotionField contains values for 
+        more than one ground motion type, This function will do 
+        interpolation multiple times and each time using one of the 
+        gmValueTypes with the format as below:  
+        [lon, lat, gmValueofType1, gmValueofType2, ..., gmValueofTypeN]
+        As an example:
+        [23.6875,38.3402777778,'PGA','SA(0.3)','SA(0.6)','SA(1.0)']
+        Example extract:
+        >>> groundMotionField
+        array([
+            [2.289e+01, 3.631e+01, 4.822e-03, 1.255e-02, 8.736e-03, 5.612e-03],
+            [2.289e+01, 3.632e+01, 4.830e-03, 1.257e-02, 8.748e-03, 5.619e-03],
+            ...,
+            [2.410e+01, 3.818e+01, 4.961e-02, 1.078e-01, 7.710e-02, 4.852e-02]
+            ])
+	          
+    - lons: (pandas.DataFrame(series) OR numpy-1darray of len a)
+        longitudes of the locations we want to interpolate over.
+        Example extract:
+        >>> lons
+        23.6875 
+        ... 
+        24.0264 
 
-    Example extract:
-    >>> lons
-    23.687500
-    23.687500
-      ...    
-    24.026389
-    24.026389
+    - lats: (pandas.DataFrame(series) OR numpy-1darray of len a)		  
+        latitudes of the locations we want to interpolate over.
+        Example extract:
+        >>> lats
+        38.340278 
+        ...  
+        37.651389
 
-     - lats: latitudes of the locations we want to interpolate over
-    (pandas.DataFrame(series) OR numpy-1darray of len a)		  
-	
-	Example extract:
-	>>> lats
-    38.340278
-    38.340278
-      ...    
-    37.651389
-    37.651389
+    - method: (string), optional
+        {‘linear’, ‘nearest’, ‘cubic’}, optional'. Linear by default.
+         
+    Output:
+    -------
+    - fullGroundMotionField: (numpy-ndarray of shape(a,n))
+        an array of logitudes and latitudes along with their interpolated values
+        Example extract:
+        >>> fullGroundMotionField 
+        array([
+        [2.36e+01, 3.83e+01, 1.79e-01, 3.62e-01, 2.52e-01, 1.52e-01],
+        ...,
+        [2.40e+01, 3.76e+01, 2.03e-02, 4.61e-02, 3.07e-02, 1.81e-02]
+        ])
+    """
 
-    - method: {‘linear’, ‘nearest’, ‘cubic’}, optional'. Linear by default.
- 
-     Output:
-    ------ 
-    - fullGroundMotionField: an array of logitudes and latitudes along with 
-    their interpolated values (numpy-ndarray of shape(a,n))
- 
-    Example extract:
-    >>> fullGroundMotionField
-    array([[2.36875000e+01, 3.83402778e+01, 1.79051641e-01, 3.62318501e-01,
-            2.52607434e-01, 1.52471069e-01],
-           ...,
-           [2.40263889e+01, 3.76513889e+01, 2.03267876e-02, 4.61331339e-02,
-            3.06813504e-02, 1.81060137e-02]])
-    """ 
     # points_given: the input points for interpolation 
     points_given = np.vstack((groundMotionField[:,0], groundMotionField[:,1]))\
     .transpose()
@@ -103,44 +99,40 @@ def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
 
     Input:
     ------
-    - gmDict: dictionary (key: ground-motion type; value: column number in the 
-    ground-motion field file)
+    - gmDict: (dictionary)
+        key: ground-motion type; value: column number in the ground-motion 
+        field file
+        Example extract:
+        >>> gmDict
+        {'PGA': 2, 'SA(0.3)': 3, 'SA(0.6)': 4, 'SA(1)': 5}
+        
+    - taxonomyToFragilitySource: (csv.reader)
+        taxonomy to fragility-function file map following the format:
+        [taxonomy_string, fragility-function_filename, 'weight'], [...]
+        Example file extract:
+        ['CR/LDUAL+CDM/HBET:6-/11.0', 'CR_LDUAL-DUM_H6', '1']
+        ['CR/LDUAL+CDM/HBET:6-/5.0', 'CR_LDUAL-DUL_H6', '1']
+        ['CR/LDUAL+CDM/HBET:6-/SOS/11.0', 'CR_LDUAL-DUL_H6', '1']
+        ...
 
-    Example extract:
-    >>> gmDict
-    {'PGA': 2, 'SA(0.3)': 3, 'SA(0.6)': 4, 'SA(1.0)': 5, 'SA(1)': 5}
-    
-    
-    - taxonomyToFragilitySource: taxonomy to fragility-function file map
-     (csv.reader ) following the format:
-
-    [taxonomy_string, fragility-function_filename, 'weight'], [...]
-
-    Example file extract:
-    ['CR/LDUAL+CDM/HBET:6-/11.0', 'CR_LDUAL-DUM_H6', '1']
-    ['CR/LDUAL+CDM/HBET:6-/5.0', 'CR_LDUAL-DUL_H6', '1']
-    ['CR/LDUAL+CDM/HBET:6-/SOS/11.0', 'CR_LDUAL-DUL_H6', '1']
-    ...
-
-    - fragilityFileDir: directory of fragility-function files
-    
-    Example extract:
-    >>> fragilityFileDir
-    '/home/laptop/fragilities'
+    - fragilityFileDir: (string)
+        directory of fragility-function files
+        Example extract:
+        >>> fragilityFileDir
+        '/home/laptop/fragilities'
 
 
     Output:
     ------
-    - taxonomyToFragilityMap: Dictionary containing the taxonomy to fragility 
-    function map considering the ground-motion types. It follows the format:
-
-    {taxonomy_string: [fragility-function_filename, column of 
-    ground-motion_type in ground-motion_field file]}
-
-    Example extract:
-    {'CR/LDUAL+CDM/HBET:6-/11.0': ['CR_LDUAL-DUM_H6', 4],
-     'CR/LDUAL+CDM/HBET:6-/5.0': ['CR_LDUAL-DUL_H6', 4],
-     'CR/LDUAL+CDM/HBET:6-/SOS/11.0': ['CR_LDUAL-DUL_H6', 4], ... }
+    - taxonomyToFragilityMap: (Dictionary) 
+        containing the taxonomy to fragility function map considering the 
+        ground-motion types. It follows the format:
+        {taxonomy_string: [fragility-function_filename, column of 
+        ground-motion_type in ground-motion_field file]}
+        Example extract:
+        {'CR/LDUAL+CDM/HBET:6-/11.0': ['CR_LDUAL-DUM_H6', 4],
+         'CR/LDUAL+CDM/HBET:6-/5.0': ['CR_LDUAL-DUL_H6', 4],
+         'CR/LDUAL+CDM/HBET:6-/SOS/11.0': ['CR_LDUAL-DUL_H6', 4], ... }
     """
 
     # Prepare return variable
@@ -164,55 +156,163 @@ def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
     return(taxonomyToFragilityMap)
 
 
-def get_PoEs(fragility_function, gm_value):
+def OriginId_to_Polygon(PolygonSource, exposureType):
     """
-    This function interpolates PoE values (for slight,moderate,extensive and 
-    complete damages. Lines 2, 3, 4 and 5 of the fragility function), 
-    considering the ground-motion value (in the first line of the fragility 
-    function).
-    
+    Creates a dictionary of Origin-ids and their polygons. 
+    The input map 'PolygonSource' contains the mapping for each 
+    Origin-id to a polygon along with its Cell-id if it's an OBM polygon source
+    as the 'OriginIdToPolygonMap'. 
+
     Input:
-    ------
-    - gm_value : value of the ground-motion.(Either int or float) 
-    - fragility_function: An array with first lines indicating intensity 
-    measure levels,slight damages,moderate damages,extensive damages and 
-    complete damages in order. (Numpy nd-array of shape (5,100) in our case.) 
+    ------ 
+    - exposureType: (string) 
+    	Either 'OBM' or 'cell'
+    	
+    - PolygonSource: (csv.reader)
+        Origin-id to polygons file map with semicolon as the delimiter, 
+        following the format:
+        ['OriginID'; 'Polygon'; 'cell_ID']. 'cell_ID' would only be available if
+        your input polygon belongs to the OBM data(single buildings). 'cell_ID' 
+        here points to the cell that contains the polygon. 
+        Example extract:
+        
+        if you have cell polygon source:
+        >>> PolygonSource
+        cell_2410244527;POLYGON ((23.6861 38.3389, 
+        23.6889 38.3389, 23.6889 38.34167, 
+        23.6861 38.3417, 23.6861 38.3389))
+        cell_2410244528;POLYGON ((23.6889 38.3389, 
+        23.6916 38.3389, 23.6916 38.3416, 
+        23.6889 38.3416, 23.6889 38.3389))
+        ...
     
-    Example extract:
-    >>> fragility_function
-    array([[5.000000e-02, 5.217900e-02, 5.445400e-02, 5.682700e-02,
-        5.930400e-02, 6.188900e-02, 6.458700e-02, 6.740200e-02,
+        if you have OBM polygon source:  
+        >>> PolygonSource
+        OSM_517924352;POLYGON((2641289.2688 4582010.1248,2641299.6772 
+        4582007.1292,2641304.1745 4582019.8887,2641294.4229 
+        4582023.4778,2641291.5175 4582013.4736,2641290.5490 
+        4582013.8551,2641289.2688 4582010.1248));cell_2425278141
+        OSM_452860266;POLYGON((2647123.74 4559674.98,2647130.88 4559680.21,
+        2647136 4559673.23,2647138.57 4559675.12,2647143.21 4559668.8,2647133.5 
+        4559661.68,2647123.74 4559674.98));cell_2432665360
         ...
-        3.004239e+00, 3.135186e+00, 3.271841e+00, 3.414451e+00],
-       [0.000000e+00, 0.000000e+00, 0.000000e+00, 0.000000e+00,
-        0.000000e+00, 0.000000e+00, 0.000000e+00, 0.000000e+00,
-        ...
-        7.572240e-01, 7.797630e-01, 8.010520e-01, 8.210500e-01,
-        8.397340e-01, 8.570950e-01, 8.731380e-01, 8.878820e-01],
-       [0.000000e+00, 0.000000e+00, 0.000000e+00, 0.000000e+00,
-        ...
-        3.827660e-01, 4.112880e-01, 4.402870e-01, 4.696100e-01],
-       [0.000000e+00, 0.000000e+00, 0.000000e+00, 0.000000e+00,
-        ...
-        1.812150e-01, 2.013660e-01, 2.228030e-01, 2.454840e-01],
-       [0.000000e+00, 0.000000e+00, 0.000000e+00, 0.000000e+00,
-        ...
-        9.403000e-02, 1.070540e-01, 1.213310e-01, 1.368970e-01]])
+
+        please note that it doesn't matter if your input polygonSource has more 
+        columns than needed. But the first columns should be as sited above.
+        The first column does not necessarily have to start with OSM or cell. It
+        only needs to have the same format as this column has in the exposure 
+        file. 
+
     
     Output:
     ------
-    - PoEs: A list with element as probabilities of exceedance. 
+    - OriginIdToPolygonMap: (Dictionary)
+        contains the origin-id to polygons items.
+        (If the polygons show single buildings, the dictionary also considers 
+        their cell-IDs ) following the format below:
     
-    Example extract: 
-    >>> PoEs
-    [1, 5.6318317919292305e-06, 0.0, 0.0, 0.0]
-    
-    - PoOs: A list with element as probabilities of occurence. 
-    
-    Example extract:
-    >>> PoOs
-    [0.9999943681682081, 5.6318317919292305e-06, 0.0, 0.0, 0.0]
+        When polygons define cells:
+        {OriginID_string: [Polygon]}
 
+        Example extract:
+        >>> OriginIdToPolygonMap
+        {'cell_2410244527': 'POLYGON ((23.6861 38.33889, 
+        23.6889 38.3389, 23.6889 38.3416, 
+        23.6861 38.3416, 23.6861 38.3389))'
+        ,'cell_2410244528': 'POLYGON ((23.6889 38.3389, 
+        23.6916 38.3389, 23.6916 38.3416, 
+        23.6889 38.3416, 23.6889 38.3389))',
+         ... }
+
+
+        In case the polygons define buildings:
+        {OriginID_string: [Polygon, CellID]}
+
+        Example extract:
+        >>> OriginIdToPolygonMap
+        {'OSM_517924352': ['POLYGON((2641289.2688 4582010.1248,
+        2641299.6772 4582007.1292,2641304.1745 4582019.8887,
+        2641294.4229 4582023.4778,2641291.5175 4582013.4736,
+        2641290.5490 4582013.8551,2641289.2688 4582010.1248))', 
+        'cell_2425278141'],
+        'OSM_452860266': ['POLYGON((2647123.74 4559674.98,2647130.88 4559680.21,
+        2647136 4559673.23,2647138.57 4559675.12,2647143.21 4559668.8,
+        2647133.5 4559661.68 ,2647123.74 4559674.98))', 'cell_2432665360'], ...}
+    
+    
+    Please Note that the first columns of the polygonSource does not have to 
+    have the same format as either "OSM_517924352" or "cell_2410244527", but 
+    the id have to have the same format as "origin_id" column of the exposure 
+    input file.
+    """
+    # Prepare return variable
+    OriginIdToPolygonMap = {}
+    # to know if the polygons refers to single buildings instead of cells. 
+    # In this case we need to also know the cell_ID that this building polygon
+    # is located in.
+    if exposureType == 'OBM':
+        # Loop through the originId_to_polygon map
+        for polygonMappingItem in PolygonSource:
+            # Check if already one polygon for a given OriginId has been 
+            # selected.
+            if polygonMappingItem[0] in OriginIdToPolygonMap:
+                # Ignore the additional polygon to keep everything unambiguous
+                pass
+            # Create the entry in the extended map with adding the cell-ID that
+            # the building belongs to ('polygonMappingItem[2]')
+            OriginIdToPolygonMap[polygonMappingItem[0]] = \
+            [polygonMappingItem[1], polygonMappingItem[2]]
+    else:
+        for polygonMappingItem in PolygonSource:
+            if polygonMappingItem[0] in OriginIdToPolygonMap:
+             # implement your duplicate row(polygonMappingItem) handling here
+                pass
+            OriginIdToPolygonMap[polygonMappingItem[0]] = polygonMappingItem[1]			
+    return(OriginIdToPolygonMap)
+
+
+def get_PoEs(fragility_function, gm_value):
+    """
+    This function interpolates PoE values (for slight,moderate,extensive and 
+    complete damages (Lines 2, 3, 4 and 5 of the fragility function 
+    respectively)), considering the ground-motion value (in the first line of 
+    the fragility function).
+    
+    Input:
+    ------
+    - gm_value : (int OR float) 
+        value of the ground-motion.
+        Example extract:
+        >>> gm_value
+            2.152E-02
+        
+    - fragility_function: (Numpy nd-array of shape (5,100) in our case; 
+        An array of 5 records with values of Intensity measure levels, values 
+        of slight, moderate, extensive and complete damage probabilities of 
+        exceedance, as the first to 5th records respectively.) 
+        Example extract:
+        >>> fragility_function
+        array([
+            [5.0e-02, 5.2-02, 5.4-02, 5.6e-02, ..., 3.414451e+00],
+            [0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, ..., 8.878820e-01],
+            [0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, ..., 4.696100e-01],
+            [0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, ..., 2.454840e-01],
+            [0.0e+00, 0.0e+00, 0.0e+00, 0.0e+00, ..., 1.368970e-01]
+            ])
+    
+    Output:
+    ------
+    - PoEs: (list)
+        A list with element as probabilities of exceedance. 
+        Example extract: 
+        >>> PoEs
+        [0.73, 0.52, 0.32, 0.18]
+    
+    - PoOs: (list)
+        A list with element as probabilities of occurence. 
+        Example extract:
+        >>> PoOs
+        [0.27, 0.21, 0.2 , 0.14, 0.18]
     """
     # Define and extract intensity measure level values, slight, moderate, 
     # extensive and complete damage probabilities of exceedance from the 
