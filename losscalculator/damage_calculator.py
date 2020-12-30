@@ -32,7 +32,8 @@ def get_exposure_per_tile(
 
     def write_asset_to_file(file_name, list_of_elem):
         """This function writes a list (list_of_elem) to a file (file_name)"""
-        # Open the file to write the lists to. a+ gives the possibility of reading and writing if file exists and creating it if it doesn't.
+        # Open the file to write the lists to. a+ gives the possibility of reading and
+        # writing if file exists and creating it if it doesn't.
         with open(file_name, "a+", newline="") as write_obj:
             csv_writer = csv.writer(write_obj)
             csv_writer.writerow(list_of_elem)
@@ -128,7 +129,11 @@ def get_exposure_per_tile(
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
-        description="This program computes the probabilities of occurence of different damage states for a scenario earthquake, given a ground-motion field for the area, an exposure model representing the assets in the region of interest and fragility functions that show the probability of exceeding a set of damage states, given an intensity measure level."
+        description="This program computes the probabilities of occurence of different "
+        + "damage states for a scenario earthquake, given a ground-motion field "
+        + "for the area, an exposure model representing the assets in the region "
+        + "of interest and fragility functions that show the probability of "
+        + "exceeding a set of damage states, given an intensity measure level."
     )
     parser.add_argument(
         "-m",
@@ -137,7 +142,9 @@ if __name__ == "__main__":
         type=str,
         default="linear",
         choices=["linear", "cubic", "nearest"],
-        help="method used to interpolate the input ground-motion values over all the exposure locations (asset locations). Options: [‘linear’, ‘nearest’, ‘cubic’] (default set to linear)",
+        help="method used to interpolate the input ground-motion values over all "
+        + "the exposure locations (asset locations). "
+        + "Options: [‘linear’, ‘nearest’, ‘cubic’] (default set to linear)",
     )
     parser.add_argument(
         "-x",
@@ -146,35 +153,41 @@ if __name__ == "__main__":
         type=str,
         default="cell",
         choices=["cell", "building"],
-        help="exposure type. 'cell' if your assets belong to a tile and 'building' if your assets are buildings. Options = [‘cell’, ‘building’] (default set to cell)",
+        help="exposure type. 'cell' if your assets belong to a tile and 'building' if "
+        + "your assets are buildings. Options = [‘cell’, ‘building’] (default set to cell)",
     )
     parser.add_argument(
         "-f",
         "--fragility-pathname",
         required=True,
         type=str,
-        help="path to the directory that includes all the fragility csv file functions (Required)",
+        help="path to the directory that includes all the fragility csv file functions "
+        + "(Required)",
     )
     parser.add_argument(
         "-t",
         "--taxonomy-conversion-filepath",
         required=True,
         type=str,
-        help="path to the file that includes the taxonomy names and their respective fragility function names (Required)",
+        help="path to the file that includes the taxonomy names and their respective "
+        + "fragility function names (Required)",
     )
     parser.add_argument(
         "-g",
         "--shakemap-filepath",
         required=True,
         type=str,
-        help="path to the ground-motion values file. This file should include all the intensity measure types that you have in your fragility functions (Required)",
+        help="path to the ground-motion values file. This file should include all the "
+        + " intensity measure types that you have in your fragility functions (Required)",
     )
     parser.add_argument(
         "-c",
         "--cellIdSource-filepath",
         required=True,
         type=str,
-        help="path to the file that includes all the unique cell-ids you have in your exposure file (same as the origin-ids of the cell parts of the exposure files or simpy cell-ids) (Required)",
+        help="path to the file that includes all the unique cell-ids you have in your "
+        + "exposure file (same as the origin-ids of the cell parts of the exposure "
+        + "files or simpy cell-ids) (Required)",
     )
     parser.add_argument(
         "-e",
@@ -188,7 +201,11 @@ if __name__ == "__main__":
         "--polygonSource-filepath",
         required=True,
         type=str,
-        help="path to the file that includes the origin-ids of either your tiles (in case exposure-type = 'cell'. As an example of the origin-id: cell_92258412) or the buildings (in case exposure-type = 'building'. As an example of the origin-id: OSM_529613252) and their respective polygons. (Required)",
+        help="path to the file that includes the origin-ids of either your tiles "
+        + "(in case exposure-type = 'cell'. As an example of the origin-id: "
+        + "cell_92258412) "
+        + "or the buildings (in case exposure-type = 'building'. As an example of the "
+        + "origin-id: OSM_529613252) and their respective polygons. (Required)",
     )
     parser.add_argument(
         "-r",
@@ -196,14 +213,16 @@ if __name__ == "__main__":
         required=False,
         type=str,
         default="damage_result.gpkg",
-        help="path to the file that we want to write the results to (default set to damage_result.gpkg)",
+        help="path to the file that we want to write the results to (default set to"
+        + "damage_result.gpkg) ",
     )
     parser.add_argument(
         "-o",
         "--overwrite-result-file",
         required=False,
         action="store_true",
-        help="to overwrite the existing result file if this option is mentioned in the command line",
+        help="to overwrite the existing result file if this option is mentioned in "
+        + "the command line",
     )
     args = parser.parse_args()
 
@@ -220,9 +239,11 @@ if __name__ == "__main__":
     overwrite_result_file = args.overwrite_result_file
 
     if os.path.exists(result_filepath):
-        if overwrite_result_file == False:
+        if not overwrite_result_file:
             raise ValueError(
-                "result_filepath exists. Choose another name or use --overwrite_result_file set to True if you want to overwrite the results."
+                "result_filepath exists. Choose another name or use "
+                + "--overwrite_result_file set to True if you want to "
+                + "overwrite the results."
             )
         else:
             os.remove(result_filepath)
