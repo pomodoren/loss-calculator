@@ -6,7 +6,7 @@ import csv
 import losslib
 import os
 import argparse
-from damagecalculator_tile_version import damageCalculator_TileVersion
+from damage_calculator_tile_version import damageCalculator_TileVersion
 import os
 
 
