@@ -1,4 +1,4 @@
-SOURCES=losscalculator
+SOURCES=losscalculator setup.py
 LENGTH=96
 
 check: $(SOURCES)
