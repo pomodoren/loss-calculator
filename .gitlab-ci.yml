@@ -14,13 +14,13 @@ before_script:
   - virtualenv venv
   - source venv/bin/activate
   - pip3 install .
-  # - pip3 install .[tests]
+  - pip3 install .[tests]
 
 linters:
   script:
     - pip3 install .[linters]
     - make check
 
-#tests:
-#  script:
-#    - pytest tests
+tests:
+  script:
+    - pytest tests
