@@ -1,0 +1,13 @@
+*.pyc
+*.log
+*.pkl
+*.egg-info
+Pipfile
+Pipfile.lock
+
+__pycache__
+.cache
+
+build
+dist
+env
