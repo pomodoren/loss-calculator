@@ -174,28 +174,28 @@ def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
     return taxonomyToFragilityMap
 
 
-def OriginId_to_Polygon(PolygonSource, exposureType):
+def origin_id_to_geometry(geometry_source, exposureType):
     """
     Creates a dictionary of Origin-ids and their polygons.
-    The input map 'PolygonSource' contains the mapping for each
-    Origin-id to a polygon along with its Cell-id if it's an OBM polygon source
-    as the 'OriginIdToPolygonMap'.
+    The input map 'geometry_source' contains the mapping for each
+    Origin-id to a polygon along with its Cell-id if it's an OBM geometry source
+    as the 'origin_id_to_geometry_map'.
 
     Input:
     ------
     - exposureType: (string)
         Either 'OBM' or 'cell'
 
-    - PolygonSource: (csv.reader)
-        Origin-id to polygons file map with semicolon as the delimiter,
+    - geometry_source: (csv.reader)
+        Origin-id to geometry file map with semicolon as the delimiter,
         following the format:
-        ['OriginID'; 'Polygon'; 'cell_ID']. 'cell_ID' would only be available if
-        your input polygon belongs to the OBM data(single buildings). 'cell_ID'
-        here points to the cell that contains the polygon.
+        ['OriginID'; 'geometry'; 'cell_ID']. 'cell_ID' would only be available if
+        your input geometry belongs to the OBM data(single buildings). 'cell_ID'
+        here points to the cell that contains the geometry.
         Example extract:
 
-        if you have cell polygon source:
-        >>> PolygonSource
+        if you have cell geometry source:
+        >>> geometry_source
         cell_2410244527;POLYGON ((23.6861 38.3389,
         23.6889 38.3389, 23.6889 38.34167,
         23.6861 38.3417, 23.6861 38.3389))
@@ -204,8 +204,8 @@ def OriginId_to_Polygon(PolygonSource, exposureType):
         23.6889 38.3416, 23.6889 38.3389))
         ...
 
-        if you have OBM polygon source:
-        >>> PolygonSource
+        if you have OBM geometry source:
+        >>> geometry_source
         OSM_517924352;POLYGON((2641289.2688 4582010.1248,2641299.6772
         4582007.1292,2641304.1745 4582019.8887,2641294.4229
         4582023.4778,2641291.5175 4582013.4736,2641290.5490
@@ -215,7 +215,7 @@ def OriginId_to_Polygon(PolygonSource, exposureType):
         4559661.68,2647123.74 4559674.98));cell_2432665360
         ...
 
-        please note that it doesn't matter if your input polygonSource has more
+        please note that it doesn't matter if your input geometry_source has more
         columns than needed. But the first columns should be as sited above.
         The first column does not necessarily have to start with OSM or cell. It
         only needs to have the same format as this column has in the exposure
@@ -224,16 +224,16 @@ def OriginId_to_Polygon(PolygonSource, exposureType):
 
     Output:
     ------
-    - OriginIdToPolygonMap: (Dictionary)
+    - origin_id_to_geometry_map: (Dictionary)
         contains the origin-id to polygons items.
-        (If the polygons show single buildings, the dictionary also considers
+        (If the geometry show single buildings, the dictionary also considers
         their cell-IDs ) following the format below:
 
-        When polygons define cells:
-        {OriginID_string: [Polygon]}
+        When geometry defines cells:
+        {OriginID_string: [geometry]}
 
         Example extract:
-        >>> OriginIdToPolygonMap
+        >>> origin_id_to_geometry_map
         {'cell_2410244527': 'POLYGON ((23.6861 38.33889,
         23.6889 38.3389, 23.6889 38.3416,
         23.6861 38.3416, 23.6861 38.3389))'
@@ -243,11 +243,11 @@ def OriginId_to_Polygon(PolygonSource, exposureType):
          ... }
 
 
-        In case the polygons define buildings:
-        {OriginID_string: [Polygon, CellID]}
+        In case the geometry defines buildings:
+        {OriginID_string: [geometry, CellID]}
 
         Example extract:
-        >>> OriginIdToPolygonMap
+        >>> origin_id_to_geometry_map
         {'OSM_517924352': ['POLYGON((2641289.2688 4582010.1248,
         2641299.6772 4582007.1292,2641304.1745 4582019.8887,
         2641294.4229 4582023.4778,2641291.5175 4582013.4736,
@@ -258,37 +258,37 @@ def OriginId_to_Polygon(PolygonSource, exposureType):
         2647133.5 4559661.68 ,2647123.74 4559674.98))', 'cell_2432665360'], ...}
 
 
-    Please Note that the first columns of the polygonSource does not have to
+    Please Note that the first columns of the geometry_source does not have to
     have the same format as either "OSM_517924352" or "cell_2410244527", but
     the id have to have the same format as "origin_id" column of the exposure
     input file.
     """
     # Prepare return variable
-    OriginIdToPolygonMap = {}
-    # to know if the polygons refers to single buildings instead of cells.
-    # In this case we need to also know the cell_ID that this building polygon
+    origin_id_to_geometry_map = {}
+    # to know if the geometry refers to single buildings instead of cells.
+    # In this case we need to also know the cell_ID that this building geometry
     # is located in.
     if exposureType == "OBM":
-        # Loop through the originId_to_polygon map
-        for polygonMappingItem in PolygonSource:
-            # Check if already one polygon for a given OriginId has been
+        # Loop through the origin_id_to_geometry map
+        for geometry_mapping_item in geometry_source:
+            # Check if already one geometry for a given OriginId has been
             # selected.
-            if polygonMappingItem[0] in OriginIdToPolygonMap:
-                # Ignore the additional polygon to keep everything unambiguous
+            if geometry_mapping_item[0] in origin_id_to_geometry_map:
+                # Ignore the additional geometry to keep everything unambiguous
                 pass
             # Create the entry in the extended map with adding the cell-ID that
-            # The building belongs to ('polygonMappingItem[2]')
-            OriginIdToPolygonMap[polygonMappingItem[0]] = [
-                polygonMappingItem[1],
-                polygonMappingItem[2],
+            # The building belongs to ('geometry_mapping_item[2]')
+            origin_id_to_geometry_map[geometry_mapping_item[0]] = [
+                geometry_mapping_item[1],
+                geometry_mapping_item[2],
             ]
     else:
-        for polygonMappingItem in PolygonSource:
-            if polygonMappingItem[0] in OriginIdToPolygonMap:
-                # Implement your duplicate row(polygonMappingItem) handling here
+        for geometry_mapping_item in geometry_source:
+            if geometry_mapping_item[0] in origin_id_to_geometry_map:
+                # Implement your duplicate row(geometry_mapping_item) handling here
                 pass
-            OriginIdToPolygonMap[polygonMappingItem[0]] = polygonMappingItem[1]
-    return OriginIdToPolygonMap
+            origin_id_to_geometry_map[geometry_mapping_item[0]] = geometry_mapping_item[1]
+    return origin_id_to_geometry_map
 
 
 def get_PoEs(fragility_function, gm_value):

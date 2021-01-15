@@ -30,7 +30,7 @@ def damageCalculator_TileVersion(
     exposures,
     taxonomy_conversion_path,
     shakemap_path,
-    polygonSource_path,
+    geometry_source_path,
     exposureType="cell",
     method="linear",
 ):
@@ -104,11 +104,11 @@ def damageCalculator_TileVersion(
         >>> shakemap_path
         "/home/TileCalculations/shakemap1381_2.csv"
 
-    - polygonSource_path: (str)
-        Address to the file including the origin-ids and thir respecive polygons
+    - geometry_source_path: (str)
+        Address to the file including the origin-ids and their respecive polygons
         (Could be whether each tile oan OSM building).
         Example extract:
-        >>> polygonSource_path
+        >>> geometry_source_path
         "/home/TileCalculations
         /M008_exposure_Attica_GDE_visual_v001_sat_27f_by_cell_reOrder.csv"
 
@@ -123,7 +123,7 @@ def damageCalculator_TileVersion(
     - Result_path: (arrays written to file)
         file containing the damage elements for each asset of the exposure.
         Example extract of the result file:
-        polygon,,origin_id,,asset_id,,lon,,lat,,taxonomy,,gmfValue,,PoEs,,PoOs,,
+        geometry,,origin_id,,asset_id,,lon,,lat,,taxonomy,,gmfValue,,PoEs,,PoOs,,
         tot_num_buildings,,structural_No-damage,,structural_Slight,,structural_Moderate,,
         structural_Extensive,,structural_Complete
         "POLYGON ((23.68611111111113 38.3388888888889, 23.6888888888889 38.3388888888889,
@@ -145,9 +145,9 @@ def damageCalculator_TileVersion(
     taxonomyToFragilitySource = csv.reader(open(taxonomy_conversion_path))
     # Skip the header
     next(taxonomyToFragilitySource, None)
-    PolygonSource = csv.reader(open(polygonSource_path), delimiter=";")
+    geometry_source = csv.reader(open(geometry_source_path), delimiter=";")
     # Skip the header
-    next(PolygonSource, None)
+    next(geometry_source, None)
 
     # Read each column of the input "exposure"
     taxonomies = exposures.taxonomy
@@ -173,9 +173,9 @@ def damageCalculator_TileVersion(
     taxonomyToFragilityMap = losslib.Taxonomy_to_Fragility(
         gmDict, taxonomyToFragilitySource, fragilityFileDir
     )
-    # Calling the function "OriginId_to_Polygon" to get a dictionary with keys as the origin_id
-    # and the value as the respective polygon.
-    OriginIdToPolygonMap = losslib.OriginId_to_Polygon(PolygonSource, exposureType)
+    # Calling the function "origin_id_to_geometry" to get a dictionary with keys as the
+    # origin_id and the value as the respective polygon.
+    origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposureType)
     # Define number of columns that contain the data in the fragiliy function files.
     cls = range(1, 101)
     # Just a trick to have multiple commas between each result element, since we do
@@ -194,9 +194,9 @@ def damageCalculator_TileVersion(
         # building is located in, referred as "RespectiveCellid" and the polygon of
         # the buiding.
         if exposureType == "OBM":
-            [polygon, RespectiveCellid] = OriginIdToPolygonMap[origin_id]
+            [geometry, RespectiveCellid] = origin_id_to_geometry_map[origin_id]
         else:
-            polygon = OriginIdToPolygonMap[origin_id]
+            geometry = origin_id_to_geometry_map[origin_id]
 
         # Read fragility functions as numpy arrays.
         fragility_function = np.loadtxt(
@@ -218,7 +218,7 @@ def damageCalculator_TileVersion(
         # Append results
         if exposureType == "OBM":
             arr0 = [
-                polygon,
+                geometry,
                 "",
                 origin_id,
                 "",
@@ -242,7 +242,7 @@ def damageCalculator_TileVersion(
             ]
         else:
             arr0 = [
-                polygon,
+                geometry,
                 "",
                 origin_id,
                 "",

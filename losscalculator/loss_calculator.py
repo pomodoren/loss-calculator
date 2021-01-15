@@ -31,7 +31,7 @@ def main(
     exposures_path,
     taxonomy_conversion_path,
     shakemap_path,
-    polygonSource_path,
+    geometry_source_path,
     exposureType,
     method,
 ):
@@ -46,8 +46,8 @@ def main(
     groundMotionField = np.loadtxt(shakemap_path, delimiter=",", skiprows=1)
     taxonomyToFragilitySource = csv.reader(open(taxonomy_conversion_path))
     next(taxonomyToFragilitySource, None)
-    PolygonSource = csv.reader(open(polygonSource_path), delimiter=";")
-    next(PolygonSource, None)
+    geometry_source = csv.reader(open(geometry_source_path), delimiter=";")
+    next(geometry_source, None)
 
     # Read Columns
     taxonomies = exposures.taxonomy
@@ -66,7 +66,7 @@ def main(
 
     if exposureType == "OBM":
         title = [
-            "polygon",
+            "geometry",
             "",
             "origin_id",
             "",
@@ -101,7 +101,7 @@ def main(
 
     else:
         title = [
-            "polygon",
+            "geometry",
             "",
             "origin_id",
             "",
@@ -140,7 +140,7 @@ def main(
     taxonomyToFragilityMap = losslib.Taxonomy_to_Fragility(
         gmDict, taxonomyToFragilitySource, fragilityFileDir
     )
-    OriginIdToPolygonMap = losslib.OriginId_to_Polygon(PolygonSource, exposureType)
+    origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposureType)
     # Number of columns that contain the data in the fragiliy function files
     cls = range(1, 101)
     a = [0, 2, 4, 6, 8]
@@ -153,9 +153,9 @@ def main(
         asset_id = assetids[asset]
         origin_id = originids[asset]
         if exposureType == "OBM":
-            [polygon, relativeCellid] = OriginIdToPolygonMap[origin_id]
+            [polygon, relativeCellid] = origin_id_to_geometry_map[origin_id]
         else:
-            polygon = OriginIdToPolygonMap[origin_id]
+            polygon = origin_id_to_geometry_map[origin_id]
 
         # Find new taxonomy names
         fragility_function = np.loadtxt(

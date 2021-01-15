@@ -35,7 +35,7 @@ Defines the pathname of the directory with all fragility-function files.
 
 Defines the filepath of the ground-motion field.
 
-`-p`, `--polygonSource-filepath=filepath`
+`-p`, `--geometry=filepath`
 
 Defines the filepath of the polygon definitions.
 

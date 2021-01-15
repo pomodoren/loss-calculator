@@ -31,7 +31,7 @@ def get_exposure_per_tile(
     fragility_pathname,
     taxonomy_conversion_filepath,
     shakemap_filepath,
-    polygonSource_filepath,
+    geometry_source_filepath,
     cellIdSource_filepath,
     exposure_type="cell",
     interpolation_method="linear",
@@ -137,7 +137,7 @@ def get_exposure_per_tile(
             exposure_per_tile,
             taxonomy_conversion_filepath,
             shakemap_filepath,
-            polygonSource_filepath,
+            geometry_source_filepath,
             exposure_type,
             interpolation_method,
         )
@@ -215,7 +215,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "-p",
-        "--polygons",
+        "--geometry",
         required=True,
         type=str,
         help="path to the file that includes the origin-ids of either your tiles "
@@ -251,7 +251,7 @@ if __name__ == "__main__":
     shakemap_filepath = args.ground_motion_field
     cellIdSource_filepath = args.cell_ids
     exposure_filepath = args.exposure
-    polygonSource_filepath = args.polygons
+    geometry_source_filepath = args.geometry
     result_filepath = args.results
     overwrite_result_file = args.overwrite
 
@@ -270,7 +270,7 @@ if __name__ == "__main__":
         fragility_pathname,
         taxonomy_conversion_filepath,
         shakemap_filepath,
-        polygonSource_filepath,
+        geometry_source_filepath,
         cellIdSource_filepath,
         exposure_type,
         interpolation_method,

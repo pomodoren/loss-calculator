@@ -57,7 +57,7 @@ def AddRespectiveCellIdToOBMExposureFiles(exposureFile_path, OSMSource_path, Res
     OSMIdToCellId = {}
     for MappingItem in OSMSource:
         if MappingItem[0] in OSMIdToCellId:
-            # Ignore the additional polygon to keep everything unambiguous
+            # Ignore the additional geometry to keep everything unambiguous
             pass
         OSMIdToCellId[MappingItem[0]] = MappingItem[2]
 
