@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2020:
-#  Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
+# Copyright (c) 2020-2021:
+#   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License as published by

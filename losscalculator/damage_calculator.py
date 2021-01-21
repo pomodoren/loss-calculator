@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2020:
-#  Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
+# Copyright (c) 2020-2021:
+#   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License as published by
@@ -19,11 +19,11 @@
 
 import numpy as np
 import pandas as pd
-import csv
 import losslib
 import os
 import argparse
 from damage_calculator_tile_version import damageCalculator_TileVersion
+import csv
 
 
 def get_exposure_per_tile(
@@ -46,84 +46,77 @@ def get_exposure_per_tile(
         ground_motion_field, lons_whole_area, lats_whole_area, interpolation_method
     )
     all_cell_ids = np.loadtxt(cellIdSource_filepath, dtype="str", skiprows=1)
-
-    def write_asset_to_file(file_name, list_of_elem):
-        """This function writes a list (list_of_elem) to a file (file_name)"""
-        # Open the file to write the lists to. a+ gives the possibility of reading and
-        # writing if file exists and creating it if it doesn't.
-        with open(file_name, "a+", newline="") as write_obj:
-            csv_writer = csv.writer(write_obj)
-            csv_writer.writerow(list_of_elem)
-
-    if exposure_type == "building":
-        title = [
-            "geometry",
-            "",
-            "origin_id",
-            "",
-            "RespectiveCellid",
-            "",
-            "asset_id",
-            "",
-            "lon",
-            "",
-            "lat",
-            "",
-            "taxonomy",
-            "",
-            "gm_value",
-            "",
-            "PoEs",
-            "",
-            "PoOs",
-            "",
-            "tot_num_buildings",
-            "",
-            "structural_no_damage",
-            "",
-            "structural_slight",
-            "",
-            "structural_moderate",
-            "",
-            "structural_extensive",
-            "",
-            "structural_complete",
-        ]
-        tile_id = "respectiveCellId"
-    else:
-        title = [
-            "geometry",
-            "",
-            "origin_id",
-            "",
-            "asset_id",
-            "",
-            "lon",
-            "",
-            "lat",
-            "",
-            "taxonomy",
-            "",
-            "gm_value",
-            "",
-            "PoEs",
-            "",
-            "PoOs",
-            "",
-            "tot_num_buildings",
-            "",
-            "structural_no_damage",
-            "",
-            "structural_slight",
-            "",
-            "structural_moderate",
-            "",
-            "structural_extensive",
-            "",
-            "structural_complete",
-        ]
-        tile_id = "origin_id"
-    write_asset_to_file(result_filepath, title)
+    with open(result_filepath, "a+", newline="") as write_obj:
+        csv_writer = csv.writer(write_obj)
+        if exposure_type == "building":
+            title = [
+                "geometry",
+                "",
+                "origin_id",
+                "",
+                "RespectiveCellid",
+                "",
+                "asset_id",
+                "",
+                "lon",
+                "",
+                "lat",
+                "",
+                "taxonomy",
+                "",
+                "gm_value",
+                "",
+                "PoEs",
+                "",
+                "PoOs",
+                "",
+                "num_buildings",
+                "",
+                "structural_no_damage",
+                "",
+                "structural_slight",
+                "",
+                "structural_moderate",
+                "",
+                "structural_extensive",
+                "",
+                "structural_complete",
+            ]
+            tile_id = "respectiveCellId"
+        else:
+            title = [
+                "geometry",
+                "",
+                "origin_id",
+                "",
+                "asset_id",
+                "",
+                "lon",
+                "",
+                "lat",
+                "",
+                "taxonomy",
+                "",
+                "gm_value",
+                "",
+                "PoEs",
+                "",
+                "PoOs",
+                "",
+                "num_buildings",
+                "",
+                "structural_no_damage",
+                "",
+                "structural_slight",
+                "",
+                "structural_moderate",
+                "",
+                "structural_extensive",
+                "",
+                "structural_complete",
+            ]
+            tile_id = "origin_id"
+            csv_writer.writerow(title)
 
     for i in range(all_cell_ids.shape[0]):
         cell_id = all_cell_ids[i]

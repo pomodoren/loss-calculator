@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2020:
-#  Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
+# Copyright (c) 2020-2021:
+#   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
 # under the terms of the GNU Affero General Public License as published by
@@ -33,39 +33,35 @@ def AddRespectiveCellIdToOBMExposureFiles(exposureFile_path, OSMSource_path, Res
     exposureSource = pd.read_csv(exposureFile_path)
     originids = exposureSource.origin_id
 
-    def append_list_as_row(file_name, list_of_elem):
-        with open(file_name, "a+", newline="") as write_obj:
-            csv_writer = csv.writer(write_obj)
-            csv_writer.writerow(list_of_elem)
+    with open(Result_path, "a+", newline="") as write_obj:
+        csv_writer = csv.writer(write_obj)
+        title = [
+            "id",
+            "lon",
+            "lat",
+            "taxonomy",
+            "number",
+            "structural",
+            "night",
+            "occupancy",
+            "admin_name",
+            "admin_ID",
+            "origin_id",
+            "respectiveCellId",
+        ]
+        csv_writer.writerow(title)
+        OSMIdToCellId = {}
+        for MappingItem in OSMSource:
+            if MappingItem[0] in OSMIdToCellId:
+                # Ignore the additional geometry to keep everything unambiguous
+                pass
+            OSMIdToCellId[MappingItem[0]] = MappingItem[2]
 
-    title = [
-        "id",
-        "lon",
-        "lat",
-        "taxonomy",
-        "number",
-        "structural",
-        "night",
-        "occupancy",
-        "admin_name",
-        "admin_ID",
-        "origin_id",
-        "respectiveCellId",
-    ]
-    append_list_as_row(Result_path, title)
-
-    OSMIdToCellId = {}
-    for MappingItem in OSMSource:
-        if MappingItem[0] in OSMIdToCellId:
-            # Ignore the additional geometry to keep everything unambiguous
-            pass
-        OSMIdToCellId[MappingItem[0]] = MappingItem[2]
-
-    for asset in range(exposureSource.shape[0]):
-        exposureArr = list(exposureSource.loc[asset])
-        origin_id = originids[asset]
-        respectiveCellId = OSMIdToCellId[origin_id]
-        exposureArr.append(respectiveCellId)
-        append_list_as_row(Result_path, exposureArr)
+        for asset_from_model in range(exposureSource.shape[0]):
+            asset_for_calculation = list(exposureSource.loc[asset_from_model])
+            origin_id = originids[asset_from_model]
+            respectiveCellId = OSMIdToCellId[origin_id]
+            asset_for_calculation.append(respectiveCellId)
+            csv_writer.writerow(asset_for_calculation)
 
     print("Execution time of the script", (datetime.datetime.now() - startTime))
