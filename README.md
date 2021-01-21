@@ -19,19 +19,19 @@ To run the program please call:
 
 ### Required Parameters
 
-`-c`, `--cellIdSource-filepath=filepath`
+`-c`, `--cell-ids=filepath`
 	
 Defines the filepath to the file with tile IDs.
 
-`-e`, `--exposure-filepath=filepath`
+`-e`, `--exposure=filepath`
 
 Defines the filepath to the exposure model file.
 
-`-f`, `--fragility-pathname=pathname`
+`-f`, `--fragilities=pathname`
 
 Defines the pathname of the directory with all fragility-function files.
 
-`-g`, `--shakemap-filepath=filepath`
+`-g`, `--ground-motion-field=filepath`
 
 Defines the filepath of the ground-motion field.
 
@@ -39,7 +39,7 @@ Defines the filepath of the ground-motion field.
 
 Defines the filepath of the polygon definitions.
 
-`-t`, `--taxonomy-conversion-filepath=filepath`
+`-t`, `--taxonomy-map=filepath`
 
 Defines the filepath to the taxonomy file.
 
@@ -49,7 +49,7 @@ Defines the filepath to the taxonomy file.
 
 Provides information on the inputs and terminates the program.
 
-`-m`, `--interpolation-method={linear, nearest, cubic}`
+`-i`, `--interpolation-method={linear, nearest, cubic}`
 
 Defines the method for interpolating ground-motion values. Default is `linear`.
 
@@ -57,7 +57,7 @@ Defines the method for interpolating ground-motion values. Default is `linear`.
 
 If set, an existing result file will be overwritten, otherwise the program will terminate.
 
-`-r`, `--result-filepath=filepath`
+`-r`, `--results=filepath`
 
 Defines the result filepath. Default is `damage_result.csv`.
 
