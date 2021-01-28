@@ -22,18 +22,20 @@ import csv
 import datetime
 
 
-def AddRespectiveCellIdToOBMExposureFiles(exposureFile_path, OSMSource_path, Result_path):
+def append_respective_cell_id_to_building_exposure(
+    exposure_filepath, building_to_cell_id_filepath, result_filepath
+):
 
     startTime = datetime.datetime.now()
     print(startTime)
 
-    OSMSource = csv.reader(open(OSMSource_path), delimiter=";")
-    next(OSMSource, None)
+    building_to_cell_id_source = csv.reader(open(building_to_cell_id_filepath), delimiter=";")
+    next(building_to_cell_id_source, None)
 
-    exposureSource = pd.read_csv(exposureFile_path)
-    originids = exposureSource.origin_id
+    exposure = pd.read_csv(exposure_filepath)
+    origin_ids = exposure.origin_id
 
-    with open(Result_path, "a+", newline="") as write_obj:
+    with open(result_filepath, "a+", newline="") as write_obj:
         csv_writer = csv.writer(write_obj)
         title = [
             "id",
@@ -47,21 +49,21 @@ def AddRespectiveCellIdToOBMExposureFiles(exposureFile_path, OSMSource_path, Res
             "admin_name",
             "admin_ID",
             "origin_id",
-            "respectiveCellId",
+            "respective_cell_id",
         ]
         csv_writer.writerow(title)
-        OSMIdToCellId = {}
-        for MappingItem in OSMSource:
-            if MappingItem[0] in OSMIdToCellId:
+        building_to_cell_id_map = {}
+        for mapping_item in building_to_cell_id_source:
+            if mapping_item[0] in building_to_cell_id_map:
                 # Ignore the additional geometry to keep everything unambiguous
                 pass
-            OSMIdToCellId[MappingItem[0]] = MappingItem[2]
+            building_to_cell_id_map[mapping_item[0]] = mapping_item[2]
 
-        for asset_from_model in range(exposureSource.shape[0]):
-            asset_for_calculation = list(exposureSource.loc[asset_from_model])
-            origin_id = originids[asset_from_model]
-            respectiveCellId = OSMIdToCellId[origin_id]
-            asset_for_calculation.append(respectiveCellId)
+        for asset_from_model in range(exposure.shape[0]):
+            asset_for_calculation = list(exposure.loc[asset_from_model])
+            origin_id = origin_ids[asset_from_model]
+            respective_cell_id = building_to_cell_id_map[origin_id]
+            asset_for_calculation.append(respective_cell_id)
             csv_writer.writerow(asset_for_calculation)
 
     print("Execution time of the script", (datetime.datetime.now() - startTime))

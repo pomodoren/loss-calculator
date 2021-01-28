@@ -30,9 +30,9 @@ def get_exposure_per_tile(
     exposure_filepath,
     fragility_pathname,
     taxonomy_conversion_filepath,
-    shakemap_filepath,
+    ground_motion_filepath,
     geometry_source_filepath,
-    cellIdSource_filepath,
+    cell_id_source_filepath,
     exposure_type="cell",
     interpolation_method="linear",
     result_filepath="damage_result.csv",
@@ -41,11 +41,11 @@ def get_exposure_per_tile(
     exposure = pd.read_csv(exposure_filepath)
     lons_whole_area = exposure.lon
     lats_whole_area = exposure.lat
-    ground_motion_field = np.loadtxt(shakemap_filepath, delimiter=",", skiprows=1)
-    full_ground_motion_field = losslib.Get_Full_GMF(
+    ground_motion_field = np.loadtxt(ground_motion_filepath, delimiter=",", skiprows=1)
+    full_ground_motion_field = losslib.get_full_GMF(
         ground_motion_field, lons_whole_area, lats_whole_area, interpolation_method
     )
-    all_cell_ids = np.loadtxt(cellIdSource_filepath, dtype="str", skiprows=1)
+    cell_ids = np.loadtxt(cell_id_source_filepath, dtype="str", skiprows=1)
     with open(result_filepath, "a+", newline="") as write_obj:
         csv_writer = csv.writer(write_obj)
         if exposure_type == "building":
@@ -54,7 +54,7 @@ def get_exposure_per_tile(
                 "",
                 "origin_id",
                 "",
-                "RespectiveCellid",
+                "respective_cell_id",
                 "",
                 "asset_id",
                 "",
@@ -82,7 +82,7 @@ def get_exposure_per_tile(
                 "",
                 "structural_complete",
             ]
-            tile_id = "respectiveCellId"
+            tile_id = "respective_cell_id"
         else:
             title = [
                 "geometry",
@@ -118,8 +118,8 @@ def get_exposure_per_tile(
             tile_id = "origin_id"
             csv_writer.writerow(title)
 
-    for i in range(all_cell_ids.shape[0]):
-        cell_id = all_cell_ids[i]
+    for i in range(cell_ids.shape[0]):
+        cell_id = cell_ids[i]
 
         exposure_per_tile = exposure.loc[exposure[tile_id] == cell_id]
 
@@ -129,7 +129,7 @@ def get_exposure_per_tile(
             fragility_pathname,
             exposure_per_tile,
             taxonomy_conversion_filepath,
-            shakemap_filepath,
+            ground_motion_filepath,
             geometry_source_filepath,
             exposure_type,
             interpolation_method,
@@ -241,8 +241,8 @@ if __name__ == "__main__":
     exposure_type = args.exposure_type
     fragility_pathname = args.fragilities
     taxonomy_conversion_filepath = args.taxonomy_map
-    shakemap_filepath = args.ground_motion_field
-    cellIdSource_filepath = args.cell_ids
+    ground_motion_filepath = args.ground_motion_field
+    cell_id_source_filepath = args.cell_ids
     exposure_filepath = args.exposure
     geometry_source_filepath = args.geometry
     result_filepath = args.results
@@ -262,9 +262,9 @@ if __name__ == "__main__":
         exposure_filepath,
         fragility_pathname,
         taxonomy_conversion_filepath,
-        shakemap_filepath,
+        ground_motion_filepath,
         geometry_source_filepath,
-        cellIdSource_filepath,
+        cell_id_source_filepath,
         exposure_type,
         interpolation_method,
         result_filepath,

@@ -23,7 +23,7 @@ import csv
 from scipy import interpolate
 
 
-def Get_Full_GMF(groundMotionField, lons, lats, method="linear"):
+def get_full_GMF(ground_motion_field, lons, lats, method="linear"):
 
     """
     Returns ground-motion values using 2-dimensional interpolation for the
@@ -31,20 +31,20 @@ def Get_Full_GMF(groundMotionField, lons, lats, method="linear"):
 
     Input:
     ------
-    - groundMotionField: (Numpy nd-array of shape(m,n); m records with long,
+    - ground_motion_field: (Numpy nd-array of shape(m,n); m records with long,
         lat, and n-2 gm-types)
         contains locations and the ground-motion values of each location
         in the format of lon, lat, gmValueofType1, gmValueofType2, ...,
         gmValueofTypeN.
-        Please note that if the groundMotionField contains values for
-        more than one ground motion type, This function will do
+        Please note that if the ground_motion_field contains values for
+        more than one ground-motion type, This function will do
         interpolation multiple times and each time using one of the
         gmValueTypes with the format as below:
         [lon, lat, gmValueofType1, gmValueofType2, ..., gmValueofTypeN]
         As an example:
         [23.6875,38.3402777778,'PGA','SA(0.3)','SA(0.6)','SA(1.0)']
         Example extract:
-        >>> groundMotionField
+        >>> ground_motion_field
         array([
             [2.289e+01, 3.631e+01, 4.822e-03, 1.255e-02, 8.736e-03, 5.612e-03],
             [2.289e+01, 3.632e+01, 4.830e-03, 1.257e-02, 8.748e-03, 5.619e-03],
@@ -73,10 +73,10 @@ def Get_Full_GMF(groundMotionField, lons, lats, method="linear"):
 
     Output:
     -------
-    - fullGroundMotionField: (numpy-ndarray of shape(a,n))
+    - full_ground_motion_field: (numpy-ndarray of shape(a,n))
         an array of logitudes and latitudes along with their interpolated values
         Example extract:
-        >>> fullGroundMotionField
+        >>> full_ground_motion_field
         array([
         [2.36e+01, 3.83e+01, 1.79e-01, 3.62e-01, 2.52e-01, 1.52e-01],
         ...,
@@ -85,32 +85,34 @@ def Get_Full_GMF(groundMotionField, lons, lats, method="linear"):
     """
 
     # points_given: the input points for interpolation
-    points_given = np.vstack((groundMotionField[:, 0], groundMotionField[:, 1])).transpose()
+    points_given = np.vstack((ground_motion_field[:, 0], ground_motion_field[:, 1])).transpose()
     # points_todo: points to do interpolation over
     points_todo = np.vstack((lons, lats)).transpose()
-    fullGroundMotionField = np.vstack((np.array(lons), np.array(lats))).transpose()
+    full_ground_motion_field = np.vstack((np.array(lons), np.array(lats))).transpose()
     # Griddata Interpolation
     # The loop changes over the columns of the ground motion field and enables
     # us to have interpolation for all different given ground-motion types.
     # Please note that the columns follow the order below:
     # lon,lat,gmValueofType1,gmValueofType2,etc. We want to do the interpolation
     # over all the ground motion types. Thus the range begins from third column
-    # to the last column of the groundMotionField.
-    for gmType in range(2, groundMotionField.shape[1], 1):
+    # to the last column of the ground_motion_field.
+    for gm_type in range(2, ground_motion_field.shape[1], 1):
         # gmvs_given: the input ground-motion values for interpolation.
-        gmvs_given = groundMotionField[:, gmType]
+        gmvs_given = ground_motion_field[:, gm_type]
         # gm_value_griddata : interpolated values for each ground motion type.
         gm_value_griddata = griddata(points_given, gmvs_given, points_todo, method=method)
-        fullGroundMotionField = np.column_stack((fullGroundMotionField, gm_value_griddata))
-    return fullGroundMotionField
+        full_ground_motion_field = np.column_stack(
+            (full_ground_motion_field, gm_value_griddata)
+        )
+    return full_ground_motion_field
 
 
-def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
+def taxonomy_to_fragility(gmDict, taxonomy_to_fragility_source, fragility_pathname):
     """
     Creates an extended map of taxonomies to fragility function.
-    The input map 'taxonomyToFragilitySource' contains the mapping for each
+    The input map 'taxonomy_to_fragility_source' contains the mapping for each
     taxonomy to a fragility function file from which the ground-motion type is
-    read to be written to the extended map 'taxonomyToFragilityMap'.
+    read to be written to the extended map 'taxonomy_to_fragility_map'.
 
     Input:
     ------
@@ -121,7 +123,7 @@ def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
         >>> gmDict
         {'PGA': 2, 'SA(0.3)': 3, 'SA(0.6)': 4, 'SA(1)': 5}
 
-    - taxonomyToFragilitySource: (csv.reader)
+    - taxonomy_to_fragility_source: (csv.reader)
         taxonomy to fragility-function file map following the format:
         [taxonomy_string, fragility-function_filename, 'weight'], [...]
         Example file extract:
@@ -130,16 +132,16 @@ def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
         ['CR/LDUAL+CDM/HBET:6-/SOS/11.0', 'CR_LDUAL-DUL_H6', '1']
         ...
 
-    - fragilityFileDir: (string)
+    - fragility_pathname: (string)
         directory of fragility-function files
         Example extract:
-        >>> fragilityFileDir
+        >>> fragility_pathname
         '/home/laptop/fragilities'
 
 
     Output:
     ------
-    - taxonomyToFragilityMap: (Dictionary)
+    - taxonomy_to_fragility_map: (Dictionary)
         containing the taxonomy to fragility function map considering the
         ground-motion types. It follows the format:
         {taxonomy_string: [fragility-function_filename, column of
@@ -151,30 +153,30 @@ def Taxonomy_to_Fragility(gmDict, taxonomyToFragilitySource, fragilityFileDir):
     """
 
     # Prepare return variable
-    taxonomyToFragilityMap = {}
+    taxonomy_to_fragility_map = {}
     # Loop through the taxonomy-to-fragility-function map
-    for mappingItem in taxonomyToFragilitySource:
+    for mapping_item in taxonomy_to_fragility_source:
         # Open the fragility-function file corresponding to the taxonomy in
-        # 'mappingitem[1]'
+        # 'mapping_item[1]'
         fragilityFunction = list(
-            csv.reader(open(fragilityFileDir + "/" + mappingItem[1] + ".csv"))
+            csv.reader(open(fragility_pathname + "/" + mapping_item[1] + ".csv"))
         )
         # Check if already one fragility function for a given GM type has been
         # selected
-        if mappingItem[0] in taxonomyToFragilityMap:
+        if mapping_item[0] in taxonomy_to_fragility_map:
             # Ignore the additional fragility function to keep everything
             # unambiguous
             pass
         # Create the entry in the extended map with adding the type of ground
         # motion 'fragilityFunction[0][0]'
-        taxonomyToFragilityMap[mappingItem[0]] = [
-            mappingItem[1],
+        taxonomy_to_fragility_map[mapping_item[0]] = [
+            mapping_item[1],
             gmDict[fragilityFunction[0][0]],
         ]
-    return taxonomyToFragilityMap
+    return taxonomy_to_fragility_map
 
 
-def origin_id_to_geometry(geometry_source, exposureType):
+def origin_id_to_geometry(geometry_source, exposure_type):
     """
     Creates a dictionary of Origin-ids and their polygons.
     The input map 'geometry_source' contains the mapping for each
@@ -183,7 +185,7 @@ def origin_id_to_geometry(geometry_source, exposureType):
 
     Input:
     ------
-    - exposureType: (string)
+    - exposure_type: (string)
         Either 'OBM' or 'cell'
 
     - geometry_source: (csv.reader)
@@ -268,7 +270,7 @@ def origin_id_to_geometry(geometry_source, exposureType):
     # to know if the geometry refers to single buildings instead of cells.
     # In this case we need to also know the cell_ID that this building geometry
     # is located in.
-    if exposureType == "OBM":
+    if exposure_type == "OBM":
         # Loop through the origin_id_to_geometry map
         for geometry_mapping_item in geometry_source:
             # Check if already one geometry for a given OriginId has been
@@ -355,14 +357,14 @@ def get_PoEs(fragility_function, gm_value):
     elif gm_value > imls[-1]:
 
         iml_min = imls[-2]
-        idx_iml_min = -2
+        index_iml_min = -2
         iml_max = imls[-1]
-        idx_iml_max = -1
+        index_iml_max = -1
         x = [iml_min, iml_max]
         PoEs = [1]
 
         for Poes in [PoEs_slight, PoEs_moderate, PoEs_extensive, PoEs_complete]:
-            y = [Poes[idx_iml_min], Poes[idx_iml_max]]
+            y = [Poes[index_iml_min], Poes[index_iml_max]]
             f = interpolate.interp1d(x, y, fill_value="extrapolate")
             PoEs.append(f(gm_value))
         # Calculating PoOs
@@ -375,11 +377,11 @@ def get_PoEs(fragility_function, gm_value):
         # Largest iml that is smaller than the given ground-motion value
         iml_min = imls[imls < gm_value].max()
         # Finding index of the iml_min
-        idx_iml_min = np.searchsorted(imls, iml_min, side="left")
+        index_iml_min = np.searchsorted(imls, iml_min, side="left")
         # Smallest iml that is larger than the given ground-motion value
         iml_max = imls[imls > gm_value].min()
         # Finding index of the iml_max
-        idx_iml_max = np.searchsorted(imls, iml_max, side="left")
+        index_iml_max = np.searchsorted(imls, iml_max, side="left")
 
         # Two bounds of the interpolation
         x = [iml_min, iml_max]
@@ -387,7 +389,7 @@ def get_PoEs(fragility_function, gm_value):
         PoEs = [1]
         # Looping over all damage states
         for Poes in [PoEs_slight, PoEs_moderate, PoEs_extensive, PoEs_complete]:
-            y = [Poes[idx_iml_min], Poes[idx_iml_max]]
+            y = [Poes[index_iml_min], Poes[index_iml_max]]
             # interpolating PoE values for the given gm-value between x and y
             # range (using interpolation)
             PoEs.append(np.interp(gm_value, x, y))

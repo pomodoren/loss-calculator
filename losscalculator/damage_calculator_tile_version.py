@@ -28,9 +28,9 @@ def damageCalculator_TileVersion(
     fragility_pathname,
     exposure,
     taxonomy_conversion_path,
-    shakemap_path,
+    ground_motion_filepath,
     geometry_source_path,
-    exposureType="cell",
+    exposure_type="cell",
     method="linear",
 ):
 
@@ -45,8 +45,8 @@ def damageCalculator_TileVersion(
         contains locations and the ground-motion values of each location
         in the format of lon, lat, gmValueofType1, gmValueofType2, ...,
         gmValueofTypeN.
-        Please note that if the groundMotionField contains values for
-        more than one ground motion type, This function will do
+        Please note that if the ground_motion_field contains values for
+        more than one ground-motion type, This function will do
         interpolation multiple times and each time using one of the
         gmValueTypes with the format as below:
         [lon, lat, gmValueofType1, gmValueofType2, ..., gmValueofTypeN]
@@ -97,10 +97,10 @@ def damageCalculator_TileVersion(
         >>> taxonomy_conversion_path
         "/home/TileCalculations/taxonomy_mapping_Europe.csv"
 
-    - shakemap_path: (str)
+    - ground_motion_filepath: (str)
         Address to the ground-motion values file.
         Example extract:
-        >>> shakemap_path
+        >>> ground_motion_filepath
         "/home/TileCalculations/shakemap1381_2.csv"
 
     - geometry_source_path: (str)
@@ -111,7 +111,7 @@ def damageCalculator_TileVersion(
         "/home/TileCalculations
         /M008_exposure_Attica_GDE_visual_v001_sat_27f_by_cell_reOrder.csv"
 
-    - exposureType: (string), optional
+    - exposure_type: (string), optional
         {‘cell’, ‘OBM’}, optional'. cell by default.
 
     - method: (string), optional
@@ -141,9 +141,9 @@ def damageCalculator_TileVersion(
     print(startTime)
 
     # Read inputs as Numpy arrays or Pandas data-frames
-    taxonomyToFragilitySource = csv.reader(open(taxonomy_conversion_path))
+    taxonomy_to_fragility_source = csv.reader(open(taxonomy_conversion_path))
     # Skip the header
-    next(taxonomyToFragilitySource, None)
+    next(taxonomy_to_fragility_source, None)
     geometry_source = csv.reader(open(geometry_source_path), delimiter=";")
     # Skip the header
     next(geometry_source, None)
@@ -160,15 +160,15 @@ def damageCalculator_TileVersion(
     # Define a dictionary with keys as the ground-motion type and value as the column
     # number of the ground-motion type in the shakemap file.
     gmDict = {"PGA": 2, "SA(0.3)": 3, "SA(0.6)": 4, "SA(1.0)": 5, "SA(1)": 5}
-    # Calling the function "Taxonomy_to_Fragility" to get a dictionary with keys as the
+    # Calling the function "taxonomy_to_fragility" to get a dictionary with keys as the
     # taxonomy and the values as both the fragility function name (excluding the ".csv" part)
     # and the column number of the respective ground-motion type in `ground-motion-field` file.
-    taxonomyToFragilityMap = losslib.Taxonomy_to_Fragility(
-        gmDict, taxonomyToFragilitySource, fragility_pathname
+    taxonomy_to_fragility_map = losslib.taxonomy_to_fragility(
+        gmDict, taxonomy_to_fragility_source, fragility_pathname
     )
     # Calling the function "origin_id_to_geometry" to get a dictionary with keys as the
     # origin_id and the value as the respective polygon.
-    origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposureType)
+    origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposure_type)
     # Define number of columns that contain the data in the fragility function files.
     cls = range(1, 101)
     # Just a trick to have multiple commas between each result element, since we do
@@ -180,30 +180,32 @@ def damageCalculator_TileVersion(
         csv_writer = csv.writer(write_obj)
         for asset in range(exposure.shape[0]):
             taxonomy = taxonomies.iloc[asset]
-            fragilityFileName = taxonomyToFragilityMap[taxonomy][0] + ".csv"
+            fragilityfunction_filename = taxonomy_to_fragility_map[taxonomy][0] + ".csv"
             num_buildings = tot_num_buildings.iloc[asset]
             lon = lons.iloc[asset]
             lat = lats.iloc[asset]
             asset_id = asset_ids.iloc[asset]
             origin_id = origin_ids.iloc[asset]
-            # In case of `exposureType == "OBM"`, not only the geometry, but also the
+            # In case of `exposure_type == "OBM"`, not only the geometry, but also the
             # respective cell ID (in which the asset is located), is extracted
             # using `origin_id_to_geometry_map`
-            if exposureType == "OBM":
+            if exposure_type == "OBM":
                 [geometry, respective_cell_id] = origin_id_to_geometry_map[origin_id]
             else:
                 geometry = origin_id_to_geometry_map[origin_id]
 
             # Read fragility functions as numpy arrays.
             fragility_function = np.loadtxt(
-                fragility_pathname + "/" + fragilityFileName, delimiter=",", usecols=cls
+                fragility_pathname + "/" + fragilityfunction_filename,
+                delimiter=",",
+                usecols=cls,
             )
             # Computing the ground-motion values from `full_ground_motion_field`. Please
             # note that `full_ground_motion_field` contains many identical lines (because
             # many of the assets have same locations and same location leads to the same
             # ground-motion value). This way, `full_ground_motion_field` has the same number
             # and order of assets as in the exposure model for simpler processing.
-            gm_value = full_ground_motion_field[asset, taxonomyToFragilityMap[taxonomy][1]]
+            gm_value = full_ground_motion_field[asset, taxonomy_to_fragility_map[taxonomy][1]]
             # Computing probabilities of exceedance and occurrence.
             [PoEs, PoOs] = losslib.get_PoEs(fragility_function, gm_value)
 
@@ -212,7 +214,7 @@ def damageCalculator_TileVersion(
             for h in a:
                 dmg_by_asset.insert(h, "")
             # Append results
-            if exposureType == "OBM":
+            if exposure_type == "OBM":
                 asset = [
                     geometry,
                     "",
