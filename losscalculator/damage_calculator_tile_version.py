@@ -112,7 +112,7 @@ def damageCalculator_TileVersion(
         /M008_exposure_Attica_GDE_visual_v001_sat_27f_by_cell_reOrder.csv"
 
     - exposure_type: (string), optional
-        {‘cell’, ‘OBM’}, optional'. cell by default.
+        {‘cell’, ‘building’}. Cell by default.
 
     - method: (string), optional
         {‘linear’, ‘nearest’, ‘cubic’}, optional'. Linear by default.
@@ -186,10 +186,10 @@ def damageCalculator_TileVersion(
             lat = lats.iloc[asset]
             asset_id = asset_ids.iloc[asset]
             origin_id = origin_ids.iloc[asset]
-            # In case of `exposure_type == "OBM"`, not only the geometry, but also the
+            # In case of `exposure_type == "building"`, not only the geometry, but also the
             # respective cell ID (in which the asset is located), is extracted
             # using `origin_id_to_geometry_map`
-            if exposure_type == "OBM":
+            if exposure_type == "building":
                 [geometry, respective_cell_id] = origin_id_to_geometry_map[origin_id]
             else:
                 geometry = origin_id_to_geometry_map[origin_id]
@@ -214,13 +214,13 @@ def damageCalculator_TileVersion(
             for h in a:
                 dmg_by_asset.insert(h, "")
             # Append results
-            if exposure_type == "OBM":
+            if exposure_type == "building":
                 asset = [
                     geometry,
                     "",
                     origin_id,
                     "",
-                    "cell_" + respective_cell_id,
+                    respective_cell_id,
                     "",
                     asset_id,
                     "",

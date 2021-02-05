@@ -180,19 +180,19 @@ def origin_id_to_geometry(geometry_source, exposure_type):
     """
     Creates a dictionary of Origin-ids and their polygons.
     The input map 'geometry_source' contains the mapping for each
-    Origin-id to a polygon along with its Cell-id if it's an OBM geometry source
+    Origin-id to a polygon along with its cell-id if it's a building geometry source
     as the 'origin_id_to_geometry_map'.
 
     Input:
     ------
     - exposure_type: (string)
-        Either 'OBM' or 'cell'
+        Either 'building' or 'cell'
 
     - geometry_source: (csv.reader)
         Origin-id to geometry file map with semicolon as the delimiter,
         following the format:
         ['OriginID'; 'geometry'; 'cell_ID']. 'cell_ID' would only be available if
-        your input geometry belongs to the OBM data(single buildings). 'cell_ID'
+        the input geometry belongs to the building data(single buildings). 'cell_ID'
         here points to the cell that contains the geometry.
         Example extract:
 
@@ -206,7 +206,7 @@ def origin_id_to_geometry(geometry_source, exposure_type):
         23.6889 38.3416, 23.6889 38.3389))
         ...
 
-        if you have OBM geometry source:
+        if you have building geometry source:
         >>> geometry_source
         OSM_517924352;POLYGON((2641289.2688 4582010.1248,2641299.6772
         4582007.1292,2641304.1745 4582019.8887,2641294.4229
@@ -270,7 +270,7 @@ def origin_id_to_geometry(geometry_source, exposure_type):
     # to know if the geometry refers to single buildings instead of cells.
     # In this case we need to also know the cell_ID that this building geometry
     # is located in.
-    if exposure_type == "OBM":
+    if exposure_type == "building":
         # Loop through the origin_id_to_geometry map
         for geometry_mapping_item in geometry_source:
             # Check if already one geometry for a given OriginId has been

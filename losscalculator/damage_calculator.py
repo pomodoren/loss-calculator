@@ -116,7 +116,7 @@ def get_exposure_per_tile(
                 "structural_complete",
             ]
             tile_id = "origin_id"
-            csv_writer.writerow(title)
+        csv_writer.writerow(title)
 
     for i in range(cell_ids.shape[0]):
         cell_id = cell_ids.loc[i][0]
