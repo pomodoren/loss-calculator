@@ -107,7 +107,9 @@ def get_full_GMF(ground_motion_field, lons, lats, method="linear"):
     return full_ground_motion_field
 
 
-def taxonomy_to_fragility(gmDict, taxonomy_to_fragility_source, fragility_pathname):
+def taxonomy_to_fragility(
+    ground_motion_type_index_map, taxonomy_to_fragility_source, fragility_pathname
+):
     """
     Creates an extended map of taxonomies to fragility function.
     The input map 'taxonomy_to_fragility_source' contains the mapping for each
@@ -116,12 +118,12 @@ def taxonomy_to_fragility(gmDict, taxonomy_to_fragility_source, fragility_pathna
 
     Input:
     ------
-    - gmDict: (dictionary)
+    - ground_motion_type_index_map: (dictionary)
         key: ground-motion type; value: column number in the ground-motion
         field file
         Example extract:
-        >>> gmDict
-        {'PGA': 2, 'SA(0.3)': 3, 'SA(0.6)': 4, 'SA(1)': 5}
+        >>> ground_motion_type_index_map
+        {'gmv_PGA': 2, 'gmv_SA(0.3)': 3, 'gmv_SA(0.6)': 4, 'gmv_SA(1)': 5}
 
     - taxonomy_to_fragility_source: (csv.reader)
         taxonomy to fragility-function file map following the format:
@@ -155,23 +157,32 @@ def taxonomy_to_fragility(gmDict, taxonomy_to_fragility_source, fragility_pathna
     # Prepare return variable
     taxonomy_to_fragility_map = {}
     # Loop through the taxonomy-to-fragility-function map
-    for mapping_item in taxonomy_to_fragility_source:
+    for taxonomy_map_entry in taxonomy_to_fragility_source:
         # Open the fragility-function file corresponding to the taxonomy in
-        # 'mapping_item[1]'
-        fragilityFunction = list(
-            csv.reader(open(fragility_pathname + "/" + mapping_item[1] + ".csv"))
+        # 'taxonomy_map_entry[1]'
+        fragility_function = list(
+            csv.reader(open(fragility_pathname + "/" + taxonomy_map_entry[1] + ".csv"))
         )
         # Check if already one fragility function for a given GM type has been
         # selected
-        if mapping_item[0] in taxonomy_to_fragility_map:
+        if taxonomy_map_entry[0] in taxonomy_to_fragility_map:
             # Ignore the additional fragility function to keep everything
             # unambiguous
             pass
         # Create the entry in the extended map with adding the type of ground
-        # motion 'fragilityFunction[0][0]'
-        taxonomy_to_fragility_map[mapping_item[0]] = [
-            mapping_item[1],
-            gmDict[fragilityFunction[0][0]],
+        # motion 'fragility_function[0][0]'
+        taxonomy_to_fragility_map[taxonomy_map_entry[0]] = [
+            taxonomy_map_entry[1],
+            # The header of the ground-motion-field file contains a `gmv_` prefix before
+            # ground-motion types as an abbrevation for 'ground-motion value', which is not used
+            # in the `fragility_function` (for example gmv_SA(0.3) in the ground-motion-field
+            # file and SA(0.3) in the fragility_function). This prefix is kept so that the
+            # ground-motion-field file has the same format as the `OpenQuake` program to stay
+            # compatible with. Thus, this prefix needs to be added to
+            # the ground_motion type in the `fragility_function` to match its respective
+            # ground-motion type header in the ground_motion_field file. For more information
+            # please check the example extracts and also the `documentation.md` file.
+            ground_motion_type_index_map["gmv_" + fragility_function[0][0]],
         ]
     return taxonomy_to_fragility_map
 
@@ -309,9 +320,10 @@ def get_PoEs(fragility_function, gm_value):
             2.152E-02
 
     - fragility_function: (Numpy nd-array of shape (5,100) in our case;
-        An array of 5 records with values of Intensity measure levels, values
-        of slight, moderate, extensive and complete damage probabilities of
-        exceedance, as the first to 5th records respectively.)
+        An array with different levels of a ground_motion type as its first record
+        and probabilities of exceeding slight, moderate, extensive and complete damage states
+        corresponding to each level as the 2nd to 5th record.
+
         Example extract:
         >>> fragility_function
         array([

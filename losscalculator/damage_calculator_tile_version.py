@@ -28,8 +28,9 @@ def damageCalculator_TileVersion(
     fragility_pathname,
     exposure,
     taxonomy_conversion_path,
-    ground_motion_filepath,
+    ground_motion_field_filepath,
     geometry_source_path,
+    ground_motion_type_index_map,
     exposure_type="cell",
     method="linear",
 ):
@@ -97,10 +98,10 @@ def damageCalculator_TileVersion(
         >>> taxonomy_conversion_path
         "/home/TileCalculations/taxonomy_mapping_Europe.csv"
 
-    - ground_motion_filepath: (str)
+    - ground_motion_field_filepath: (str)
         Address to the ground-motion values file.
         Example extract:
-        >>> ground_motion_filepath
+        >>> ground_motion_field_filepath
         "/home/TileCalculations/shakemap1381_2.csv"
 
     - geometry_source_path: (str)
@@ -157,14 +158,11 @@ def damageCalculator_TileVersion(
     origin_ids = exposure.origin_id
 
     # Begin Computation
-    # Define a dictionary with keys as the ground-motion type and value as the column
-    # number of the ground-motion type in the shakemap file.
-    gmDict = {"PGA": 2, "SA(0.3)": 3, "SA(0.6)": 4, "SA(1.0)": 5, "SA(1)": 5}
     # Calling the function "taxonomy_to_fragility" to get a dictionary with keys as the
     # taxonomy and the values as both the fragility function name (excluding the ".csv" part)
     # and the column number of the respective ground-motion type in `ground-motion-field` file.
     taxonomy_to_fragility_map = losslib.taxonomy_to_fragility(
-        gmDict, taxonomy_to_fragility_source, fragility_pathname
+        ground_motion_type_index_map, taxonomy_to_fragility_source, fragility_pathname
     )
     # Calling the function "origin_id_to_geometry" to get a dictionary with keys as the
     # origin_id and the value as the respective polygon.

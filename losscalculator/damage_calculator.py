@@ -30,7 +30,7 @@ def get_exposure_per_tile(
     exposure_filepath,
     fragility_pathname,
     taxonomy_conversion_filepath,
-    ground_motion_filepath,
+    ground_motion_field_filepath,
     geometry_source_filepath,
     cell_id_source_filepath,
     exposure_type="cell",
@@ -41,10 +41,24 @@ def get_exposure_per_tile(
     exposure = pd.read_csv(exposure_filepath)
     lons_whole_area = exposure.lon
     lats_whole_area = exposure.lat
-    ground_motion_field = np.loadtxt(ground_motion_filepath, delimiter=",", skiprows=1)
+    ground_motion_field = np.loadtxt(ground_motion_field_filepath, delimiter=",", skiprows=1)
     full_ground_motion_field = losslib.get_full_GMF(
         ground_motion_field, lons_whole_area, lats_whole_area, interpolation_method
     )
+
+    # Creating an empty dictionary to later fill with ground-motion types and their column
+    # numbers (as they appear in the ground-motion-field file) as its key and value.
+    ground_motion_type_index_map = {}
+    with open(ground_motion_field_filepath) as gmf:
+        # Extracting the ground-motion types available in the ground-motion-field file. Note
+        # the ground-motion-field file format:
+        # `[lon, lat, gmValueofType1, ..., gmValueofTypeN]`
+        gm_types = gmf.readline().strip().split(",")[2:]
+    for i in range(len(gm_types)):
+        # Appending each `gm_type` and its column number (as it appears in the
+        # ground-motion-field file) to the `ground_motion_type_index_map` as the dictionary
+        # key and value, respectively.
+        ground_motion_type_index_map[gm_types[i]] = i + 2
     cell_ids = pd.read_csv(cell_id_source_filepath)
     with open(result_filepath, "a+", newline="") as write_obj:
         csv_writer = csv.writer(write_obj)
@@ -129,8 +143,9 @@ def get_exposure_per_tile(
             fragility_pathname,
             exposure_per_tile,
             taxonomy_conversion_filepath,
-            ground_motion_filepath,
+            ground_motion_field_filepath,
             geometry_source_filepath,
+            ground_motion_type_index_map,
             exposure_type,
             interpolation_method,
         )
@@ -241,7 +256,7 @@ if __name__ == "__main__":
     exposure_type = args.exposure_type
     fragility_pathname = args.fragilities
     taxonomy_conversion_filepath = args.taxonomy_map
-    ground_motion_filepath = args.ground_motion_field
+    ground_motion_field_filepath = args.ground_motion_field
     cell_id_source_filepath = args.cell_ids
     exposure_filepath = args.exposure
     geometry_source_filepath = args.geometry
@@ -262,7 +277,7 @@ if __name__ == "__main__":
         exposure_filepath,
         fragility_pathname,
         taxonomy_conversion_filepath,
-        ground_motion_filepath,
+        ground_motion_field_filepath,
         geometry_source_filepath,
         cell_id_source_filepath,
         exposure_type,
