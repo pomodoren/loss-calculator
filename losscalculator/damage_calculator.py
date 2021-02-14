@@ -60,77 +60,49 @@ def get_exposure_per_tile(
         # key and value, respectively.
         ground_motion_type_index_map[gm_types[i]] = i + 2
     cell_ids = pd.read_csv(cell_id_source_filepath)
-    with open(result_filepath, "a+", newline="") as write_obj:
-        csv_writer = csv.writer(write_obj)
+
+    with open(result_filepath, mode="w") as write_obj:
         if exposure_type == "building":
-            title = [
+            field_names = [
                 "geometry",
-                "",
                 "origin_id",
-                "",
                 "respective_cell_id",
-                "",
                 "asset_id",
-                "",
                 "lon",
-                "",
                 "lat",
-                "",
                 "taxonomy",
-                "",
                 "gm_value",
-                "",
                 "PoEs",
-                "",
                 "PoOs",
-                "",
                 "num_buildings",
-                "",
                 "structural_no_damage",
-                "",
                 "structural_slight",
-                "",
                 "structural_moderate",
-                "",
                 "structural_extensive",
-                "",
                 "structural_complete",
             ]
             tile_id = "respective_cell_id"
         else:
-            title = [
+            field_names = [
                 "geometry",
-                "",
                 "origin_id",
-                "",
                 "asset_id",
-                "",
                 "lon",
-                "",
                 "lat",
-                "",
                 "taxonomy",
-                "",
                 "gm_value",
-                "",
                 "PoEs",
-                "",
                 "PoOs",
-                "",
                 "num_buildings",
-                "",
                 "structural_no_damage",
-                "",
                 "structural_slight",
-                "",
                 "structural_moderate",
-                "",
                 "structural_extensive",
-                "",
                 "structural_complete",
             ]
             tile_id = "origin_id"
-        csv_writer.writerow(title)
+        writer = csv.DictWriter(write_obj, fieldnames=field_names, delimiter=";")
+        writer.writeheader()
 
     for i in range(cell_ids.shape[0]):
         cell_id = cell_ids.loc[i][0]

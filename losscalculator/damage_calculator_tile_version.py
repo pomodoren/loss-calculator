@@ -169,13 +169,10 @@ def damageCalculator_TileVersion(
     origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposure_type)
     # Define number of columns that contain the data in the fragility function files.
     cls = range(1, 101)
-    # Just a trick to have multiple commas between each result element, since we do
-    # not want a single comma as the delimiter due to having geometries as a result element.
-    a = [0, 2, 4, 6, 8]
-    # Looping through each line of the exposure file to run the computations asset by asset.
 
+    # Looping through each line of the exposure file to run the computations asset by asset.
     with open(result_filepath, "a+", newline="") as write_obj:
-        csv_writer = csv.writer(write_obj)
+        csv_writer = csv.writer(write_obj, delimiter=";")
         for asset in range(exposure.shape[0]):
             taxonomy = taxonomies.iloc[asset]
             fragilityfunction_filename = taxonomy_to_fragility_map[taxonomy][0] + ".csv"
@@ -208,56 +205,36 @@ def damageCalculator_TileVersion(
             [PoEs, PoOs] = losslib.get_PoEs(fragility_function, gm_value)
 
             # Compute damage by assets
-            dmg_by_asset = [i * num_buildings for i in PoOs]
-            for h in a:
-                dmg_by_asset.insert(h, "")
+            damage_by_asset = [i * num_buildings for i in PoOs]
             # Append results
             if exposure_type == "building":
-                asset = [
+                result_asset_info = [
                     geometry,
-                    "",
                     origin_id,
-                    "",
                     respective_cell_id,
-                    "",
                     asset_id,
-                    "",
                     lon,
-                    "",
                     lat,
-                    "",
                     taxonomy,
-                    "",
                     gm_value,
-                    "",
                     PoEs,
-                    "",
                     PoOs,
-                    "",
                     num_buildings,
                 ]
             else:
-                asset = [
+                result_asset_info = [
                     geometry,
-                    "",
                     origin_id,
-                    "",
                     asset_id,
-                    "",
                     lon,
-                    "",
                     lat,
-                    "",
                     taxonomy,
-                    "",
                     gm_value,
-                    "",
                     PoEs,
-                    "",
                     PoOs,
-                    "",
                     num_buildings,
                 ]
-            asset.extend(dmg_by_asset)
-            csv_writer.writerow(asset)
+            for i in range(len(damage_by_asset)):
+                result_asset_info.append(damage_by_asset[i])
+            csv_writer.writerow(result_asset_info)
     print("Execution time of the script", (datetime.datetime.now() - startTime))
