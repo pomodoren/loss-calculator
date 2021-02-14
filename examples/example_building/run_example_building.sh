@@ -1,0 +1,1 @@
+python3 ../../losscalculator/damage_calculator.py -x "building" -f data/fragilities -t data/taxonomy_mapping.csv -g data/ground_motion_values.csv -c data/cell_ids.csv -e data/exposure_plus_respective_cell_ids.csv -p data/geometries.csv -r result_building.csv -o
