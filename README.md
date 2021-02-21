@@ -10,6 +10,8 @@ region of interest and fragility functions that model the probability of exceedi
 * `pandas`
 * `numpy`
 * `scipy`
+* `pyproj`
+* `shapely`
 
 ## Usage
 
