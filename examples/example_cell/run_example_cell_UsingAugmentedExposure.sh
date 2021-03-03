@@ -1,0 +1,1 @@
+python3 ../../losscalculator/damage_calculator.py -i "linear" -f data/fragilities -t data/taxonomy_mapping.csv -g data/ground_motion_values.csv -e data/exposure_augmented.csv -r result_cell_augmented_fullGMF_computed_inside_a_tile.csv -o

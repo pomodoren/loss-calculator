@@ -18,20 +18,20 @@
 
 import numpy as np
 import csv
-import datetime
+
+# import datetime
 import losslib
 
 
 def damageCalculator_TileVersion(
-    full_ground_motion_field,
+    full_ground_motion_field_map,
     result_filepath,
     fragility_pathname,
     exposure,
     taxonomy_conversion_path,
     ground_motion_field_filepath,
-    geometry_source_path,
     ground_motion_type_index_map,
-    exposure_type="cell",
+    # exposure_type="cell",
     method="linear",
 ):
 
@@ -136,58 +136,89 @@ def damageCalculator_TileVersion(
         0.00015147218260022435,,4.834756765710135e-06,,5.24089746254536e-07,,
         1.3276239491934405e-07
     """
+    """print('full_ground_motion_field_map = \n', full_ground_motion_field_map)
 
+    print('ground_motion_type_index_map =        ',ground_motion_type_index_map)"""
     # Show the time the script begins running
-    startTime = datetime.datetime.now()
-    print(startTime)
+    # startTime = datetime.datetime.now()
+    # print(startTime)
 
     # Read inputs as Numpy arrays or Pandas data-frames
     taxonomy_to_fragility_source = csv.reader(open(taxonomy_conversion_path))
     # Skip the header
     next(taxonomy_to_fragility_source, None)
-    geometry_source = csv.reader(open(geometry_source_path), delimiter=";")
+
+    # print('geometry_source_path',geometry_source_path)
+    # geometry_source = csv.reader(open(geometry_source_path), delimiter=";")
     # Skip the header
-    next(geometry_source, None)
+    # next(geometry_source, None)
 
     # Read each column of the exposure model
+    """print('exposure')"""
+    exposure
     taxonomies = exposure.taxonomy
     tot_num_buildings = exposure.number
     lons = exposure.lon
     lats = exposure.lat
     asset_ids = exposure.id
-    origin_ids = exposure.origin_id
+    tile_geometries = exposure.tile_geometry
+    tile_ids = exposure.tile_id
+    building_geometries = exposure.building_geometry
+    building_ids = exposure.building_id
+    # origin_ids = exposure.origin_id
 
     # Begin Computation
     # Calling the function "taxonomy_to_fragility" to get a dictionary with keys as the
     # taxonomy and the values as both the fragility function name (excluding the ".csv" part)
     # and the column number of the respective ground-motion type in `ground-motion-field` file.
+    """taxonomy_to_fragility_map, ground_motion_type  = losslib.taxonomy_to_fragility(
+        ground_motion_type_index_map, taxonomy_to_fragility_source, fragility_pathname
+    )"""
+
+    key_list = list(ground_motion_type_index_map.keys())
+    """print('key_list =  ', key_list)"""
+    val_list = list(ground_motion_type_index_map.values())
+    """print('value_list =  ', val_list)"""
+
     taxonomy_to_fragility_map = losslib.taxonomy_to_fragility(
         ground_motion_type_index_map, taxonomy_to_fragility_source, fragility_pathname
     )
+
+    """print('taxonomy_to_fragility_map  =  \n ', taxonomy_to_fragility_map)"""
+
     # Calling the function "origin_id_to_geometry" to get a dictionary with keys as the
     # origin_id and the value as the respective polygon.
-    origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposure_type)
+    # origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposure_type)
     # Define number of columns that contain the data in the fragility function files.
     cls = range(1, 101)
 
     # Looping through each line of the exposure file to run the computations asset by asset.
     with open(result_filepath, "a+", newline="") as write_obj:
+        """print('result_filepath = \n', result_filepath)"""
         csv_writer = csv.writer(write_obj, delimiter=";")
         for asset in range(exposure.shape[0]):
             taxonomy = taxonomies.iloc[asset]
             fragilityfunction_filename = taxonomy_to_fragility_map[taxonomy][0] + ".csv"
+            val = taxonomy_to_fragility_map[taxonomy][1]
+            ind = val_list.index(val)
+            ground_motion_type = key_list[ind]
             num_buildings = tot_num_buildings.iloc[asset]
             lon = lons.iloc[asset]
             lat = lats.iloc[asset]
             asset_id = asset_ids.iloc[asset]
-            origin_id = origin_ids.iloc[asset]
+            """print(asset_id)"""
+            tile_geometry = tile_geometries.iloc[asset]
+            tile_id = tile_ids.iloc[asset]
+            building_geometry = building_geometries.iloc[asset]
+            building_id = building_ids.iloc[asset]
+            """# origin_id = origin_ids.iloc[asset]
             # In case of `exposure_type == "building"`, not only the geometry, but also the
             # respective cell ID (in which the asset is located), is extracted
             # using `origin_id_to_geometry_map`
-            if exposure_type == "building":
-                [geometry, respective_cell_id] = origin_id_to_geometry_map[origin_id]
-            else:
-                geometry = origin_id_to_geometry_map[origin_id]
+            # if exposure_type == "building":
+               # [geometry, respective_cell_id] = origin_id_to_geometry_map[origin_id]
+            # else:
+                # geometry = origin_id_to_geometry_map[origin_id]"""
 
             # Read fragility functions as numpy arrays.
             fragility_function = np.loadtxt(
@@ -200,41 +231,37 @@ def damageCalculator_TileVersion(
             # many of the assets have same locations and same location leads to the same
             # ground-motion value). This way, `full_ground_motion_field` has the same number
             # and order of assets as in the exposure model for simpler processing.
-            gm_value = full_ground_motion_field[asset, taxonomy_to_fragility_map[taxonomy][1]]
-            # Computing probabilities of exceedance and occurrence.
-            [PoEs, PoOs] = losslib.get_PoEs(fragility_function, gm_value)
+            # gm_value = full_ground_motion_field[asset, taxonomy_to_fragility_map[taxonomy][1]]
 
+            gm_value = full_ground_motion_field_map[asset_id][
+                taxonomy_to_fragility_map[taxonomy][1]
+            ]
+
+            """print('asset = ',asset)
+            print('taxonomy_fragility_map[taxonomy][1]=',taxonomy_to_fragility_map[taxonomy][1])
+            print(lon,lat,gm_value)"""
+            # Computing probabilities of exceedance and occurrence.
+            [PoEs, PoOs, el] = losslib.get_PoEs(fragility_function, gm_value)
+            """print('el',el)"""
             # Compute damage by assets
             damage_by_asset = [i * num_buildings for i in PoOs]
             # Append results
-            if exposure_type == "building":
-                result_asset_info = [
-                    geometry,
-                    origin_id,
-                    respective_cell_id,
-                    asset_id,
-                    lon,
-                    lat,
-                    taxonomy,
-                    gm_value,
-                    PoEs,
-                    PoOs,
-                    num_buildings,
-                ]
-            else:
-                result_asset_info = [
-                    geometry,
-                    origin_id,
-                    asset_id,
-                    lon,
-                    lat,
-                    taxonomy,
-                    gm_value,
-                    PoEs,
-                    PoOs,
-                    num_buildings,
-                ]
+            result_asset_info = [
+                asset_id,
+                lon,
+                lat,
+                taxonomy,
+                gm_value,
+                ground_motion_type,
+                PoEs,
+                PoOs,
+                num_buildings,
+                tile_id,
+                tile_geometry,
+                building_id,
+                building_geometry,
+            ]
             for i in range(len(damage_by_asset)):
                 result_asset_info.append(damage_by_asset[i])
             csv_writer.writerow(result_asset_info)
-    print("Execution time of the script", (datetime.datetime.now() - startTime))
+    # print("Execution time of the script", (datetime.datetime.now() - startTime))

@@ -1,0 +1,163 @@
+exposure =                 id        lon  ...  building_id                                  building_geometry
+0   GDE_Ind_65386  23.631797  ...    222934686  POLYGON ((23.63084695460133 38.06460056593416,...
+1   GDE_Ind_65397  23.631329  ...    222955279  POLYGON ((23.63092834196608 38.06133465811244,...
+2   GDE_Ind_65394  23.631329  ...    222955279  POLYGON ((23.63092834196608 38.06133465811244,...
+3   GDE_Ind_65390  23.631797  ...    222934686  POLYGON ((23.63084695460133 38.06460056593416,...
+4   GDE_Ind_65401  23.631329  ...    222955279  POLYGON ((23.63092834196608 38.06133465811244,...
+5  GDE_Com_916837  23.631059  ...    222934685  POLYGON ((23.63082782048578 38.06522528433379,...
+6  GDE_Com_916844  23.631059  ...    222934685  POLYGON ((23.63082782048578 38.06522528433379,...
+7   GDE_Ind_63866  23.631795  ...    222934688  POLYGON ((23.63175353438607 38.06525435238713,...
+8   GDE_Ind_63867  23.631795  ...    222934688  POLYGON ((23.63175353438607 38.06525435238713,...
+9   GDE_Ind_63872  23.631795  ...    222934688  POLYGON ((23.63175353438607 38.06525435238713,...
+
+[10 rows x 14 columns]
+GMF =  [[23.62917    38.06528     0.1291617   0.2559737   0.08834055]
+ [23.63194    38.06528     0.1296171   0.2568595   0.08864263]
+ [23.63472    38.06528     0.1300348   0.2576721   0.08891996]
+ [23.62917    38.0625      0.1264553   0.2507185   0.08655176]
+ [23.63194    38.0625      0.126886    0.2515539   0.08683572]
+ [23.63472    38.0625      0.1272809   0.2523201   0.0870963 ]
+ [23.62917    38.05972     0.1238315   0.2456357   0.08482726]
+ [23.63194    38.05972     0.1242389   0.2464242   0.08509444]
+ [23.63472    38.05972     0.1246124   0.2471472   0.08533953]]
+lons_whole =  0    23.631797
+1    23.631329
+2    23.631329
+3    23.631797
+4    23.631329
+5    23.631059
+6    23.631059
+7    23.631795
+8    23.631795
+9    23.631795
+Name: lon, dtype: float64 lat_whole =  0    38.063297
+1    38.061658
+2    38.061658
+3    38.063297
+4    38.061658
+5    38.065226
+6    38.065226
+7    38.065283
+8    38.065283
+9    38.065283
+Name: lat, dtype: float64
+interpolation_mrthod =  linear
+full_GMF_1 [[23.63179734 38.06329695  0.12764675  0.25303185  0.08733909]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.63179734 38.06329695  0.12764675  0.25303185  0.08733909]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.6310585  38.06522589  0.1294195   0.25647532  0.08851168]
+ [23.6310585  38.06522589  0.1294195   0.25647532  0.08851168]
+ [23.63179515 38.06528269         nan         nan         nan]
+ [23.63179515 38.06528269         nan         nan         nan]
+ [23.63179515 38.06528269         nan         nan         nan]]
+cell-ids =  [2423204507 2423074907]
+len(cell_ids) =  2
+cell_ids[i] =  2423204507
+full_GMF_2 =  [[23.63179734 38.06329695  0.12764675  0.25303185  0.08733909]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.63179734 38.06329695  0.12764675  0.25303185  0.08733909]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.6310585  38.06522589  0.1294195   0.25647532  0.08851168]
+ [23.6310585  38.06522589  0.1294195   0.25647532  0.08851168]
+ [23.63179515 38.06528269         nan         nan         nan]
+ [23.63179515 38.06528269         nan         nan         nan]
+ [23.63179515 38.06528269         nan         nan         nan]] result_filepath =  result_building_augmented.csv fragility_pathname =  data/fragilities exposure_per_tile =                id        lon  ...  building_id                                  building_geometry
+0  GDE_Ind_65386  23.631797  ...    222934686  POLYGON ((23.63084695460133 38.06460056593416,...
+1  GDE_Ind_65397  23.631329  ...    222955279  POLYGON ((23.63092834196608 38.06133465811244,...
+2  GDE_Ind_65394  23.631329  ...    222955279  POLYGON ((23.63092834196608 38.06133465811244,...
+3  GDE_Ind_65390  23.631797  ...    222934686  POLYGON ((23.63084695460133 38.06460056593416,...
+4  GDE_Ind_65401  23.631329  ...    222955279  POLYGON ((23.63092834196608 38.06133465811244,...
+
+[5 rows x 14 columns] taxonomy_conversion_filepath =  data/taxonomy_mapping.csv ground_motion_field_filepath =  data/ground_motion_values.csv ground_motion_type_index_map =  {'gmv_PGA': 2, 'gmv_SA(0.3)': 3, 'gmv_SA(1)': 4} interpolation_method =  linear
+ground_motion_type_index_map =         {'gmv_PGA': 2, 'gmv_SA(0.3)': 3, 'gmv_SA(1)': 4}
+2021-03-01 17:44:57.327508
+exposure
+ HHHHEEEEEEEEEEEEEEEEEEEEERRRRRRRRRRRRRREEEEEEEEEEEE
+key_list =   ['gmv_PGA', 'gmv_SA(0.3)', 'gmv_SA(1)']
+value_list =   [2, 3, 4]
+ HHHHEEEEEEEEEEEEEEEEEEEEERRRRRRRRRRRRRREEEEEEEEEEEE 22222222222222222222
+taxonomy_to_fragility_map                =                         {'W/LWAL+CDL/H:1': ['W_LFM-DUL_H1', 3], 'CR/LFINF+CDM/H:2': ['CR_LFINF-DUM_H2', 3], 'MUR/LWAL+CDN/H:1': ['MUR_LWAL-DNO_H1', 3], 'CR/LDUAL+CDH/H:9/9.0': ['CR_LDUAL-DUM_H9', 4], 'CR/LFINF+CDN/H:1': ['CR_LFINF-DUL_H1', 2], 'MCF/LWAL+CDL/H:1': ['MCF_LWAL-DUM_H1', 2], 'CR/LFM+CDM/H:2': ['CR_LFM-DUM_H2', 3], 'S/LFM+CDH/RME/H:1': ['S_LFM-DUH_H1', 3]}
+result_filepath =  result_building_augmented.csv
+GDE_Ind_65386
+asset =  0
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.6317973417 38.063296951999995 0.2530318501965457
+el gm_value in range
+GDE_Ind_65397
+asset =  1
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.631329148800003 38.061657978 0.24981596201347833
+el gm_value in range
+GDE_Ind_65394
+asset =  2
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.631329148800003 38.061657978 0.24981596201347833
+el gm_value in range
+GDE_Ind_65390
+asset =  3
+taxonomy_to_fragility_map[taxonomy][1] =   4
+23.6317973417 38.063296951999995 0.08733908872110027
+el gm_value in range
+GDE_Ind_65401
+asset =  4
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.631329148800003 38.061657978 0.24981596201347833
+el gm_value in range
+Execution time of the script 0:00:00.007844
+cell_ids[i] =  2423074907
+full_GMF_2 =  [[23.63179734 38.06329695  0.12764675  0.25303185  0.08733909]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.63179734 38.06329695  0.12764675  0.25303185  0.08733909]
+ [23.63132915 38.06165798  0.12598925  0.24981596  0.08624569]
+ [23.6310585  38.06522589  0.1294195   0.25647532  0.08851168]
+ [23.6310585  38.06522589  0.1294195   0.25647532  0.08851168]
+ [23.63179515 38.06528269         nan         nan         nan]
+ [23.63179515 38.06528269         nan         nan         nan]
+ [23.63179515 38.06528269         nan         nan         nan]] result_filepath =  result_building_augmented.csv fragility_pathname =  data/fragilities exposure_per_tile =                 id        lon  ...  building_id                                  building_geometry
+5  GDE_Com_916837  23.631059  ...    222934685  POLYGON ((23.63082782048578 38.06522528433379,...
+6  GDE_Com_916844  23.631059  ...    222934685  POLYGON ((23.63082782048578 38.06522528433379,...
+7   GDE_Ind_63866  23.631795  ...    222934688  POLYGON ((23.63175353438607 38.06525435238713,...
+8   GDE_Ind_63867  23.631795  ...    222934688  POLYGON ((23.63175353438607 38.06525435238713,...
+9   GDE_Ind_63872  23.631795  ...    222934688  POLYGON ((23.63175353438607 38.06525435238713,...
+
+[5 rows x 14 columns] taxonomy_conversion_filepath =  data/taxonomy_mapping.csv ground_motion_field_filepath =  data/ground_motion_values.csv ground_motion_type_index_map =  {'gmv_PGA': 2, 'gmv_SA(0.3)': 3, 'gmv_SA(1)': 4} interpolation_method =  linear
+ground_motion_type_index_map =         {'gmv_PGA': 2, 'gmv_SA(0.3)': 3, 'gmv_SA(1)': 4}
+2021-03-01 17:44:57.356159
+exposure
+ HHHHEEEEEEEEEEEEEEEEEEEEERRRRRRRRRRRRRREEEEEEEEEEEE
+key_list =   ['gmv_PGA', 'gmv_SA(0.3)', 'gmv_SA(1)']
+value_list =   [2, 3, 4]
+ HHHHEEEEEEEEEEEEEEEEEEEEERRRRRRRRRRRRRREEEEEEEEEEEE 22222222222222222222
+taxonomy_to_fragility_map                =                         {'W/LWAL+CDL/H:1': ['W_LFM-DUL_H1', 3], 'CR/LFINF+CDM/H:2': ['CR_LFINF-DUM_H2', 3], 'MUR/LWAL+CDN/H:1': ['MUR_LWAL-DNO_H1', 3], 'CR/LDUAL+CDH/H:9/9.0': ['CR_LDUAL-DUM_H9', 4], 'CR/LFINF+CDN/H:1': ['CR_LFINF-DUL_H1', 2], 'MCF/LWAL+CDL/H:1': ['MCF_LWAL-DUM_H1', 2], 'CR/LFM+CDM/H:2': ['CR_LFM-DUM_H2', 3], 'S/LFM+CDH/RME/H:1': ['S_LFM-DUH_H1', 3]}
+result_filepath =  result_building_augmented.csv
+GDE_Com_916837
+asset =  0
+taxonomy_to_fragility_map[taxonomy][1] =   2
+23.631058500500004 38.0652258859 0.12764675210854076
+el gm_value in range
+GDE_Com_916844
+asset =  1
+taxonomy_to_fragility_map[taxonomy][1] =   2
+23.631058500500004 38.0652258859 0.1259892518545065
+el gm_value in range
+GDE_Ind_63866
+asset =  2
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.631795147600002 38.0652826876 0.24981596201347833
+el gm_value in range
+GDE_Ind_63867
+asset =  3
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.631795147600002 38.0652826876 0.2530318501965457
+el gm_value in range
+GDE_Ind_63872
+asset =  4
+taxonomy_to_fragility_map[taxonomy][1] =   3
+23.631795147600002 38.0652826876 0.24981596201347833
+el gm_value in range
+Execution time of the script 0:00:00.005379
+

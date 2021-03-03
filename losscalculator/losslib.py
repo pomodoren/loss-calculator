@@ -24,7 +24,37 @@ from scipy import interpolate
 import re
 
 
-def get_full_GMF(ground_motion_field, lons, lats, method="linear"):
+def get_fullGMF_map(full_ground_motion_field):
+
+    # Prepare return variable
+    full_GMF_map = {}
+    # to know if the geometry refers to single buildings instead of cells.
+    # In this case we need to also know the cell_ID that this building geometry
+    # is located in.
+
+    # Loop through the origin_id_to_geometry map
+    for full_GMF_item in full_ground_motion_field:
+        # Check if already one geometry for a given OriginId has been
+        # selected.
+        if full_GMF_item[0] in full_GMF_map:
+            # Ignore the additional geometry to keep everything unambiguous
+            continue
+
+        # Create the entry in the extended map with adding the cell-ID that
+        # The building belongs to ('full_GMF_item[2]')
+        full_GMF_map[full_GMF_item[0]] = [
+            full_GMF_item[1],
+            full_GMF_item[2],
+            full_GMF_item[3],
+        ]
+
+        for i in range(full_ground_motion_field.shape[1] - 4):
+            full_GMF_map[full_GMF_item[0]].append(full_GMF_item[i + 4])
+
+    return full_GMF_map
+
+
+def get_full_GMF(ground_motion_field, lons, lats, asset_ids_whole_area, method="linear"):
 
     """
     Returns ground-motion values using 2-dimensional interpolation for the
@@ -84,12 +114,14 @@ def get_full_GMF(ground_motion_field, lons, lats, method="linear"):
         [2.40e+01, 3.76e+01, 2.03e-02, 4.61e-02, 3.07e-02, 1.81e-02]
         ])
     """
-
+    asset_ids_whole_area
     # points_given: the input points for interpolation
     points_given = np.vstack((ground_motion_field[:, 0], ground_motion_field[:, 1])).transpose()
     # points_todo: points to do interpolation over
     points_todo = np.vstack((lons, lats)).transpose()
-    full_ground_motion_field = np.vstack((np.array(lons), np.array(lats))).transpose()
+    full_ground_motion_field = np.vstack(
+        (np.array(asset_ids_whole_area), np.array(lons), np.array(lats))
+    ).transpose()
     # Griddata Interpolation
     # The loop changes over the columns of the ground motion field and enables
     # us to have interpolation for all different given ground-motion types.
@@ -222,11 +254,13 @@ def taxonomy_to_fragility(
             taxonomy_map_entry[1],
             gmtype_column_number,
         ]
+    """return taxonomy_to_fragility_map, "gmv_" + fragility_function_gmt"""
     return taxonomy_to_fragility_map
 
 
+"""
 def origin_id_to_geometry(geometry_source, exposure_type):
-    """
+
     Creates a dictionary of Origin-ids and their polygons.
     The input map 'geometry_source' contains the mapping for each
     Origin-id to a polygon along with its cell-id if it's a building geometry source
@@ -313,7 +347,7 @@ def origin_id_to_geometry(geometry_source, exposure_type):
     have the same format as either "OSM_517924352" or "cell_2410244527", but
     the id have to have the same format as "origin_id" column of the exposure
     input file.
-    """
+
     # Prepare return variable
     origin_id_to_geometry_map = {}
     # to know if the geometry refers to single buildings instead of cells.
@@ -340,6 +374,7 @@ def origin_id_to_geometry(geometry_source, exposure_type):
                 continue
             origin_id_to_geometry_map[geometry_mapping_item[0]] = geometry_mapping_item[1]
     return origin_id_to_geometry_map
+"""
 
 
 def get_PoEs(fragility_function, gm_value):
@@ -400,12 +435,13 @@ def get_PoEs(fragility_function, gm_value):
     # probaility of occurence for no-damage, slight-damage, moderate-damage,
     # extensive-damage, complete-damage is equal to 1,0,0,0,0 respectively.
     if gm_value < imls[0]:
+        el = "gm_value < imls[0]"
         PoEs = [1, 0, 0, 0, 0]
         PoOs = [1, 0, 0, 0, 0]
 
     # in the case where our ground-motion value is bigger than the largest iml
     elif gm_value > imls[-1]:
-
+        el = "gm_value > imls[-1]"
         iml_min = imls[-2]
         index_iml_min = -2
         iml_max = imls[-1]
@@ -424,6 +460,7 @@ def get_PoEs(fragility_function, gm_value):
 
     # In the case where our ground-motion value is in the range of defined imls
     else:
+        el = "gm_value in range"
         # Largest iml that is smaller than the given ground-motion value
         iml_min = imls[imls < gm_value].max()
         # Finding index of the iml_min
@@ -447,4 +484,4 @@ def get_PoEs(fragility_function, gm_value):
         # pylint: disable=E1130
         PoOs = list(-np.diff(PoEs))
         PoOs.append(PoEs[-1])
-    return (PoEs[1:5], PoOs)
+    return (PoEs[1:5], PoOs, el)
