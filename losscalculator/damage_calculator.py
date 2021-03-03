@@ -17,13 +17,13 @@
 # along with this program. If not, see http://www.gnu.org/licenses/.
 
 
+import os
+import argparse
+import csv
 import numpy as np
 import pandas as pd
 import losslib
-import os
-import argparse
 from damage_calculator_tile_version import damageCalculator_TileVersion
-import csv
 
 
 def get_exposure_per_tile(
@@ -31,9 +31,6 @@ def get_exposure_per_tile(
     fragility_pathname,
     taxonomy_conversion_filepath,
     ground_motion_field_filepath,
-    geometry_source_filepath,
-    cell_id_source_filepath,
-    exposure_type="cell",
     interpolation_method="linear",
     result_filepath="damage_result.csv",
 ):
@@ -59,55 +56,39 @@ def get_exposure_per_tile(
         # ground-motion-field file) to the `ground_motion_type_index_map` as the dictionary
         # key and value, respectively.
         ground_motion_type_index_map[gm_types[i]] = i + 2
-    cell_ids = pd.read_csv(cell_id_source_filepath)
+    cell_ids = exposure.tile_id.unique()
 
     with open(result_filepath, mode="w") as write_obj:
-        if exposure_type == "building":
-            field_names = [
-                "geometry",
-                "origin_id",
-                "respective_cell_id",
-                "asset_id",
-                "lon",
-                "lat",
-                "taxonomy",
-                "gm_value",
-                "PoEs",
-                "PoOs",
-                "num_buildings",
-                "structural_no_damage",
-                "structural_slight",
-                "structural_moderate",
-                "structural_extensive",
-                "structural_complete",
-            ]
-            tile_id = "respective_cell_id"
-        else:
-            field_names = [
-                "geometry",
-                "origin_id",
-                "asset_id",
-                "lon",
-                "lat",
-                "taxonomy",
-                "gm_value",
-                "PoEs",
-                "PoOs",
-                "num_buildings",
-                "structural_no_damage",
-                "structural_slight",
-                "structural_moderate",
-                "structural_extensive",
-                "structural_complete",
-            ]
-            tile_id = "origin_id"
+        field_names = [
+            "asset_id",
+            "lon",
+            "lat",
+            "taxonomy",
+            "number",
+            "structural",
+            "night",
+            "occupancy",
+            "admin_name",
+            "admin_ID",
+            "tile_id",
+            "tile_geometry",
+            "building_id",
+            "building_geometry",
+            "gm_value",
+            "gm_type",
+            "PoEs",
+            "PoOs",
+            "structural_no_damage",
+            "structural_slight",
+            "structural_moderate",
+            "structural_extensive",
+            "structural_complete",
+        ]
         writer = csv.DictWriter(write_obj, fieldnames=field_names, delimiter=";")
         writer.writeheader()
 
-    for i in range(cell_ids.shape[0]):
-        cell_id = cell_ids.loc[i][0]
-
-        exposure_per_tile = exposure.loc[exposure[tile_id] == cell_id]
+    for i in range(len(cell_ids)):
+        exposure_per_tile = exposure.loc[exposure["tile_id"] == cell_ids[i]]
 
         damageCalculator_TileVersion(
             full_ground_motion_field,
@@ -116,9 +97,7 @@ def get_exposure_per_tile(
             exposure_per_tile,
             taxonomy_conversion_filepath,
             ground_motion_field_filepath,
-            geometry_source_filepath,
             ground_motion_type_index_map,
-            exposure_type,
             interpolation_method,
         )
 
@@ -142,16 +121,6 @@ if __name__ == "__main__":
         help="method used to interpolate the input ground-motion values over all "
         + "the exposure locations (asset locations). "
         + "Options: [‘linear’, ‘nearest’, ‘cubic’] (default set to linear)",
-    )
-    parser.add_argument(
-        "-x",
-        "--exposure-type",
-        required=False,
-        type=str,
-        default="cell",
-        choices=["cell", "building"],
-        help="exposure type. 'cell' if your assets belong to a tile and 'building' if "
-        + "your assets are buildings. Options = [‘cell’, ‘building’] (default set to cell)",
     )
     parser.add_argument(
         "-f",
@@ -178,31 +147,11 @@ if __name__ == "__main__":
         + " intensity measure types that you have in your fragility functions (Required)",
     )
     parser.add_argument(
-        "-c",
-        "--cell-ids",
-        required=True,
-        type=str,
-        help="path to the file that includes all the unique cell-ids you have in your "
-        + "exposure file (same as the origin-ids of the cell parts of the exposure "
-        + "files or simpy cell-ids) (Required)",
-    )
-    parser.add_argument(
         "-e",
         "--exposure",
         required=True,
         type=str,
         help="path to the file that includes the exposure assets (Required)",
-    )
-    parser.add_argument(
-        "-p",
-        "--geometry",
-        required=True,
-        type=str,
-        help="path to the file that includes the origin-ids of either your tiles "
-        + "(in case exposure-type = 'cell'. As an example of the origin-id: "
-        + "cell_92258412) "
-        + "or the buildings (in case exposure-type = 'building'. As an example of the "
-        + "origin-id: OSM_529613252) and their respective polygons. (Required)",
     )
     parser.add_argument(
         "-r",
@@ -218,20 +167,17 @@ if __name__ == "__main__":
         "--overwrite",
         required=False,
         action="store_true",
-        help="to overwrite the existing result file if this option is mentioned in "
-        + "the command line",
+        help="Result file exists. Choose another name or set --overwrite"
+        + "to overwrite the existing file.",
     )
     args = parser.parse_args()
 
     # read arguments from command line
     interpolation_method = args.interpolation_method
-    exposure_type = args.exposure_type
     fragility_pathname = args.fragilities
     taxonomy_conversion_filepath = args.taxonomy_map
     ground_motion_field_filepath = args.ground_motion_field
-    cell_id_source_filepath = args.cell_ids
     exposure_filepath = args.exposure
-    geometry_source_filepath = args.geometry
     result_filepath = args.results
     overwrite_result_file = args.overwrite
 
@@ -250,9 +196,6 @@ if __name__ == "__main__":
         fragility_pathname,
         taxonomy_conversion_filepath,
         ground_motion_field_filepath,
-        geometry_source_filepath,
-        cell_id_source_filepath,
-        exposure_type,
         interpolation_method,
         result_filepath,
     )

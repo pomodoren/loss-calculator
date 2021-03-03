@@ -29,10 +29,8 @@ def damageCalculator_TileVersion(
     exposure,
     taxonomy_conversion_path,
     ground_motion_field_filepath,
-    geometry_source_path,
     ground_motion_type_index_map,
-    exposure_type="cell",
-    method="linear",
+    interpolation_method="linear",
 ):
 
     """
@@ -145,9 +143,6 @@ def damageCalculator_TileVersion(
     taxonomy_to_fragility_source = csv.reader(open(taxonomy_conversion_path))
     # Skip the header
     next(taxonomy_to_fragility_source, None)
-    geometry_source = csv.reader(open(geometry_source_path), delimiter=";")
-    # Skip the header
-    next(geometry_source, None)
 
     # Read each column of the exposure model
     taxonomies = exposure.taxonomy
@@ -155,7 +150,10 @@ def damageCalculator_TileVersion(
     lons = exposure.lon
     lats = exposure.lat
     asset_ids = exposure.id
-    origin_ids = exposure.origin_id
+    tile_geometries = exposure.tile_geometry
+    tile_ids = exposure.tile_id
+    building_geometries = exposure.building_geometry
+    building_ids = exposure.building_id
 
     # Begin Computation
     # Calling the function "taxonomy_to_fragility" to get a dictionary with keys as the
@@ -164,9 +162,7 @@ def damageCalculator_TileVersion(
     taxonomy_to_fragility_map = losslib.taxonomy_to_fragility(
         ground_motion_type_index_map, taxonomy_to_fragility_source, fragility_pathname
     )
-    # Calling the function "origin_id_to_geometry" to get a dictionary with keys as the
-    # origin_id and the value as the respective polygon.
-    origin_id_to_geometry_map = losslib.origin_id_to_geometry(geometry_source, exposure_type)
+
     # Define number of columns that contain the data in the fragility function files.
     cls = range(1, 101)
 
@@ -180,14 +176,10 @@ def damageCalculator_TileVersion(
             lon = lons.iloc[asset]
             lat = lats.iloc[asset]
             asset_id = asset_ids.iloc[asset]
-            origin_id = origin_ids.iloc[asset]
-            # In case of `exposure_type == "building"`, not only the geometry, but also the
-            # respective cell ID (in which the asset is located), is extracted
-            # using `origin_id_to_geometry_map`
-            if exposure_type == "building":
-                [geometry, respective_cell_id] = origin_id_to_geometry_map[origin_id]
-            else:
-                geometry = origin_id_to_geometry_map[origin_id]
+            tile_geometry = tile_geometries.iloc[asset]
+            tile_id = tile_ids.iloc[asset]
+            building_geometry = building_geometries.iloc[asset]
+            building_id = building_ids.iloc[asset]
 
             # Read fragility functions as numpy arrays.
             fragility_function = np.loadtxt(
@@ -207,33 +199,20 @@ def damageCalculator_TileVersion(
             # Compute damage by assets
             damage_by_asset = [i * num_buildings for i in PoOs]
             # Append results
-            if exposure_type == "building":
-                result_asset_info = [
-                    geometry,
-                    origin_id,
-                    respective_cell_id,
-                    asset_id,
-                    lon,
-                    lat,
-                    taxonomy,
-                    gm_value,
-                    PoEs,
-                    PoOs,
-                    num_buildings,
-                ]
-            else:
-                result_asset_info = [
-                    geometry,
-                    origin_id,
-                    asset_id,
-                    lon,
-                    lat,
-                    taxonomy,
-                    gm_value,
-                    PoEs,
-                    PoOs,
-                    num_buildings,
-                ]
+            result_asset_info = [
+                asset_id,
+                lon,
+                lat,
+                taxonomy,
+                gm_value,
+                PoEs,
+                PoOs,
+                num_buildings,
+                tile_id,
+                tile_geometry,
+                building_id,
+                building_geometry,
+            ]
             for i in range(len(damage_by_asset)):
                 result_asset_info.append(damage_by_asset[i])
             csv_writer.writerow(result_asset_info)
