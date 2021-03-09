@@ -30,7 +30,7 @@ def damage_calculator(
     exposure_filepath,
     fragility_pathname,
     taxonomy_conversion_filepath,
-    ground_motion_field_filepath,
+    gm_field_filepath,
     interpolation_method="linear",
     result_filepath="damage_result.csv",
 ):
@@ -47,36 +47,37 @@ def damage_calculator(
     taxonomy_to_fragility_source = csv.reader(open(taxonomy_conversion_filepath))
     # Skipping the header.
     next(taxonomy_to_fragility_source)
-    ground_motion_field = np.loadtxt(ground_motion_field_filepath, delimiter=",", skiprows=1)
+    gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
     exposure = pd.read_csv(exposure_filepath)
 
     # Interpolate the ground-motion values for all the assets of the exposure model.
-    full_ground_motion_field = losslib.get_full_GMF(
-        ground_motion_field, exposure.lon, exposure.lat, interpolation_method
+    full_gm_field = losslib.get_full_gm_field(
+        gm_field, exposure.lon, exposure.lat, interpolation_method
     )
 
     # Creating an empty dictionary to later fill with ground-motion types and their column
     # numbers (as they appear in the ground-motion-field file) as its key and value.
-    ground_motion_type_index_map = {}
-    with open(ground_motion_field_filepath) as gmf:
+    gm_type_index_map = {}
+    with open(gm_field_filepath) as gmf:
         # Extracting the ground-motion types available in the ground-motion-field file. Note
         # the ground-motion-field file format:
         # `[lon, lat, gmValueofType1, ..., gmValueofTypeN]`
         gm_types = gmf.readline().strip().split(",")[2:]
     for i in range(len(gm_types)):
         # Appending each `gm_type` and its column number (as it appears in the
-        # ground-motion-field file) to the `ground_motion_type_index_map` as the dictionary
+        # ground-motion-field file) to the `gm_type_index_map` as the dictionary
         # key and value, respectively.
-        ground_motion_type_index_map[gm_types[i]] = i + 2
+        gm_type_index_map[gm_types[i]] = i + 2
 
     # Calling the function "taxonomy_to_fragility" to get a dictionary with keys as the
     # taxonomy and the values as both the fragility function name (excluding the ".csv" part)
     # and the column number of the respective ground-motion type in `ground-motion-field` file.
     taxonomy_to_fragility_map = losslib.taxonomy_to_fragility(
-        ground_motion_type_index_map, taxonomy_to_fragility_source, fragility_pathname
+        gm_type_index_map, taxonomy_to_fragility_source, fragility_pathname
     )
 
     gm_values = []
+    all_gm_types = []
     all_PoEs = []
     all_PoOs = []
     damage_by_assets = []
@@ -85,6 +86,7 @@ def damage_calculator(
     for asset in range(exposure.shape[0]):
         taxonomy = exposure["taxonomy"][asset]
         fragilityfunction_filename = taxonomy_to_fragility_map[taxonomy][0] + ".csv"
+        gm_type = taxonomy_to_fragility_map[taxonomy][2]
         num_buildings = exposure["number"][asset]
 
         # Read fragility functions as numpy arrays.
@@ -95,8 +97,10 @@ def damage_calculator(
         )
 
         # Computing the ground motions for each asset (also for duplicate locations).
-        gm_value = full_ground_motion_field[asset, taxonomy_to_fragility_map[taxonomy][1]]
+        gm_value = full_gm_field[asset, taxonomy_to_fragility_map[taxonomy][1]]
         gm_values.append(gm_value)
+
+        all_gm_types.append(gm_type)
 
         # Computing probabilities of exceedance and occurrence.
         [PoEs, PoOs] = losslib.get_PoEs(fragility_function, gm_value)
@@ -109,7 +113,8 @@ def damage_calculator(
         damage_by_assets.append(damage_by_asset)
 
     # Append results
-    exposure["gm_values"] = gm_values
+    exposure["gm_value"] = gm_values
+    exposure["gm_type"] = all_gm_types
 
     exposure["PoES"] = [all_PoEs for i in exposure.index][i]
     exposure["PoOS"] = [all_PoOs for i in exposure.index][i]
@@ -197,7 +202,7 @@ if __name__ == "__main__":
     interpolation_method = args.interpolation_method
     fragility_pathname = args.fragilities
     taxonomy_conversion_filepath = args.taxonomy_map
-    ground_motion_field_filepath = args.ground_motion_field
+    gm_field_filepath = args.ground_motion_field
     exposure_filepath = args.exposure
     result_filepath = args.results
     overwrite_result_file = args.overwrite
@@ -218,7 +223,7 @@ if __name__ == "__main__":
         exposure_filepath,
         fragility_pathname,
         taxonomy_conversion_filepath,
-        ground_motion_field_filepath,
+        gm_field_filepath,
         interpolation_method,
         result_filepath,
     )
