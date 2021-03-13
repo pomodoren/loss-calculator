@@ -10,7 +10,13 @@ setup(
     version="0.1",
     description="Compute damage-state probabilities for assets in scenario earthquakes",
     license="AGPLv3+",
-    install_requires=["pandas", "numpy", "scipy", "shapely", "pyproj"],
+    install_requires=[
+        "pandas",
+        "numpy",
+        "scipy",
+        "shapely",
+        "pyproj",
+    ],
     extras_require={
         "tests": tests_require,
         "linters": linters_require,
