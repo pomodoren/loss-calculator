@@ -19,111 +19,80 @@
 
 import os
 import argparse
-import csv
 import numpy as np
 import pandas as pd
 import losslib
 import datetime
+import FragilityModel
 
 
 def damage_calculator(
     exposure_filepath,
-    fragility_pathname,
-    taxonomy_conversion_filepath,
+    fragility_filepath,
+    intensity_measure_map,
     gm_field_filepath,
     interpolation_method="linear",
     result_filepath="damage_result.csv",
 ):
-
     """
-    This function computes the probabilities of occurrence (PoE) of damage states for a scenario
-    earthquakes, given a ground-motion field, an exposure model representing the assets in the
+    This function computes the probabilities of occurrence (PoO) of damage states for a scenario
+    earthquake, given a ground-motion field, an exposure model representing the assets in the
     region of interest and fragility functions that model the probability of exceeding defined
     damage states given a set of ground-motion values of a specific type.
     Please read the manual for more information on the inputs.
     """
 
+    # Initialize variables.
+    all_im_values = []
+    all_im_types = []
+    all_poes = []
+    all_poos = []
+    damage_by_assets = []
+
     # Read inputs.
-    taxonomy_to_fragility_source = csv.reader(open(taxonomy_conversion_filepath))
-    # Skipping the header.
-    next(taxonomy_to_fragility_source)
     gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
     exposure = pd.read_csv(exposure_filepath)
+    esrm20_fragility_model = FragilityModel.FragilityModel(
+        fragility_filepath, intensity_measure_map
+    )
+    esrm20_fragility_model.create_gmf_column_map(gm_field_filepath)
 
     # Interpolate the ground-motion values for all the assets of the exposure model.
+    # pylint: disable=E1101
     full_gm_field = losslib.get_full_gm_field(
         gm_field, exposure.lon, exposure.lat, interpolation_method
     )
 
-    # Creating an empty dictionary to later fill with ground-motion types and their column
-    # numbers (as they appear in the ground-motion-field file) as its key and value.
-    gm_type_index_map = {}
-    with open(gm_field_filepath) as gmf:
-        # Extracting the ground-motion types available in the ground-motion-field file. Note
-        # the ground-motion-field file format:
-        # `[lon, lat, gmValueofType1, ..., gmValueofTypeN]`
-        gm_types = gmf.readline().strip().split(",")[2:]
-    for i in range(len(gm_types)):
-        # Appending each `gm_type` and its column number (as it appears in the
-        # ground-motion-field file) to the `gm_type_index_map` as the dictionary
-        # key and value, respectively.
-        gm_type_index_map[gm_types[i]] = i + 2
-
-    # Calling the function "taxonomy_to_fragility" to get a dictionary with keys as the
-    # taxonomy and the values as both the fragility function name (excluding the ".csv" part)
-    # and the column number of the respective ground-motion type in `ground-motion-field` file.
-    taxonomy_to_fragility_map = losslib.taxonomy_to_fragility(
-        gm_type_index_map, taxonomy_to_fragility_source, fragility_pathname
-    )
-
-    gm_values = []
-    all_gm_types = []
-    all_PoEs = []
-    all_PoOs = []
-    damage_by_assets = []
-
     # Going through each asset to do the damage calculation.
+    # pylint: disable=E1136
     for asset in range(exposure.shape[0]):
         taxonomy = exposure["taxonomy"][asset]
-        fragilityfunction_filename = taxonomy_to_fragility_map[taxonomy][0] + ".csv"
-        gm_type = taxonomy_to_fragility_map[taxonomy][2]
         num_buildings = exposure["number"][asset]
 
-        # Read fragility functions as numpy arrays.
-        fragility_function = np.loadtxt(
-            fragility_pathname + "/" + fragilityfunction_filename,
-            delimiter=",",
-            usecols=range(1, 101),
-        )
-
-        # Computing the ground motions for each asset (also for duplicate locations).
-        gm_value = full_gm_field[asset, taxonomy_to_fragility_map[taxonomy][1]]
-        gm_values.append(gm_value)
-
-        all_gm_types.append(gm_type)
-
         # Computing probabilities of exceedance and occurrence.
-        [PoEs, PoOs] = losslib.get_PoEs(fragility_function, gm_value)
+        poes, poos, im_value, im_type = esrm20_fragility_model(taxonomy, full_gm_field[asset])
+        all_poes.append(poes)
+        all_poos.append(poos)
+        all_im_values.append(im_value)
+        all_im_types.append(im_type)
 
-        all_PoEs.append(PoEs)
-        all_PoOs.append(PoOs)
+        # Compute damage by assets.
+        damage_by_assets.append([i * num_buildings for i in poos])
 
-        # Compute damage by assets
-        damage_by_asset = [i * num_buildings for i in PoOs]
-        damage_by_assets.append(damage_by_asset)
+    # Append results.
+    # pylint: disable=E1137
+    exposure["gm_value"] = all_im_values
+    exposure["gm_type"] = all_im_types
+    exposure["PoEs"] = all_poes
+    exposure["PoOs"] = all_poos
 
-    # Append results
-    exposure["gm_value"] = gm_values
-    exposure["gm_type"] = all_gm_types
-
-    exposure["PoES"] = [all_PoEs for i in exposure.index][i]
-    exposure["PoOS"] = [all_PoOs for i in exposure.index][i]
-
-    exposure["structural_no_damage"] = [row[0] for row in damage_by_assets]
-    exposure["structural_slight"] = [row[1] for row in damage_by_assets]
-    exposure["structural_moderate"] = [row[2] for row in damage_by_assets]
-    exposure["structural_extensive"] = [row[3] for row in damage_by_assets]
-    exposure["structural_complete"] = [row[4] for row in damage_by_assets]
+    exposure[esrm20_fragility_model.loss_category + "_no_damage"] = [
+        row[0] for row in damage_by_assets
+    ]
+    for i in range(len(esrm20_fragility_model.limit_states)):
+        exposure[
+            esrm20_fragility_model.loss_category + "_" + esrm20_fragility_model.limit_states[i]
+        ] = [row[(i + 1)] for row in damage_by_assets]
 
     exposure.to_csv(result_filepath, index=False)
 
@@ -131,7 +100,7 @@ def damage_calculator(
 if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(
-        description="This program computes the probabilities of occurence of different "
+        description="This program computes the probabilities of occurrence of different "
         + "damage states for a scenario earthquake, given a ground-motion field "
         + "for the area, an exposure model representing the assets in the region "
         + "of interest and fragility functions that show the probability of "
@@ -153,16 +122,16 @@ if __name__ == "__main__":
         "--fragilities",
         required=True,
         type=str,
-        help="path to the directory that includes all the fragility csv file functions "
-        + "(Required)",
+        help="file path to the fragility-function XML file (Required)",
     )
     parser.add_argument(
-        "-t",
-        "--taxonomy-map",
-        required=True,
+        "-m",
+        "--intensity-measure-map",
+        required=False,
         type=str,
-        help="path to the file that includes the taxonomy names and their respective "
-        + "fragility function names (Required)",
+        help="file path to the file that includes the mapping from the intensity-measure "
+        + "names in the ground-motion field to the intensity-measure name used in the "
+        + "fragility functions. If not provided, a default set will be used",
     )
     parser.add_argument(
         "-g",
@@ -198,10 +167,10 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    # read arguments from command line
+    # read arguments from command line.
     interpolation_method = args.interpolation_method
-    fragility_pathname = args.fragilities
-    taxonomy_conversion_filepath = args.taxonomy_map
+    fragility_filepath = args.fragilities
+    intensity_measure_map = args.intensity_measure_map
     gm_field_filepath = args.ground_motion_field
     exposure_filepath = args.exposure
     result_filepath = args.results
@@ -221,8 +190,8 @@ if __name__ == "__main__":
 
     damage_calculator(
         exposure_filepath,
-        fragility_pathname,
-        taxonomy_conversion_filepath,
+        fragility_filepath,
+        intensity_measure_map,
         gm_field_filepath,
         interpolation_method,
         result_filepath,
