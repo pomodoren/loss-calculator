@@ -29,7 +29,8 @@ import FragilityModel
 def damage_calculator(
     exposure_filepath,
     fragility_filepath,
-    intensity_measure_map,
+    intensity_measure_map_filepath,
+    taxonomy_map_filepath,
     gm_field_filepath,
     interpolation_method="linear",
     result_filepath="damage_result.csv",
@@ -52,10 +53,12 @@ def damage_calculator(
     # Read inputs.
     gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
     exposure = pd.read_csv(exposure_filepath)
-    esrm20_fragility_model = FragilityModel.FragilityModel(
-        fragility_filepath, intensity_measure_map
+    fragility_model = FragilityModel.FragilityModel(
+        fragility_filepath,
+        gm_field_filepath,
+        intensity_measure_map_filepath,
+        taxonomy_map_filepath,
     )
-    esrm20_fragility_model.create_gmf_column_map(gm_field_filepath)
 
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
@@ -70,7 +73,7 @@ def damage_calculator(
         num_buildings = exposure["number"][asset]
 
         # Computing probabilities of exceedance and occurrence.
-        poes, poos, im_value, im_type = esrm20_fragility_model(taxonomy, full_gm_field[asset])
+        poes, poos, im_value, im_type = fragility_model(taxonomy, full_gm_field[asset])
         all_poes.append(poes)
         all_poos.append(poos)
         all_im_values.append(im_value)
@@ -86,13 +89,13 @@ def damage_calculator(
     exposure["PoEs"] = all_poes
     exposure["PoOs"] = all_poos
 
-    exposure[esrm20_fragility_model.loss_category + "_no_damage"] = [
+    exposure[fragility_model.loss_category + "_no_damage"] = [
         row[0] for row in damage_by_assets
     ]
-    for i in range(len(esrm20_fragility_model.limit_states)):
-        exposure[
-            esrm20_fragility_model.loss_category + "_" + esrm20_fragility_model.limit_states[i]
-        ] = [row[(i + 1)] for row in damage_by_assets]
+    for i in range(len(fragility_model.limit_states)):
+        exposure[fragility_model.loss_category + "_" + fragility_model.limit_states[i]] = [
+            row[(i + 1)] for row in damage_by_assets
+        ]
 
     exposure.to_csv(result_filepath, index=False)
 
@@ -165,6 +168,16 @@ if __name__ == "__main__":
         help="Result file exists. Choose another name or set --overwrite"
         + "to overwrite the existing result file.",
     )
+    parser.add_argument(
+        "-t",
+        "--taxonomy-map",
+        required=False,
+        type=str,
+        help="file path to the file that includes the mapping from complex taxonomy "
+        + "strings to simple taxonomy strings as provided by the fragility "
+        + "functions. If not provided, taxonomies will be passed directly to "
+        + "the fragility functions.",
+    )
     args = parser.parse_args()
 
     # read arguments from command line.
@@ -175,6 +188,7 @@ if __name__ == "__main__":
     exposure_filepath = args.exposure
     result_filepath = args.results
     overwrite_result_file = args.overwrite
+    taxonomy_map_filepath = args.taxonomy_map
 
     if os.path.exists(result_filepath):
         if not overwrite_result_file:
@@ -192,6 +206,7 @@ if __name__ == "__main__":
         exposure_filepath,
         fragility_filepath,
         intensity_measure_map,
+        taxonomy_map_filepath,
         gm_field_filepath,
         interpolation_method,
         result_filepath,
