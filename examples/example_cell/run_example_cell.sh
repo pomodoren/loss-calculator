@@ -1,1 +1,6 @@
-python3 ../../losscalculator/damage_calculator.py -f data/fragilities -t data/taxonomy_mapping.csv -g data/ground_motion_values.csv -c data/cell_ids.csv -e data/exposure.csv -p data/polygons.csv -r result.csv -o
+f='data/fragilities.xml'
+t='data/taxonomy_mapping.csv'
+e='data/exposure.csv'
+g='data/ground_motion_values.csv'
+m='data/intensity_measure_map.csv'
+python3 ../../losscalculator/damage_calculator.py -f $f -m $m -g $g -e $e -t $t -o
