@@ -228,7 +228,9 @@ class FragilityModel:
         # translate between the name in the fragility functions and the name in
         # ground-motion field.
         for im_ff in self.intensity_measure_map:
-            self.gm_type_column_map[im_ff] = im_types_dict[self.intensity_measure_map[im_ff]]
+            column = im_types_dict.get(self.intensity_measure_map[im_ff], None)
+            if column is not None:
+                self.gm_type_column_map[im_ff] = column
 
     def __repr__(self):
         # Informative string representation
