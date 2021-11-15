@@ -23,7 +23,8 @@ import numpy as np
 import pandas as pd
 import losslib
 import datetime
-import FragilityModel
+
+from .fragility_model import FragilityModel
 
 
 def damage_calculator(
@@ -53,7 +54,7 @@ def damage_calculator(
     # Read inputs.
     gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
     exposure = pd.read_csv(exposure_filepath)
-    fragility_model = FragilityModel.FragilityModel(
+    fragility_model = FragilityModel(
         fragility_filepath,
         gm_field_filepath,
         intensity_measure_map_filepath,
