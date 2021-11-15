@@ -21,10 +21,6 @@ setup(
         "pandas",
         "numpy",
         "scipy",
-        "csv",
-        "xml",
-        "os",
-        "argparse",
     ],
     extras_require={
         "tests": tests_require,
