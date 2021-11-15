@@ -1,21 +1,30 @@
 #!/usr/bin/python3
 
-from setuptools import setup, find_packages
+from setuptools import (
+    setup,
+    find_packages,
+)
 
 tests_require = ["pytest"]
-linters_require = ["black>=20.8b1", "pylint", "flake8"]
+linters_require = [
+    "black>=20.8b1",
+    "pylint",
+    "flake8",
+]
 
 setup(
     name="losscalculator",
     version="0.1",
-    description="Compute damage-state probabilities for assets in scenario earthquakes",
+    description="Compute damage-state probabilities for assets affected by scenario earthquake",
     license="AGPLv3+",
     install_requires=[
         "pandas",
         "numpy",
         "scipy",
-        "shapely",
-        "pyproj",
+        "csv",
+        "xml",
+        "os",
+        "argparse",
     ],
     extras_require={
         "tests": tests_require,
