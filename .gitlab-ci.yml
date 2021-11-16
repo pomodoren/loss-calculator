@@ -23,4 +23,5 @@ linters:
 
 tests:
   script:
+    - losscalculator damage -f examples/example_cell/data/fragilities.xml -m examples/example_cell/data/intensity_measure_map.csv -g examples/example_cell/data/ground_motion_values.csv -e examples/example_cell/data/exposure.csv -t examples/example_cell/data/taxonomy_mapping.csv -w
     - pytest tests
