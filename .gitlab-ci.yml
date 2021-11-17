@@ -1,4 +1,4 @@
-image: python:3-buster
+image: python:3.9
 
 # Make pip cache the installed dependencies
 variables:
