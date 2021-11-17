@@ -11,7 +11,8 @@ cache:
 before_script:
   - python3 -V
   - apt-get update -y
-  - apt install -y proj-bin libproj-dev
+  - apt install -y libblas-dev liblapack-dev
+  - apt install -y gfortran proj-bin libproj-dev
   - pip3 install virtualenv
   - virtualenv venv
   - source venv/bin/activate
