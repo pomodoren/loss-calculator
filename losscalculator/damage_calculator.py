@@ -21,10 +21,11 @@ import os
 import argparse
 import numpy as np
 import pandas as pd
-import losslib
 import datetime
 
 from .fragility_model import FragilityModel
+
+from .losslib import get_full_gm_field
 
 
 def damage_calculator(
@@ -63,7 +64,7 @@ def damage_calculator(
 
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
-    full_gm_field = losslib.get_full_gm_field(
+    full_gm_field = get_full_gm_field(
         gm_field, exposure.lon, exposure.lat, interpolation_method
     )
 
