@@ -148,6 +148,13 @@ def main():
         default="mod_spatialite",
         help="File path of the spatialite extension (default: mod_spatialite)",
     )
+    parser.add_argument(
+        "-c",
+        "--cells",
+        required=False,
+        action="store_true",
+        help="Use 10-arcsecond cells instead of Quadtree tiles",
+    )
 
     args = parser.parse_args()
 
@@ -158,6 +165,7 @@ def main():
     building_geometries_filepath = args.building_geometries
     overwrite_exposure_database = args.overwrite
     spatialite_filepath = args.spatialite_extension
+    use_tiles = not args.cells
 
     if command == "import":
         if os.path.exists(exposure_database):
@@ -172,7 +180,9 @@ def main():
         except sqlite3.OperationalError:
             logger.warning("Spatialite extension cannot be loaded. Exiting ...")
             exit()
-        db.import_exposure(import_search_pattern, building_geometries_filepath)
+        db.import_exposure(
+            import_search_pattern, building_geometries_filepath, use_tiles=use_tiles
+        )
     elif command == "export":
         db = ExposureDatabase(exposure_database, spatialite_filepath)
         try:

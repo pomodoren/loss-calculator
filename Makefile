@@ -1,4 +1,4 @@
-SOURCES=losscalculator tests utils/preprocessor.py setup.py
+SOURCES=losscalculator tests utils/preprocessor.py setup.py utils/database.py
 LENGTH=96
 
 check: $(SOURCES)

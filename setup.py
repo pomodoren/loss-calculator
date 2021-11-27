@@ -16,6 +16,7 @@ setup(
         "scipy",
         "shapely",
         "pyproj",
+        "pygeotile",
     ],
     extras_require={
         "tests": tests_require,
