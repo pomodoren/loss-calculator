@@ -33,12 +33,13 @@ VERSION_STRING = "losscalculator version 0.1"
 
 def damage_calculator(
     exposure_filepath,
-    fragility_filepath,
+    fragility_source,
     intensity_measure_map_filepath,
     taxonomy_map_filepath,
     gm_field_filepath,
     interpolation_method="linear",
     result_filepath="damage_result.csv",
+    use_xml_fragilities=True,
 ):
     """
     This function computes the probabilities of occurrence (PoO) of damage states for a scenario
@@ -59,10 +60,11 @@ def damage_calculator(
     gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
     exposure = pd.read_csv(exposure_filepath)
     fragility_model = FragilityModel(
-        fragility_filepath,
+        fragility_source,
         gm_field_filepath,
         intensity_measure_map_filepath,
         taxonomy_map_filepath,
+        use_xml_fragilities,
     )
 
     # Interpolate the ground-motion values for all the assets of the exposure model.
@@ -129,14 +131,21 @@ def main():
         choices=["linear", "cubic", "nearest"],
         help="method used to interpolate the input ground-motion values over all "
         + "the exposure locations (asset locations). "
-        + "Options: [‘linear’, ‘nearest’, ‘cubic’] (default set to linear)",
+        + "Options: ['linear', 'nearest', 'cubic'] (default set to linear)",
     )
     parser.add_argument(
         "-f",
-        "--fragilities",
+        "--fragility-file",
         required=False,
         type=str,
-        help="file path to the fragility-function XML file",
+        help="file path to a fragility-function XML file",
+    )
+    parser.add_argument(
+        "-c",
+        "--csv-directory",
+        required=False,
+        type=str,
+        help="path name of the directory containing fragility functions as CSV files (*.csv)",
     )
     parser.add_argument(
         "-m",
@@ -193,7 +202,8 @@ def main():
     # read arguments from command line.
     command = args.command
     interpolation_method = args.interpolation_method
-    fragility_filepath = args.fragilities
+    fragility_source = args.fragility_file
+    csv_directory = args.csv_directory
     intensity_measure_map = args.intensity_measure_map
     gm_field_filepath = args.ground_motion_field
     exposure_filepath = args.exposure
@@ -217,12 +227,22 @@ def main():
                 + "-e/--exposure option to provide an exposure file."
             )
             exit()
-        if fragility_filepath is None:
-            print(
-                "Error: No fragility functions provided. Please use the "
-                + "-f/--fragilities option to provide a fragility-function file."
-            )
-            exit()
+        use_xml_fragilities = True
+        if fragility_source is not None:
+            if csv_directory is not None:
+                print("-f option given, ignoring -c option.")
+        else:
+            if csv_directory is not None:
+                fragility_source = csv_directory
+                use_xml_fragilities = False
+            else:
+                print(
+                    "Error: No fragility functions provided. Please use the "
+                    + "-f/--fragility-file option to provide a fragility-function file or "
+                    + "-c/--csv-directory option to provide a directory containing "
+                    + "fragility functions as CSV files."
+                )
+                exit()
         if os.path.exists(result_filepath):
             if not overwrite_result_file:
                 print(
@@ -238,12 +258,13 @@ def main():
 
         damage_calculator(
             exposure_filepath,
-            fragility_filepath,
+            fragility_source,
             intensity_measure_map,
             taxonomy_map_filepath,
             gm_field_filepath,
             interpolation_method,
             result_filepath,
+            use_xml_fragilities,
         )
         print("Execution time of the script", (datetime.datetime.now() - startTime))
     else:
