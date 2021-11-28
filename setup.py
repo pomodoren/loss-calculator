@@ -17,6 +17,7 @@ setup(
         "shapely",
         "pyproj",
         "pygeotile",
+        "geopandas",
     ],
     extras_require={
         "tests": tests_require,
