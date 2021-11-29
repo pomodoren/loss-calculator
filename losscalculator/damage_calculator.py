@@ -33,13 +33,26 @@ from .losslib import get_full_gm_field
 VERSION_STRING = "losscalculator version 0.1"
 
 
+class GMFieldInput:
+    pass
+
+
+class GMFieldCSVInput(GMFieldInput):
+    def __init__(self, filepath):
+        # Extracting the ground-motion types available in the ground-motion field.
+        with open(filepath) as gmf:
+            self.im_types = gmf.readline().strip().split(",")[2:]
+
+        self.data = np.loadtxt(filepath, delimiter=",", skiprows=1)
+
+
 def damage_calculator(
     exposure_filepath,
     exposure_format,
     fragility_source,
     intensity_measure_map_filepath,
     taxonomy_map_filepath,
-    gm_field_filepath,
+    gm_field,
     interpolation_method="linear",
     result_filepath="damage_result.csv",
     output_format="gpkg",
@@ -62,42 +75,10 @@ def damage_calculator(
     all_poos = []
     damage_by_assets = []
 
-    # Read inputs.
-    gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
-    if exposure_format == "csv":
-        exposure = pd.read_csv(exposure_filepath)
-    else:  # exposure_format == "spatialite"
-        try:
-            conn = sqlite3.connect(exposure_filepath)
-            conn.enable_load_extension(True)
-            sql_statement = "SELECT load_extension('%s');" % spatialite_extension_filepath
-            conn.execute(sql_statement)
-        except sqlite3.OperationalError:
-            raise ValueError("Spatialite database cannot be opened. Exiting ...")
-
-        sql_statement = "SELECT BuildingAsset.id, "
-        sql_statement += "X(ST_Centroid(Building.geom)) AS lon, "
-        sql_statement += "Y(ST_Centroid(Building.geom)) AS lat, "
-        sql_statement += "Taxonomy.taxonomy_string AS taxonomy, "
-        sql_statement += "BuildingAsset.number, "
-        sql_statement += "BuildingAsset.structural, "
-        sql_statement += "BuildingAsset.night, "
-        sql_statement += "BuildingAsset.occupancy, "
-        sql_statement += "District.admin_name, "
-        sql_statement += "District.admin_id, "
-        sql_statement += "Tile.id AS tile_id, "
-        sql_statement += "ST_AsText(Tile.geom) AS tile_geometry, "
-        sql_statement += "Building.id AS building_id, "
-        sql_statement += "ST_AsText(Building.geom) AS building_geometry "
-        sql_statement += "FROM BuildingAsset INNER JOIN Building "
-        sql_statement += "ON BuildingAsset.building_id = Building.id "
-        sql_statement += "INNER JOIN Tile ON Building.tile_id = Tile.id "
-        sql_statement += "INNER JOIN Taxonomy ON BuildingAsset.taxonomy_id = Taxonomy.id "
-        sql_statement += "INNER JOIN District ON BuildingAsset.district_id = District.id"
-        exposure = pd.read_sql_query(sql_statement, conn)
+    exposure = pd.read_csv(exposure_filepath)
     fragility_model = FragilityModel(
         fragility_source,
-        gm_field_filepath,
+        gm_field.im_types,
         intensity_measure_map_filepath,
         taxonomy_map_filepath,
         use_xml_fragilities,
@@ -106,7 +87,7 @@ def damage_calculator(
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
     full_gm_field = get_full_gm_field(
-        gm_field, exposure.lon, exposure.lat, interpolation_method
+        gm_field.data, exposure.lon, exposure.lat, interpolation_method
     )
 
     # Going through each asset to do the damage calculation.
@@ -300,6 +281,12 @@ def main():
         + "strings to simple taxonomy strings as provided by the fragility "
         + "functions. If not provided, taxonomies will be passed directly to "
         + "the fragility functions.",
+    )
+    parser.add_argument(
+        "-s",
+        "--shakemap-service",
+        type=str,
+        help="shakemap url",
     )
     args = parser.parse_args()
 

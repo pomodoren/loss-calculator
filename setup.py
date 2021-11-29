@@ -18,6 +18,8 @@ setup(
         "pyproj",
         "pygeotile",
         "geopandas",
+        "fastapi",
+        "requests",
     ],
     extras_require={
         "tests": tests_require,

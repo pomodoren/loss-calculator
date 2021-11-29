@@ -15,7 +15,7 @@ class FragilityModel:
     def __init__(
         self,
         fragility_source,
-        gmf_filepath,
+        im_types,
         intensity_measure_map_filepath=None,
         taxonomy_map_filepath=None,
         use_xml_fragilities=True,
@@ -265,9 +265,6 @@ class FragilityModel:
                 next(reader)
                 self.taxonomy_map = {rows[0]: rows[1] for rows in reader}
 
-        # Extracting the ground-motion types available in the ground-motion field.
-        with open(gmf_filepath) as gmf:
-            im_types = gmf.readline().strip().split(",")[2:]
         im_types_dict = {}
         for index, value in enumerate(im_types):
             im_types_dict[value] = index + 2
