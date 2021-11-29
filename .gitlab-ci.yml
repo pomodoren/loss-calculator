@@ -24,3 +24,8 @@ linters:
 tests:
   script:
     - pytest tests
+
+tests::example:
+  script:
+    - cd examples/example_cell
+    - bash run_example_cell.sh
