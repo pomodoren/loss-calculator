@@ -12,3 +12,4 @@ build
 dist
 env
 venv
+set-environment-variables

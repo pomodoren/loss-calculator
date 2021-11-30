@@ -6,6 +6,7 @@ region of interest and fragility functions that model the probability of exceedi
 
 ## Requirements
 
+* `GDAL` header files. (can be installed with `apt-get install libgdal-dev`)
 * `python3`
 * `pandas`
 * `numpy`

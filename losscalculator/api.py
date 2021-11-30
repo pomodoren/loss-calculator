@@ -15,14 +15,14 @@ app = FastAPI()
 
 try:
     DATA_PATH = os.environ["LOSSCALCULATOR_DATA"]
+    SHAKEMAP_HOSTNAME = os.environ["SHAKEMAP_HOSTNAME"]
 except KeyError as e:
-    raise Exception("Need to set LOSSCALCULATOR_DATA environment variable") from e
+    raise Exception(f"Required environment variable not set: {e}") from e
 
 
 class GMFieldShakemAPI:
     def __init__(self, event_quakeml):
         self._im_types = ["PGA", "SA(0.3)", "SA(0.6)", "SA(1.0)"]
-        self.shakemap_hostname = "http://localhost:8082"
         self.gmpe = "BindiEtAl2014Rjb"
         self.event_quakeml = event_quakeml
         self.data = None
@@ -38,7 +38,7 @@ class GMFieldShakemAPI:
         responses = {}
         for imt in self._im_types:
             print(f"query imt {imt}")
-            shakemap_url = f"{self.shakemap_hostname}/shakemap?imt={imt}&gmpe={self.gmpe}"
+            shakemap_url = f"{SHAKEMAP_HOSTNAME}/shakemap?imt={imt}&gmpe={self.gmpe}"
 
             r = requests.post(shakemap_url, data=self.event_quakeml)
             responses[imt] = r.json()

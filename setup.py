@@ -20,6 +20,7 @@ setup(
         "geopandas",
         "fastapi",
         "requests",
+        "uvicorn"
     ],
     extras_require={
         "tests": tests_require,
