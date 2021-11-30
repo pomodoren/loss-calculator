@@ -242,21 +242,21 @@ class FragilityModel:
                         )
                 self.fragility_functions[taxonomy] = parameters
 
-        # Read the intensity measure map into a dictionary
-        if intensity_measure_map_filepath is not None:
-            with open(intensity_measure_map_filepath, mode="r") as input_file:
-                reader = csv.reader(input_file)
-                next(reader)
-                self.intensity_measure_map = {rows[0]: rows[1] for rows in reader}
-        else:
-            self.intensity_measure_map = {
-                "SA(0.3)": "gmv_SA(0.3)",
-                "SA(0.6)": "gmv_SA(0.6)",
-                "SA(1.0)": "gmv_SA(1.0)",
-                "SA(1)": "gmv_SA(1.0)",
-                "PGA": "gmv_PGA",
-                "MMI": "gmv_MMI",
-            }
+        # # Read the intensity measure map into a dictionary
+        # if intensity_measure_map_filepath is not None:
+        #     with open(intensity_measure_map_filepath, mode="r") as input_file:
+        #         reader = csv.reader(input_file)
+        #         next(reader)
+        #         self.intensity_measure_map = {rows[0]: rows[1] for rows in reader}
+        # else:
+        self.intensity_measure_map = {
+            "SA(0.3)": "gmv_SA(0.3)",
+            "SA(0.6)": "gmv_SA(0.6)",
+            "SA(1.0)": "gmv_SA(1.0)",
+            "SA(1)": "gmv_SA(1.0)",
+            "PGA": "gmv_PGA",
+            "MMI": "gmv_MMI",
+        }
 
         # Read the taxonomy map if filename provided
         if taxonomy_map_filepath is not None:
@@ -328,8 +328,10 @@ class FragilityModel:
         tax = self.taxonomy_map.get(taxonomy, taxonomy)
         # Retrieve the fragility function matching the taxonomy
         ff = self.fragility_functions[tax]
+
         # Retrieve the necessary intensity-measure type and value for the given taxonomy
         im_type = ff["imt"]
+
         column = self.gm_type_column_map.get(im_type, None)
         if column is None:
             raise ValueError(

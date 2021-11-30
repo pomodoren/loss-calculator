@@ -26,24 +26,11 @@ import datetime
 import sqlite3
 from shapely import wkt
 
+from .ground_motion import csv_to_gm_field
 from .fragility_model import FragilityModel
 from .losslib import get_full_gm_field
 
-
 VERSION_STRING = "losscalculator version 0.1"
-
-
-class GMFieldInput:
-    pass
-
-
-class GMFieldCSVInput(GMFieldInput):
-    def __init__(self, filepath):
-        # Extracting the ground-motion types available in the ground-motion field.
-        with open(filepath) as gmf:
-            self.im_types = gmf.readline().strip().split(",")[2:]
-
-        self.data = np.loadtxt(filepath, delimiter=",", skiprows=1)
 
 
 def damage_calculator(
@@ -354,13 +341,15 @@ def main():
         startTime = datetime.datetime.now()
         print(startTime)
 
+        gm_field = csv_to_gm_field(gm_field_filepath)
+
         damage_calculator(
             exposure_filepath,
             exposure_format,
             fragility_source,
             intensity_measure_map,
             taxonomy_map_filepath,
-            gm_field_filepath,
+            gm_field,
             interpolation_method,
             result_filepath,
             output_format,

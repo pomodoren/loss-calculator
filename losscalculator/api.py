@@ -1,12 +1,11 @@
-from typing import Dict, Any
-
 from fastapi import FastAPI, Body, HTTPException
 
-from losscalculator.damage_calculator import damage_calculator
 import os
 import numpy as num
 import requests
 import logging
+from losscalculator.damage_calculator import damage_calculator
+from losscalculator.ground_motion import GMField
 
 
 logger = logging.getLogger(__name__)
@@ -20,27 +19,17 @@ except KeyError as e:
     raise Exception(f"Required environment variable not set: {e}") from e
 
 
-class GMFieldShakemAPI:
-    def __init__(self, event_quakeml):
+class ShakemapiService:
+    def __init__(self):
         self._im_types = ["PGA", "SA(0.3)", "SA(0.6)", "SA(1.0)"]
         self.gmpe = "BindiEtAl2014Rjb"
-        self.event_quakeml = event_quakeml
-        self.data = None
 
-    @property
-    def im_types(self):
-        """Loss calculator expects prepended `gmv_`"""
-        return ["gmv_%s" % im_type for im_type in self._im_types]
-
-    def request_shakemap_data(self):
+    def request_shakemap_data(self, event_quakeml: str) -> GMField:
         """Retrieve shakemap data from shakemap webservice"""
-
         responses = {}
         for imt in self._im_types:
-            print(f"query imt {imt}")
             shakemap_url = f"{SHAKEMAP_HOSTNAME}/shakemap?imt={imt}&gmpe={self.gmpe}"
-
-            r = requests.post(shakemap_url, data=self.event_quakeml)
+            r = requests.post(shakemap_url, data=event_quakeml, headers={'Content-Type': 'application/text'})
             responses[imt] = r.json()
 
         lats = responses[self._im_types[0]]["lats"]
@@ -56,7 +45,10 @@ class GMFieldShakemAPI:
         data = num.asarray([responses[imt]["values"][1:] for imt in self._im_types])
         data = num.vstack([num.asarray(lons), num.asarray(lats), data])
 
-        self.data = data.T
+        # loss calculator expects prepended gmv_
+        im_types = ["gmv_%s" % im_type for im_type in self._im_types]
+
+        return GMField(im_types=im_types, data=data.T)
 
 
 @app.post("/loss")
@@ -68,16 +60,18 @@ async def loss(event_quakeml: str = Body(...)):
     Returns:
         status code
     """
-    logger.info(f"received {event_quakeml}")
-    gm_field = GMFieldShakemAPI(event_quakeml=event_quakeml)
+    logger.info(f"received loss query")
+
+    shakemap_service = ShakemapiService()
+
     try:
-        gm_field.request_shakemap_data()
+        gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     except requests.exceptions.ConnectionError:
         raise HTTPException(status_code=500,
                             detail="Loss calculator failed to connect to shakemap service")
 
     exposure = f'{DATA_PATH}/exposure.csv'
-    fragility = f'{DATA_PATH}/fragilities.xml'
+    fragility = f'{DATA_PATH}/fragilities/*.csv'
     taxonomy = f'{DATA_PATH}/taxonomy_mapping.csv'
     intensity_map = f'{DATA_PATH}/intensity_measure_map.csv'
 
@@ -87,5 +81,6 @@ async def loss(event_quakeml: str = Body(...)):
         intensity_map,
         taxonomy,
         gm_field,
+        use_xml_fragilities=False,
     )
     return {"result": '1'}
