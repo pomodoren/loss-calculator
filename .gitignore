@@ -12,3 +12,5 @@ build
 dist
 env
 venv
+
+examples/example_cell/damage_result.gpkg
