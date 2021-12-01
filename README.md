@@ -68,6 +68,9 @@ Defines the result filepath. Default is `damage_result.csv`.
 
 Defines the exposure type. Default is `cell`.
 
+## Running the API
+
+Check the documentation section on the [API](docs/manual.md#API).
 
 ## Copyright and copyleft
 
