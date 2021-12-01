@@ -4,9 +4,13 @@ from fastapi import FastAPI, Body, HTTPException
 from fastapi.responses import FileResponse
 
 import os
+import shutil
 import numpy as num
 import requests
 import logging
+
+from starlette.background import BackgroundTask
+
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.ground_motion import GMField
 
@@ -29,6 +33,7 @@ class ShakemapiService:
 
     def request_shakemap_data(self, event_quakeml: str) -> GMField:
         """Retrieve shakemap data from shakemap webservice"""
+        print("requesting shakemap")
         responses = {}
         for imt in self._im_types:
             shakemap_url = f"{SHAKEMAP_HOSTNAME}/shakemap?imt={imt}&gmpe={self.gmpe}"
@@ -51,6 +56,7 @@ class ShakemapiService:
         # loss calculator expects prepended gmv_
         im_types = ["gmv_%s" % im_type for im_type in self._im_types]
 
+        print(f"received shakemap for im_types {im_types}")
         return GMField(im_types=im_types, data=data.T)
 
 
@@ -78,19 +84,22 @@ async def loss(event_quakeml: str = Body(...)):
     taxonomy = f'{DATA_PATH}/taxonomy_mapping.csv'
     intensity_map = f'{DATA_PATH}/intensity_measure_map.csv'
 
-    with tempfile.TemporaryDirectory() as tmpdirname:
-        result_filepath = "/".join((tmpdirname, "loss_result"))
-        print('created temporary result file', result_filepath)
+    tmpdirname = tempfile.mkdtemp()
+    result_filepath = "/".join((tmpdirname, "loss_result"))
+    print('created temporary result file', result_filepath)
 
-        damage_calculator(
-            exposure,
-            fragility,
-            intensity_map,
-            taxonomy,
-            gm_field,
-            use_xml_fragilities=False,
-            result_filepath=result_filepath,
-        )
+    damage_calculator(
+        exposure,
+        fragility,
+        intensity_map,
+        taxonomy,
+        gm_field,
+        use_xml_fragilities=False,
+        result_filepath=result_filepath,
+    )
 
-        print("returning data: {data}")
-        return FileResponse(result_filepath)
+    def cleanup():
+        print(f"deleting {tmpdirname}")
+        shutil.rmtree(tmpdirname)
+
+    return FileResponse(result_filepath, background=BackgroundTask(cleanup))
