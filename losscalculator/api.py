@@ -1,4 +1,7 @@
+import tempfile
+
 from fastapi import FastAPI, Body, HTTPException
+from fastapi.responses import FileResponse
 
 import os
 import numpy as num
@@ -75,12 +78,19 @@ async def loss(event_quakeml: str = Body(...)):
     taxonomy = f'{DATA_PATH}/taxonomy_mapping.csv'
     intensity_map = f'{DATA_PATH}/intensity_measure_map.csv'
 
-    damage_calculator(
-        exposure,
-        fragility,
-        intensity_map,
-        taxonomy,
-        gm_field,
-        use_xml_fragilities=False,
-    )
-    return {"result": '1'}
+    with tempfile.TemporaryDirectory() as tmpdirname:
+        result_filepath = "/".join((tmpdirname, "loss_result"))
+        print('created temporary result file', result_filepath)
+
+        damage_calculator(
+            exposure,
+            fragility,
+            intensity_map,
+            taxonomy,
+            gm_field,
+            use_xml_fragilities=False,
+            result_filepath=result_filepath,
+        )
+
+        print("returning data: {data}")
+        return FileResponse(result_filepath)
