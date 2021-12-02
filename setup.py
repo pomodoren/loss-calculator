@@ -18,6 +18,7 @@ setup(
         "pyproj",
         "pygeotile",
         "geopandas",
+        "fiona<=1.8.19",
         "fastapi",
         "requests",
         "uvicorn"
@@ -30,5 +31,5 @@ setup(
     entry_points={
         "console_scripts": ["losscalculator = losscalculator.damage_calculator:main"]
     },
-    python_requires=">=3.6",
+    python_requires="<3.10,>=3.6",
 )
