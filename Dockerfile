@@ -1,5 +1,7 @@
 FROM python:3.9
 
+LABEL maintainer="marius.kriegerowski@gfz-potsdam.de"
+
 WORKDIR /usr/src/loss-calculator
 
 RUN apt-get clean && apt-get -y update && apt-get install -y libgdal-dev

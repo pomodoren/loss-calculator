@@ -33,10 +33,11 @@ class ShakemapiService:
 
     def request_shakemap_data(self, event_quakeml: str) -> GMField:
         """Retrieve shakemap data from shakemap webservice"""
-        print("requesting shakemap")
+        print("requesting shakemap at")
         responses = {}
         for imt in self._im_types:
             shakemap_url = f"{SHAKEMAP_HOSTNAME}/shakemap?imt={imt}&gmpe={self.gmpe}"
+            print(f"url: {shakemap_url}")
             r = requests.post(shakemap_url, data=event_quakeml, headers={'Content-Type': 'application/text'})
             responses[imt] = r.json()
 
