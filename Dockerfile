@@ -15,6 +15,6 @@ RUN pip3 install --no-cache-dir .
 
 VOLUME /losscalculator_data
 ENV LOSSCALCULATOR_DATA="/losscalculator_data"
-ENV SHAKEMAP_HOSTNAME="http://shakemapi:8080"
+ENV SHAKEMAP_HOSTNAME="shakemapi:8082"
 
 CMD [ "uvicorn", "--host", "0.0.0.0", "losscalculator.api:app"]

@@ -1,5 +1,8 @@
 from dataclasses import dataclass
 import numpy as np
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -8,6 +11,16 @@ class GMField:
 
     data: np.array
     im_types: list[str]
+
+    def savetxt(self, out_filename: str) -> None:
+        """Save ground motion field to csv file.
+
+        Args:
+            out_filename: filename to store result
+        """
+        header = ".".join(self.im_types)
+        np.savetxt(out_filename, self.data, header=header)
+        logger.info(f"Stored ground motion field at {out_filename}")
 
 
 def csv_to_gm_field(filepath: str) -> GMField:

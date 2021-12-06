@@ -8,6 +8,7 @@ import shutil
 import numpy as num
 import requests
 import logging
+import argparse
 
 from starlette.background import BackgroundTask
 
@@ -21,9 +22,10 @@ app = FastAPI()
 
 try:
     DATA_PATH = os.environ["LOSSCALCULATOR_DATA"]
-    SHAKEMAP_HOSTNAME = os.environ["SHAKEMAP_HOSTNAME"]
 except KeyError as e:
-    raise Exception(f"Required environment variable not set: {e}") from e
+    logger.warning(f"Required environment variable not set: {e}")
+
+SHAKEMAP_HOSTNAME = os.environ["SHAKEMAP_HOSTNAME"]
 
 
 class ShakemapiService:
@@ -104,3 +106,18 @@ async def loss(event_quakeml: str = Body(...)):
         shutil.rmtree(tmpdirname)
 
     return FileResponse(result_filepath, background=BackgroundTask(cleanup))
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    parser = argparse.ArgumentParser("Download and store ground motion fields")
+    parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
+    parser.add_argument("--out-filename", "-o", help="Filename in which to store the shakemap", default="shakemap.csv")
+    args = parser.parse_args()
+
+    with open(args.event_quakeml) as f:
+        events_quakeml = f.read()
+
+    shakemap_service = ShakemapiService()
+    gm_field = shakemap_service.request_shakemap_data(events_quakeml)
+    gm_field.savetxt(args.out_filename)
