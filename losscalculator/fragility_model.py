@@ -328,10 +328,8 @@ class FragilityModel:
         tax = self.taxonomy_map.get(taxonomy, taxonomy)
         # Retrieve the fragility function matching the taxonomy
         ff = self.fragility_functions[tax]
-
         # Retrieve the necessary intensity-measure type and value for the given taxonomy
         im_type = ff["imt"]
-
         column = self.gm_type_column_map.get(im_type, None)
         if column is None:
             raise ValueError(

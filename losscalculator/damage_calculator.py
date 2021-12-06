@@ -30,6 +30,7 @@ from .ground_motion import csv_to_gm_field
 from .fragility_model import FragilityModel
 from .losslib import get_full_gm_field
 
+
 VERSION_STRING = "losscalculator version 0.1"
 
 
