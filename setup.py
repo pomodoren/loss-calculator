@@ -11,17 +11,17 @@ setup(
     description="Compute damage-state probabilities for assets in scenario earthquakes",
     license="AGPLv3+",
     install_requires=[
-        "pandas",
-        "numpy",
-        "scipy",
-        "shapely",
-        "pyproj",
-        "pygeotile",
-        "geopandas",
+        "pandas~=1.3.4",
+        "numpy~=1.21",
+        "scipy~=1.7",
+        "shapely~=1.8",
+        "pyproj~=3.3",
+        "pygeotile~=1.0",
+        "geopandas~=0.10",
         "fiona<=1.8.19",
-        "fastapi",
-        "requests",
-        "uvicorn"
+        "fastapi~=0.70",
+        "requests~=2.26",
+        "uvicorn~=0.15"
     ],
     extras_require={
         "tests": tests_require,
