@@ -269,12 +269,6 @@ def main():
         + "functions. If not provided, taxonomies will be passed directly to "
         + "the fragility functions.",
     )
-    parser.add_argument(
-        "-s",
-        "--shakemap-service",
-        type=str,
-        help="shakemap url",
-    )
     args = parser.parse_args()
 
     # read arguments from command line.
