@@ -26,7 +26,6 @@ import datetime
 from shapely import wkt
 
 from .fragility_model import FragilityModel
-
 from .losslib import get_full_gm_field
 
 
@@ -43,7 +42,7 @@ def damage_calculator(
     result_filepath="damage_result.csv",
     output_format="gpkg",
     use_xml_fragilities=True,
-    aggregation=True,
+    aggregation_type="building",
 ):
     """
     This function computes the probabilities of occurrence (PoO) of damage states for a scenario
@@ -108,7 +107,7 @@ def damage_calculator(
             row[(i + 1)] for row in damage_by_assets
         ]
 
-    if aggregation:
+    if aggregation_type == "building":
         aggregated = exposure.groupby(
             ["id", "building_geometry", "tile_id", "tile_geometry"], as_index=False
         )[
@@ -126,6 +125,26 @@ def damage_calculator(
         if output_format == "gpkg":
             aggregated["geometry"] = aggregated["building_geometry"].apply(wkt.loads)
             aggregated.drop("building_geometry", axis=1, inplace=True)
+            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry")
+            aggregated_gdf.to_file(result_filepath, driver="GPKG")
+        else:
+            aggregated.to_csv(result_filepath)
+    elif aggregation_type == "tile":
+        aggregated = exposure.groupby(["tile_id", "tile_geometry"], as_index=False)[
+            [
+                "number",
+                "structural",
+                "night",
+                "structural_no_damage",
+                "structural_slight",
+                "structural_moderate",
+                "structural_extensive",
+                "structural_complete",
+            ]
+        ].sum()
+        if output_format == "gpkg":
+            aggregated["geometry"] = aggregated["tile_geometry"].apply(wkt.loads)
+            aggregated.drop("tile_geometry", axis=1, inplace=True)
             aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry")
             aggregated_gdf.to_file(result_filepath, driver="GPKG")
         else:
@@ -226,11 +245,13 @@ def main():
     )
     parser.add_argument(
         "-a",
-        "--no-aggregation",
+        "--aggregation",
         required=False,
-        action="store_true",
-        help="do not aggregate the results for each building (detailed results for debugging). "
-        + "Does not work with output to Geopackage files ('-o gpkg).",
+        type=str,
+        default="building",
+        choices=["no", "building", "tile"],
+        help="type of result aggregation. 'no' provides detailed results for debugging "
+        + "and does not work with output to Geopackage files ('-o gpkg).",
     )
     parser.add_argument(
         "-t",
@@ -255,7 +276,7 @@ def main():
     result_filepath = args.results
     output_format = args.output_format
     overwrite_result_file = args.overwrite
-    aggregation = not args.no_aggregation
+    aggregation_type = args.aggregation
     taxonomy_map_filepath = args.taxonomy_map
 
     if command == "version":
@@ -290,7 +311,7 @@ def main():
                     + "fragility functions as CSV files."
                 )
                 exit()
-        if output_format == "gpkg" and not aggregation:
+        if output_format == "gpkg" and aggregation_type == "no":
             print("Error: Cannot output to Geopackage file without aggregation (-a option). ")
             exit()
         if os.path.exists(result_filepath):
@@ -316,7 +337,7 @@ def main():
             result_filepath,
             output_format,
             use_xml_fragilities,
-            aggregation,
+            aggregation_type,
         )
         print("Execution time of the script", (datetime.datetime.now() - startTime))
     else:
