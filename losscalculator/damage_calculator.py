@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 import geopandas as gpd
 import datetime
+import sqlite3
 from shapely import wkt
 
 from .fragility_model import FragilityModel
@@ -34,6 +35,7 @@ VERSION_STRING = "losscalculator version 0.1"
 
 def damage_calculator(
     exposure_filepath,
+    exposure_format,
     fragility_source,
     intensity_measure_map_filepath,
     taxonomy_map_filepath,
@@ -43,6 +45,7 @@ def damage_calculator(
     output_format="gpkg",
     use_xml_fragilities=True,
     aggregation_type="building",
+    spatialite_extension_filepath="mod_spatialite",
 ):
     """
     This function computes the probabilities of occurrence (PoO) of damage states for a scenario
@@ -61,7 +64,37 @@ def damage_calculator(
 
     # Read inputs.
     gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
-    exposure = pd.read_csv(exposure_filepath)
+    if exposure_format == "csv":
+        exposure = pd.read_csv(exposure_filepath)
+    else:  # exposure_format == "spatialite"
+        try:
+            conn = sqlite3.connect(exposure_filepath)
+            conn.enable_load_extension(True)
+            sql_statement = "SELECT load_extension('%s');" % spatialite_extension_filepath
+            conn.execute(sql_statement)
+        except sqlite3.OperationalError:
+            raise ValueError("Spatialite database cannot be opened. Exiting ...")
+
+        sql_statement = "SELECT BuildingAsset.id, "
+        sql_statement += "X(ST_Centroid(Building.geom)) AS lon, "
+        sql_statement += "Y(ST_Centroid(Building.geom)) AS lat, "
+        sql_statement += "Taxonomy.taxonomy_string AS taxonomy, "
+        sql_statement += "BuildingAsset.number, "
+        sql_statement += "BuildingAsset.structural, "
+        sql_statement += "BuildingAsset.night, "
+        sql_statement += "BuildingAsset.occupancy, "
+        sql_statement += "District.admin_name, "
+        sql_statement += "District.admin_id, "
+        sql_statement += "Tile.id AS tile_id, "
+        sql_statement += "ST_AsText(Tile.geom) AS tile_geometry, "
+        sql_statement += "Building.id AS building_id, "
+        sql_statement += "ST_AsText(Building.geom) AS building_geometry "
+        sql_statement += "FROM BuildingAsset INNER JOIN Building "
+        sql_statement += "ON BuildingAsset.building_id = Building.id "
+        sql_statement += "INNER JOIN Tile ON Building.tile_id = Tile.id "
+        sql_statement += "INNER JOIN Taxonomy ON BuildingAsset.taxonomy_id = Taxonomy.id "
+        sql_statement += "INNER JOIN District ON BuildingAsset.district_id = District.id"
+        exposure = pd.read_sql_query(sql_statement, conn)
     fragility_model = FragilityModel(
         fragility_source,
         gm_field_filepath,
@@ -208,14 +241,34 @@ def main():
         required=False,
         type=str,
         help="path to the ground-motion values file. This file should include all the "
-        + " intensity measure types that you have in your fragility functions",
+        + "intensity measure types that you have in your fragility functions",
     )
     parser.add_argument(
         "-e",
         "--exposure",
         required=False,
         type=str,
-        help="path to the file that includes the exposure assets",
+        help="path to the file that includes the exposure assets. Either a CSV file "
+        + "or a Spatialite database.",
+    )
+    parser.add_argument(
+        "-E",
+        "--exposure-format",
+        required=False,
+        type=str,
+        default="csv",
+        choices=["spatialite", "csv"],
+        help="format of the exposure model file, either a Spatialite ('spatialite') or "
+        + "a comma-separated values file ('csv'). "
+        + "Options: ['spatialite', 'csv'] (default: 'csv')",
+    )
+    parser.add_argument(
+        "-s",
+        "--spatialite-extension",
+        required=False,
+        type=str,
+        default="mod_spatialite",
+        help="File path of the spatialite extension (default: mod_spatialite)",
     )
     parser.add_argument(
         "-r",
@@ -234,7 +287,7 @@ def main():
         choices=["gpkg", "csv"],
         help="format of the result output, either Geopackage ('gpkg') or comma-separated "
         + "values file ('csv'). Output to Geopackage only works without option '-a'."
-        + "Options: ['gpkg', 'csv'] (default: gpkg)",
+        + "Options: ['gpkg', 'csv'] (default: 'gpkg')",
     )
     parser.add_argument(
         "-w",
@@ -273,6 +326,8 @@ def main():
     intensity_measure_map = args.intensity_measure_map
     gm_field_filepath = args.ground_motion_field
     exposure_filepath = args.exposure
+    exposure_format = args.exposure_format
+    spatialite_extension_filepath = args.spatialite_extension
     result_filepath = args.results
     output_format = args.output_format
     overwrite_result_file = args.overwrite
@@ -329,6 +384,7 @@ def main():
 
         damage_calculator(
             exposure_filepath,
+            exposure_format,
             fragility_source,
             intensity_measure_map,
             taxonomy_map_filepath,
@@ -338,6 +394,7 @@ def main():
             output_format,
             use_xml_fragilities,
             aggregation_type,
+            spatialite_extension_filepath,
         )
         print("Execution time of the script", (datetime.datetime.now() - startTime))
     else:
