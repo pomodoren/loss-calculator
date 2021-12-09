@@ -135,26 +135,20 @@ def damage_calculator(
     exposure[fragility_model.loss_category + "_no_damage"] = [
         row[0] for row in damage_by_assets
     ]
+    limit_state_names = [fragility_model.loss_category + "_no_damage"]
+
     for i in range(len(fragility_model.limit_states)):
         exposure[fragility_model.loss_category + "_" + fragility_model.limit_states[i]] = [
             row[(i + 1)] for row in damage_by_assets
         ]
+        limit_state_names.append(
+            fragility_model.loss_category + "_" + fragility_model.limit_states[i]
+        )
 
     if aggregation_type == "building":
         aggregated = exposure.groupby(
             ["id", "building_geometry", "tile_id", "tile_geometry"], as_index=False
-        )[
-            [
-                "number",
-                "structural",
-                "night",
-                "structural_no_damage",
-                "structural_slight",
-                "structural_moderate",
-                "structural_extensive",
-                "structural_complete",
-            ]
-        ].sum()
+        )[["number", "structural", "night"] + limit_state_names].sum()
         if output_format == "gpkg":
             aggregated["geometry"] = aggregated["building_geometry"].apply(wkt.loads)
             aggregated.drop("building_geometry", axis=1, inplace=True)
@@ -164,16 +158,7 @@ def damage_calculator(
             aggregated.to_csv(result_filepath)
     elif aggregation_type == "tile":
         aggregated = exposure.groupby(["tile_id", "tile_geometry"], as_index=False)[
-            [
-                "number",
-                "structural",
-                "night",
-                "structural_no_damage",
-                "structural_slight",
-                "structural_moderate",
-                "structural_extensive",
-                "structural_complete",
-            ]
+            ["number", "structural", "night"] + limit_state_names
         ].sum()
         if output_format == "gpkg":
             aggregated["geometry"] = aggregated["tile_geometry"].apply(wkt.loads)
