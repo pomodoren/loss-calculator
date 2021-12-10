@@ -12,6 +12,7 @@ region of interest and fragility functions that model the probability of exceedi
 * `scipy`
 * `pyproj`
 * `shapely`
+* `GDAL` header files. (can be installed with `apt-get install libgdal-dev`)
 
 ## Usage
 
