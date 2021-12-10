@@ -299,3 +299,30 @@ The output using the export command is a CSV exposure model file(OQ-compatible) 
 `id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID, tile_id,
 tile_geometry, building_id ,building_geometry`  
 Definition of each column of the header is defined above under `-e` input parameter `losscalculator` section.
+
+## API
+
+The loss calculator comes with a http API based on [fastAPI](https://fastapi.tiangolo.com/). The API requires the
+environment variables:
+
+ * `HOSTNAME_SHAKEMAP` - URL of the [shakemap service](https://git.gfz-potsdam.de/marius/shakemapi/)
+ * `LOSSCALCULATOR_DATA` - Path where the files `exposure.csv`, `taxonomy_mapping.csv`, `intensity_measure_map.csv` as
+   well as the directory `fragilities` (containing `csv` files) are located. See the [example](../examples/example_cell)
+   for reference.
+
+Start the API with:
+```bash
+uvicorn losscalculator.api:app
+```
+
+You can test the api with (using
+[coquimbo.quakeml](https://gitext.gfz-potsdam.de/marius/lexis-scenario-examples/-/blob/master/coquimbo.quakeml) as
+demo input):
+```bash
+curl -X POST -H "Content-Type: application/text" -d @coquimbo.quakeml http://127.0.0.1:8000/loss --output loss-result.gpkg
+```
+The retrieved `loss-result.gpkg` is a [GeoPackage file](https://www.geopackage.org/) which can be opened e.g. with QGis.
+
+### Running the API in a docker container
+
+The API can be hosted using the shipped [Dockerfile](../Dockerfile).
