@@ -152,7 +152,7 @@ def damage_calculator(
         if output_format == "gpkg":
             aggregated["geometry"] = aggregated["building_geometry"].apply(wkt.loads)
             aggregated.drop("building_geometry", axis=1, inplace=True)
-            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry")
+            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry", crs=4326)
             aggregated_gdf.to_file(result_filepath, driver="GPKG")
         else:
             aggregated.to_csv(result_filepath)
@@ -163,7 +163,7 @@ def damage_calculator(
         if output_format == "gpkg":
             aggregated["geometry"] = aggregated["tile_geometry"].apply(wkt.loads)
             aggregated.drop("tile_geometry", axis=1, inplace=True)
-            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry")
+            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry", crs=4326)
             aggregated_gdf.to_file(result_filepath, driver="GPKG")
         else:
             aggregated.to_csv(result_filepath)
