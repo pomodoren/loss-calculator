@@ -11,13 +11,13 @@ setup(
     description="Compute damage-state probabilities for assets in scenario earthquakes",
     license="AGPLv3+",
     install_requires=[
-        "pandas",
-        "numpy",
-        "scipy",
-        "shapely",
-        "pyproj",
-        "pygeotile",
-        "geopandas",
+        "pandas~=1.3.4",
+        "numpy~=1.21",
+        "scipy~=1.7",
+        "shapely~=1.8",
+        "pyproj~=3.3",
+        "pygeotile~=1.0",
+        "geopandas~=0.10",
     ],
     extras_require={
         "tests": tests_require,
@@ -27,5 +27,5 @@ setup(
     entry_points={
         "console_scripts": ["losscalculator = losscalculator.damage_calculator:main"]
     },
-    python_requires=">=3.6",
+    python_requires="<3.10,>=3.6",
 )
