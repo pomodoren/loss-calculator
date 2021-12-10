@@ -30,8 +30,6 @@ from .fragility_model import FragilityModel
 from .ground_motion import GMField
 from .losslib import get_full_gm_field
 
-VERSION_STRING = "losscalculator version 0.1"
-
 
 def damage_calculator(
     exposure_filepath,
@@ -180,12 +178,7 @@ def main():
         + "of interest and fragility functions that show the probability of "
         + "exceeding a set of damage states, given an intensity measure level."
     )
-    parser.add_argument(
-        "command",
-        type=str,
-        help="'damage' to run a damage assessment, "
-        + "'version' to output the version information.",
-    )
+
     parser.add_argument(
         "-i",
         "--interpolation-method",
@@ -301,10 +294,22 @@ def main():
         + "functions. If not provided, taxonomies will be passed directly to "
         + "the fragility functions.",
     )
+    parser.add_argument(
+        "--version",
+        action="store_true",
+        help="print the installed version and exit",
+    )
     args = parser.parse_args()
 
+    if args.version:
+        import pkg_resources
+        import sys
+
+        version = pkg_resources.get_distribution("losscalculator").version
+        print(version)
+        sys.exit(0)
+
     # read arguments from command line.
-    command = args.command
     interpolation_method = args.interpolation_method
     fragility_source = args.fragility_file
     csv_directory = args.csv_directory
@@ -319,73 +324,68 @@ def main():
     aggregation_type = args.aggregation
     taxonomy_map_filepath = args.taxonomy_map
 
-    if command == "version":
-        print(VERSION_STRING)
-    elif command == "damage":
-        # Check for necessary command line options
-        if gm_field_filepath is None:
-            print(
-                "Error: No ground-motion field provided. Please use the "
-                + "-g/--ground-motion-field option to provide a ground-motion field file."
-            )
-            exit()
-        if exposure_filepath is None:
-            print(
-                "Error: No exposure data provided. Please use the "
-                + "-e/--exposure option to provide an exposure file."
-            )
-            exit()
-        use_xml_fragilities = True
-        if fragility_source is not None:
-            if csv_directory is not None:
-                print("-f option given, ignoring -c option.")
-        else:
-            if csv_directory is not None:
-                fragility_source = csv_directory
-                use_xml_fragilities = False
-            else:
-                print(
-                    "Error: No fragility functions provided. Please use the "
-                    + "-f/--fragility-file option to provide a fragility-function file or "
-                    + "-c/--csv-directory option to provide a directory containing "
-                    + "fragility functions as CSV files."
-                )
-                exit()
-        if output_format == "gpkg" and aggregation_type == "no":
-            print("Error: Cannot output to Geopackage file without aggregation (-a option). ")
-            exit()
-        if os.path.exists(result_filepath):
-            if not overwrite_result_file:
-                print(
-                    "Error: The result file exists. Please choose another file name or set "
-                    + "--overwrite to overwrite the existing result file."
-                )
-                exit()
-            else:
-                os.remove(result_filepath)
-
-        startTime = datetime.datetime.now()
-        print(startTime)
-
-        gm_field = GMField.load_from_csv(gm_field_filepath)
-
-        damage_calculator(
-            exposure_filepath,
-            exposure_format,
-            fragility_source,
-            intensity_measure_map,
-            taxonomy_map_filepath,
-            gm_field,
-            interpolation_method,
-            result_filepath,
-            output_format,
-            use_xml_fragilities,
-            aggregation_type,
-            spatialite_extension_filepath,
+    # Check for necessary command line options
+    if gm_field_filepath is None:
+        print(
+            "Error: No ground-motion field provided. Please use the "
+            + "-g/--ground-motion-field option to provide a ground-motion field file."
         )
-        print("Execution time of the script", (datetime.datetime.now() - startTime))
+        exit()
+    if exposure_filepath is None:
+        print(
+            "Error: No exposure data provided. Please use the "
+            + "-e/--exposure option to provide an exposure file."
+        )
+        exit()
+    use_xml_fragilities = True
+    if fragility_source is not None:
+        if csv_directory is not None:
+            print("-f option given, ignoring -c option.")
     else:
-        print("Command unknown. Exiting.")
+        if csv_directory is not None:
+            fragility_source = csv_directory
+            use_xml_fragilities = False
+        else:
+            print(
+                "Error: No fragility functions provided. Please use the "
+                + "-f/--fragility-file option to provide a fragility-function file or "
+                + "-c/--csv-directory option to provide a directory containing "
+                + "fragility functions as CSV files."
+            )
+            exit()
+    if output_format == "gpkg" and aggregation_type == "no":
+        print("Error: Cannot output to Geopackage file without aggregation (-a option). ")
+        exit()
+    if os.path.exists(result_filepath):
+        if not overwrite_result_file:
+            print(
+                "Error: The result file exists. Please choose another file name or set "
+                + "--overwrite to overwrite the existing result file."
+            )
+            exit()
+        else:
+            os.remove(result_filepath)
+
+    startTime = datetime.datetime.now()
+    print(startTime)
+
+    gm_field = GMField.load_from_csv(gm_field_filepath)
+
+    damage_calculator(
+        exposure_filepath,
+        exposure_format,
+        fragility_source,
+        intensity_measure_map,
+        taxonomy_map_filepath,
+        gm_field,
+        interpolation_method,
+        result_filepath,
+        output_format,
+        use_xml_fragilities,
+        aggregation_type,
+        spatialite_extension_filepath,
+    )
+    print("Execution time of the script", (datetime.datetime.now() - startTime))
 
 
 if __name__ == "__main__":
