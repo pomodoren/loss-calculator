@@ -17,18 +17,18 @@
 # along with this program. If not, see http://www.gnu.org/licenses/.
 
 
-import os
 import argparse
-import numpy as np
-import pandas as pd
-import geopandas as gpd
 import datetime
+import os
 import sqlite3
+
+import geopandas as gpd
+import pandas as pd
 from shapely import wkt
 
 from .fragility_model import FragilityModel
+from .ground_motion import GMField
 from .losslib import get_full_gm_field
-
 
 VERSION_STRING = "losscalculator version 0.1"
 
@@ -39,7 +39,7 @@ def damage_calculator(
     fragility_source,
     intensity_measure_map_filepath,
     taxonomy_map_filepath,
-    gm_field_filepath,
+    gm_field: GMField,
     interpolation_method="linear",
     result_filepath="damage_result.csv",
     output_format="gpkg",
@@ -63,7 +63,6 @@ def damage_calculator(
     damage_by_assets = []
 
     # Read inputs.
-    gm_field = np.loadtxt(gm_field_filepath, delimiter=",", skiprows=1)
     if exposure_format == "csv":
         exposure = pd.read_csv(exposure_filepath)
     else:  # exposure_format == "spatialite"
@@ -95,9 +94,10 @@ def damage_calculator(
         sql_statement += "INNER JOIN Taxonomy ON BuildingAsset.taxonomy_id = Taxonomy.id "
         sql_statement += "INNER JOIN District ON BuildingAsset.district_id = District.id"
         exposure = pd.read_sql_query(sql_statement, conn)
+
     fragility_model = FragilityModel(
         fragility_source,
-        gm_field_filepath,
+        gm_field.im_types,
         intensity_measure_map_filepath,
         taxonomy_map_filepath,
         use_xml_fragilities,
@@ -106,7 +106,7 @@ def damage_calculator(
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
     full_gm_field = get_full_gm_field(
-        gm_field, exposure.lon, exposure.lat, interpolation_method
+        gm_field.data, exposure.lon, exposure.lat, interpolation_method
     )
 
     # Going through each asset to do the damage calculation.
@@ -367,13 +367,15 @@ def main():
         startTime = datetime.datetime.now()
         print(startTime)
 
+        gm_field = GMField.load_from_csv(gm_field_filepath)
+
         damage_calculator(
             exposure_filepath,
             exposure_format,
             fragility_source,
             intensity_measure_map,
             taxonomy_map_filepath,
-            gm_field_filepath,
+            gm_field,
             interpolation_method,
             result_filepath,
             output_format,

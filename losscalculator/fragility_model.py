@@ -1,9 +1,28 @@
+#!/usr/bin/python3
+
+# Copyright (c) 2021:
+#   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+# General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see http://www.gnu.org/licenses/.
+
 import csv
-import numpy as np
-import xml.etree.ElementTree as ETree
 import glob
-from scipy.stats import lognorm
+import xml.etree.ElementTree as ETree
 from pathlib import Path
+
+import numpy as np
+from scipy.stats import lognorm
 
 
 class FragilityModel:
@@ -15,7 +34,7 @@ class FragilityModel:
     def __init__(
         self,
         fragility_source,
-        gmf_filepath,
+        im_types,
         intensity_measure_map_filepath=None,
         taxonomy_map_filepath=None,
         use_xml_fragilities=True,
@@ -61,16 +80,8 @@ class FragilityModel:
                 provided by the Global Earthquake Model or a file search pattern
                 for CSV files containing fragility functions (e.g.: 'csvfiles/*.csv')
 
-            gmf_filepath (str):
-                File path to the ground-motion field.
-                (Header line contains the intensity-measure names)
-
-                File example extract:
-
-                lon,lat,gmv_PGA,gmv_SA(0.3),gmv_SA(0.6),gmv_SA(1.0)
-                22.89028,36.31806,4.822530E-03,1.255729E-02,8.736364E-03,5.612176E-03
-                22.89028,36.32083,4.830462E-03,1.257595E-02,8.748890E-03,5.619673E-03
-                ...
+            im_types (list(str)):
+                intensity-measure types used in the ground-motion field.
 
             intensity_measure_map_filepath (str):
                 File path to a CSV file mapping the intensity types from the
@@ -265,9 +276,6 @@ class FragilityModel:
                 next(reader)
                 self.taxonomy_map = {rows[0]: rows[1] for rows in reader}
 
-        # Extracting the ground-motion types available in the ground-motion field.
-        with open(gmf_filepath) as gmf:
-            im_types = gmf.readline().strip().split(",")[2:]
         im_types_dict = {}
         for index, value in enumerate(im_types):
             im_types_dict[value] = index + 2

@@ -1,0 +1,66 @@
+#!/usr/bin/python3
+
+# Copyright (c) 2021:
+#   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+# General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see http://www.gnu.org/licenses/.
+
+import logging
+from dataclasses import dataclass
+
+import numpy as np
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class GMField:
+    """Dataclass containing a ground motion field.
+
+    Attributes:
+        self.data: ground motion data as 2D numpy array
+        self.im_types: header information associated with ground-motion data
+    """
+
+    data: np.array
+    im_types: list[str]
+
+    def save_to_csv(self, out_filepath: str) -> None:
+        """Save ground motion field to csv file.
+
+        Args:
+            out_filepath: file path to store result
+        """
+        header = ".".join(self.im_types)
+        np.savetxt(out_filepath, self.data, header=header)
+        logger.info(f"Stored ground motion field at {out_filepath}")
+
+    @classmethod
+    def load_from_csv(cls, in_filepath: str):
+        """Loads a ground-motion field from a csv file
+
+        Args:
+            in_filepath: path to a csv file containing header information and
+            ground-motion field data
+
+        Returns:
+            GMField instance
+        """
+
+        with open(in_filepath) as gmf:
+            im_types = gmf.readline().strip().split(",")[2:]
+
+        data = np.loadtxt(in_filepath, delimiter=",", skiprows=1)
+
+        return cls(data=data, im_types=im_types)
