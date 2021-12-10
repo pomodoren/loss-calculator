@@ -88,7 +88,7 @@ async def loss(event_quakeml: str = Body(...)):
     exposure = f"{DATA_PATH}/exposure.csv"
     fragility = f"{DATA_PATH}/fragilities/*.csv"
     taxonomy = f"{DATA_PATH}/taxonomy_mapping.csv"
-    intensity_map = f"{DATA_PATH}/intensity_measure_map.csv"
+    intensity_map = None
 
     tmpdirname = tempfile.mkdtemp()
     result_filepath = "/".join((tmpdirname, "loss_result"))
@@ -132,4 +132,4 @@ if __name__ == "__main__":
 
     shakemap_service = ShakemapiService()
     gm_field = shakemap_service.request_shakemap_data(events_quakeml)
-    gm_field.savetxt(args.out_filename)
+    gm_field.save_to_csv(args.out_filename)
