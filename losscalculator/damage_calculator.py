@@ -16,7 +16,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see http://www.gnu.org/licenses/.
 
-
 import argparse
 import datetime
 import os
@@ -29,6 +28,14 @@ from shapely import wkt
 from .fragility_model import FragilityModel
 from .ground_motion import GMField
 from .losslib import get_full_gm_field
+
+
+def print_version() -> None:
+    """Import losscalculator and prints installed version."""
+    import pkg_resources
+
+    version = pkg_resources.get_distribution("losscalculator").version
+    print(version)
 
 
 def damage_calculator(
@@ -170,6 +177,9 @@ def damage_calculator(
 
 
 def main():
+    import sys
+
+    want_version = "--version" in sys.argv
 
     parser = argparse.ArgumentParser(
         description="This program computes the probabilities of occurrence of different "
@@ -182,7 +192,6 @@ def main():
     parser.add_argument(
         "-i",
         "--interpolation-method",
-        required=False,
         type=str,
         default="linear",
         choices=["linear", "cubic", "nearest"],
@@ -193,7 +202,7 @@ def main():
     parser.add_argument(
         "-f",
         "--fragility-file",
-        required=False,
+        required=want_version is False,
         type=str,
         help="file path to a fragility-function XML file",
     )
@@ -207,7 +216,7 @@ def main():
     parser.add_argument(
         "-m",
         "--intensity-measure-map",
-        required=False,
+        required=want_version is False,
         type=str,
         help="file path to the file that includes the mapping from the intensity-measure "
         + "names in the ground-motion field to the intensity-measure name used in the "
@@ -216,7 +225,8 @@ def main():
     parser.add_argument(
         "-g",
         "--ground-motion-field",
-        required=False,
+        dest="ground_motion_field_filepath",
+        required=want_version is False,
         type=str,
         help="path to the ground-motion values file. This file should include all the "
         + "intensity measure types that you have in your fragility functions",
@@ -224,7 +234,8 @@ def main():
     parser.add_argument(
         "-e",
         "--exposure",
-        required=False,
+        dest="exposure_filepath",
+        required=want_version is False,
         type=str,
         help="path to the file that includes the exposure assets. Either a CSV file "
         + "or a Spatialite database.",
@@ -232,40 +243,36 @@ def main():
     parser.add_argument(
         "-E",
         "--exposure-format",
-        required=False,
         type=str,
         default="csv",
         choices=["spatialite", "csv"],
         help="format of the exposure model file, either a Spatialite ('spatialite') or "
-        + "a comma-separated values file ('csv'). "
-        + "Options: ['spatialite', 'csv'] (default: 'csv')",
+        + "a comma-separated values file ('csv'). ",
     )
     parser.add_argument(
         "-s",
         "--spatialite-extension",
-        required=False,
+        dest="spatialite_extension_filepath",
         type=str,
         default="mod_spatialite",
-        help="File path of the spatialite extension (default: mod_spatialite)",
+        help="File path of the spatialite extension",
     )
     parser.add_argument(
         "-r",
         "--results",
-        required=False,
+        dest="result_filepath",
         type=str,
         default="damage_result.gpkg",
-        help="path to the file to write the results to (default: damage_result.gpkg) ",
+        help="path to the file to write the results to",
     )
     parser.add_argument(
         "-o",
         "--output-format",
-        required=False,
         type=str,
         default="gpkg",
         choices=["gpkg", "csv"],
         help="format of the result output, either Geopackage ('gpkg') or comma-separated "
-        + "values file ('csv'). Output to Geopackage only works without option '-a'."
-        + "Options: ['gpkg', 'csv'] (default: 'gpkg')",
+        + "values file ('csv'). Output to Geopackage only works without option '-a'.",
     )
     parser.add_argument(
         "-w",
@@ -277,7 +284,7 @@ def main():
     parser.add_argument(
         "-a",
         "--aggregation",
-        required=False,
+        dest="aggregation_type",
         type=str,
         default="building",
         choices=["no", "building", "tile"],
@@ -287,7 +294,8 @@ def main():
     parser.add_argument(
         "-t",
         "--taxonomy-map",
-        required=False,
+        dest="taxonomy_map_filepath",
+        required=want_version is False,
         type=str,
         help="file path to the file that includes the mapping from complex taxonomy "
         + "strings to simple taxonomy strings as provided by the fragility "
@@ -302,41 +310,12 @@ def main():
     args = parser.parse_args()
 
     if args.version:
-        import pkg_resources
-        import sys
+        print_version()
+        sys.exit()
 
-        version = pkg_resources.get_distribution("losscalculator").version
-        print(version)
-        sys.exit(0)
-
-    # read arguments from command line.
-    interpolation_method = args.interpolation_method
     fragility_source = args.fragility_file
     csv_directory = args.csv_directory
-    intensity_measure_map = args.intensity_measure_map
-    gm_field_filepath = args.ground_motion_field
-    exposure_filepath = args.exposure
-    exposure_format = args.exposure_format
-    spatialite_extension_filepath = args.spatialite_extension
-    result_filepath = args.results
-    output_format = args.output_format
-    overwrite_result_file = args.overwrite
-    aggregation_type = args.aggregation
-    taxonomy_map_filepath = args.taxonomy_map
 
-    # Check for necessary command line options
-    if gm_field_filepath is None:
-        print(
-            "Error: No ground-motion field provided. Please use the "
-            + "-g/--ground-motion-field option to provide a ground-motion field file."
-        )
-        exit()
-    if exposure_filepath is None:
-        print(
-            "Error: No exposure data provided. Please use the "
-            + "-e/--exposure option to provide an exposure file."
-        )
-        exit()
     use_xml_fragilities = True
     if fragility_source is not None:
         if csv_directory is not None:
@@ -346,46 +325,45 @@ def main():
             fragility_source = csv_directory
             use_xml_fragilities = False
         else:
-            print(
+            exit(
                 "Error: No fragility functions provided. Please use the "
                 + "-f/--fragility-file option to provide a fragility-function file or "
                 + "-c/--csv-directory option to provide a directory containing "
                 + "fragility functions as CSV files."
             )
-            exit()
-    if output_format == "gpkg" and aggregation_type == "no":
-        print("Error: Cannot output to Geopackage file without aggregation (-a option). ")
-        exit()
-    if os.path.exists(result_filepath):
-        if not overwrite_result_file:
-            print(
+
+    if args.output_format == "gpkg" and args.aggregation_type == "no":
+        exit("Error: Cannot output to Geopackage file without aggregation (-a option). ")
+
+    if os.path.exists(args.result_filepath):
+        if args.overwrite:
+            os.remove(args.result_filepath)
+        else:
+            exit(
                 "Error: The result file exists. Please choose another file name or set "
                 + "--overwrite to overwrite the existing result file."
             )
-            exit()
-        else:
-            os.remove(result_filepath)
 
-    startTime = datetime.datetime.now()
-    print(startTime)
+    gm_field = GMField.load_from_csv(args.ground_motion_field_filepath)
 
-    gm_field = GMField.load_from_csv(gm_field_filepath)
+    start_time = datetime.datetime.now()
+    print(start_time)
 
     damage_calculator(
-        exposure_filepath,
-        exposure_format,
+        args.exposure_filepath,
+        args.exposure_format,
         fragility_source,
-        intensity_measure_map,
-        taxonomy_map_filepath,
+        args.intensity_measure_map,
+        args.taxonomy_map_filepath,
         gm_field,
-        interpolation_method,
-        result_filepath,
-        output_format,
+        args.interpolation_method,
+        args.result_filepath,
+        args.output_format,
         use_xml_fragilities,
-        aggregation_type,
-        spatialite_extension_filepath,
+        args.aggregation_type,
+        args.spatialite_extension_filepath,
     )
-    print("Execution time of the script", (datetime.datetime.now() - startTime))
+    print("Execution time of the script", (datetime.datetime.now() - start_time))
 
 
 if __name__ == "__main__":
