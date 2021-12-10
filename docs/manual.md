@@ -202,6 +202,7 @@ To overwrite an existing database exposure model file.
 In order to use this program, please note that the input exposure model should be defined based on Quadtree tiles. 
 
 ## Output
+
 ### Using import command
 
 The output using the `import` command is a database exposure model file with tables and their fields as below:  
@@ -223,3 +224,50 @@ table_name (fieldname1, fieldname2, ...)
 The output using the export command is a CSV exposure model file (OQ-compatible) exported from a database exposure model with headers as below:  
 `id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID,tile_id,tile_geometry,building_id,building_geometry`  
 You can find the definition of each column of the header above, in the `-e` input parameter of the `losscalculator`.
+
+## API
+
+The loss-calculator comes with an http API based on [fastAPI](https://fastapi.tiangolo.com/). The API requires the
+environment variables:
+
+ * `HOSTNAME_SHAKEMAP`: URL of the shakemap service (default: `https://shakemapi.openbuildingmap.org/`)
+ * `LOSSCALCULATOR_DATA`: Path where loss-calculator data is located. In this directory, the configuration file is located
+   as well as all exposure models databases, taxonomy mappings CSV files and fragility XML files. 
+ * `GDE_DATABASE`: Location of the initial exposure database. 
+
+Start the API on a console with:
+```bash
+uvicorn losscalculator.api:app
+```
+
+### API workflow
+
+All functions referenced in this section can be found in [examples/api-use/api-example.py](../examples/api-use/api-example.py).
+
+**Creating a first scenario**
+
+If an earthquake occurs, a QuakeML file should be created. This is used as input for the `losscalculator`. 
+To run the loss-calculator, a scenario needs to be created with the post request `create_scenario`. 
+Afterwards the scenario can be run in the `losscalculator` using `run_scenario`. They can also be combined using the
+function `create_and_run_scenario`. To retrieve the SpatiaLite database, `get_scenario_database` can be used. 
+
+**Updating a scenario**
+
+If the earthquake turned out to have different parameters, a new QuakeML can be uploaded with a new `assessment_source`,
+in the same scenario. This time, the scenario is not created but only run using `run_scenario`.
+
+**Assessment reports**
+
+A damage assessment can be uploaded using the `create_damage_assessment_report` endpoint. The input is the scenario name,
+an assessment source name (e.g. '_damage assessment 23-06-2022_') and the damage assessment itself in JSON format. 
+
+**Mission planning**
+
+The API can also be used for mission planning. To update the mission planning of OSM buildings, 
+`update_mission_planning_status` should be used. The input is a status ID and a list of OSM IDs.
+The status IDs are: 0 for buildings not visited; 1 for buildings being visited and 2 for buildings 
+that are visited).
+
+### Running the API in a docker container
+
+The API can be hosted using the shipped [Dockerfile](../Dockerfile).

@@ -1,0 +1,25 @@
+{
+  "dateTimeStamp": "87890954331",
+  "damageScale": {
+    "name": "Default",
+    "states": [
+      "no damage",
+      "slight"
+    ]
+  },
+  "osmBuildingIds": {
+    "250553163": {
+      "damageValues": [
+        0.1,
+        0.9
+      ],
+      "comment": "optional comment"
+    },
+    "509056397": {
+      "damageValues": [
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

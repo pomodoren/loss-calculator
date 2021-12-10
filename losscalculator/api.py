@@ -1,0 +1,708 @@
+import argparse
+import copy
+import json
+import logging
+import os
+
+import requests
+from typing import Union, List
+
+from fastapi import FastAPI, Body, HTTPException, File
+from fastapi.responses import FileResponse
+from obspy.io.quakeml.core import Unpickler
+from exposurelib.database import ExposureDatabase
+
+from losscalculator.damage_calculator import damage_calculator
+from losscalculator.shakemapservice import ShakemapiService
+
+logger = logging.getLogger(__name__)
+
+QuakeMLUnpickler = Unpickler()
+
+
+class LosscalculatorApi(FastAPI):
+    """
+    The loss-calculator API communicates with end-users and is able to run the loss-calculator,
+    update mission plannings and integrate damage reports into an exposure database.
+
+    Attributes:
+        data_dir (str):
+            Directory pathname where all data is stored.
+        exposure_database (str):
+            Filepath to the source Spatialite exposure database.
+        config (str):
+            Filepath to the configuration file. This filepath is inside the
+            `data_dir` directory.
+    """
+
+    def __init__(self, data_dir: str = None, exposure_database: str = None):
+        super().__init__()
+        self.data_dir = data_dir
+        self.exposure_database = exposure_database
+        if self.data_dir is None:
+            logger.warning("Missing parameter: data_dir. Using current directory...")
+            self.data_dir = os.getcwd()
+
+        if self.exposure_database is None:
+            logger.warning("Missing parameter: exposure_database. Using default `exposure.db`")
+            self.exposure_database = "exposure.db"
+
+        self.config = self.load_json()
+
+    def add_scenario_to_config(
+        self,
+        name: str,
+        description: str,
+        exposure_model_database: str,
+        exposure_model_config: str,
+        overwrite: bool = False,
+    ):
+        """
+        Adds a scenario to the config file. A scenario should be added to the config file for
+        each earthquake scenario. Using a scenario, one can run the loss-calculator, manage
+        a mission planning or save damage reports.
+
+        Args:
+            name (str):
+                Name of the scenario
+            description (str):
+                Description of the scenario
+            exposure_model_database (str):
+                Filepath of the scenario exposure model database
+            exposure_model_config (str):
+                The name of the exposure model configuration that defines the taxonomy
+                mapping and fragility functions
+            overwrite (bool):
+                Defines if a scenario can be overwritten.
+        """
+
+        if self.scenario_exists(name) and not overwrite:
+            return None
+
+        if not self.exposure_model_config_exists(exposure_model_config):
+            logger.warning(
+                f"Exposure model config {exposure_model_config} does not exist. Returning..."
+            )
+            return None
+
+        self.config["scenarios"][name] = {
+            "description": description,
+            "exposure_database_filepath": exposure_model_database,
+            "exposure_model_config": exposure_model_config,
+        }
+        self.write_json()
+
+    def add_exposure_model_to_config(
+        self,
+        name: str,
+        description: str,
+        fragility_source: str,
+        taxonomy_source: str,
+        use_xml_fragilities: bool = True,
+        overwrite: bool = False,
+    ):
+        """
+        Adds an exposure model config to the config file
+
+        Args:
+            name (str):
+                Name of the exposure model configuration
+            description (str):
+                Description of the exposure model configuration
+            fragility_source (str):
+                Filepath of the fragility-functions file
+            taxonomy_source (str):
+                Filepath of the taxonomy-mapping file
+            use_xml_fragilities (bool):
+                Defines if an XML file is used for the fragility functions
+            overwrite (bool):
+                Defines if an exposure model config can be overwritten.
+        """
+
+        if self.exposure_model_config_exists(name) and not overwrite:
+            logger.warning(f"Exposure model {name} exists already. Returning...")
+            return
+
+        exposure_model_config = {
+            "fragility_source": fragility_source,
+            "taxonomy_map_filepath": taxonomy_source,
+            "use_xml_fragilities": use_xml_fragilities,
+        }
+        self.config["exposure_model_configs"][name] = {
+            "description": description,
+            "config": exposure_model_config,
+        }
+
+        self.write_json()
+
+    def load_json(self):
+        """
+        Imports the JSON configuration file.
+
+        Returns:
+            JSON configuration
+        """
+
+        if os.path.exists(self.config_file):
+            with open(self.config_file, "r") as f:
+                config = json.load(f)
+            return config
+
+        logger.warning(
+            f"Data config not found in {self.config_file}. Writing empty config file..."
+        )
+        return self.add_standard_config()
+
+    def get_exposure_model_config(self, name: str):
+        """
+        Returns an exposure model configuration.
+
+        Args:
+            name (str):
+                Name of the exposure model configuration
+        """
+
+        if not self.exposure_model_config_exists(name):
+            return None
+        return self.config["exposure_model_configs"][name]["config"]
+
+    def get_scenario_config(self, name: str):
+        """
+        Returns a scenario configuration
+
+        Args:
+            name (str):
+                Name of the scenario
+        """
+
+        if not self.scenario_exists(name):
+            return None
+
+        scenario = self.config["scenarios"][name]
+        exposure_model_name = scenario["exposure_model_config"]
+        exp_model = self.get_exposure_model_config(exposure_model_name).copy()
+        exp_model["exposure_database_filepath"] = scenario["exposure_database_filepath"]
+        return exp_model
+
+    def get_exposure_model_database(self, scenario_name: str):
+        """
+        Returns the exposure model database of a scenario
+
+        Args:
+            scenario_name (str):
+                Name of the scenario
+        """
+
+        if not self.scenario_exists(scenario_name):
+            return None
+
+        if not self.exposure_database_exists(scenario_name):
+            return None
+
+        return ExposureDatabase(
+            database_filepath=self.get_scenario_config(scenario_name)[
+                "exposure_database_filepath"
+            ],
+            spatialite_filepath="mod_spatialite",
+        )
+
+    def write_json(self, config=None):
+        """
+        Write the configuration to a JSON file
+
+        Args:
+            config (optional):
+                Filepath of a config file to write to
+        """
+
+        if config is None:
+            config = self.config
+
+        with open(self.config_file, "w") as f:
+            json.dump(config, f)
+
+    def scenario_exists(self, name) -> bool:
+        """
+        Check if a scenario exists
+
+        Args:
+            name (str):
+                Name of scenario
+        """
+
+        if name not in self.config["scenarios"]:
+            logger.debug(f"Scenario {name} does not exist...")
+            return False
+        return True
+
+    def exposure_model_config_exists(self, name) -> bool:
+        """
+        Check if an exposure model configuration exists
+
+        Args:
+            name (str):
+               Name of exposure model
+        """
+
+        if name not in self.config["exposure_model_configs"]:
+            logger.debug(f"Exposure model {name} does not exist...")
+            return False
+
+        return True
+
+    def exposure_database_exists(self, name) -> bool:
+        """
+        Check if exposure database exists.
+
+        Args:
+            name (str):
+                Name of exposure database
+        """
+
+        exposure_database_filepath = self.get_scenario_config(name)[
+            "exposure_database_filepath"
+        ]
+        if not os.path.exists(exposure_database_filepath):
+            logger.debug(
+                f"Exposure database of scenario {name} does not exists.\n \
+                Filepath is {exposure_database_filepath}."
+            )
+            return False
+
+        return True
+
+    def add_standard_config(self):
+        """
+        Writes a standard configuration file with attributes:
+        `exposure_database`, `exposure_model_configs`, `scenarios`
+        """
+
+        # TODO: This should be done in a Dockerfile but for now this will do.
+        exposure_model_config = {
+            "fragility_source": os.path.join(self.data_dir, "EuropeFragilities.xml"),
+            "taxonomy_map_filepath": os.path.join(self.data_dir, "EuropeTaxonomy.csv"),
+            "use_xml_fragilities": True,
+        }
+
+        exposure_models_config = {
+            "Europe": {
+                "description": "Exposure model config for Europe",
+                "config": exposure_model_config,
+            }
+        }
+
+        config = {
+            "exposure_database": self.exposure_database,
+            "exposure_model_configs": exposure_models_config,
+            "scenarios": {},
+        }
+
+        self.write_json(config)
+        return config
+
+    @property
+    def config_file(self):
+        return os.path.join(self.data_dir, "config.json")
+
+    @property
+    def exposure_model_configs(self):
+        return [
+            (name, data["description"])
+            for name, data in self.config["exposure_model_configs"].items()
+        ]
+
+    @property
+    def scenarios(self):
+        return [(name, data["description"]) for name, data in self.config["scenarios"].items()]
+
+
+DATA_DIR = os.environ.get("LOSSCALCULATOR_DATA", None)
+GDE_DB = os.environ.get("GDE_DATABASE", None)
+app = LosscalculatorApi(data_dir=DATA_DIR, exposure_database=GDE_DB)
+
+
+@app.get("/get_scenarios")
+async def get_scenarios():
+    return {"scenarios": app.scenarios}
+
+
+@app.get("/get_exposure_model_configs")
+async def get_exposure_model_configs():
+    return {"exposure_model_configs": app.exposure_model_configs}
+
+
+@app.get("/get_scenario_database")
+async def get_scenario_database(scenario: str):
+    """
+    Get exposure model database of scenario in Spatialite format
+
+    Args:
+        scenario (str):
+            Name of scenario
+
+    Returns:
+        Exposure model (FileResponse)
+    """
+
+    if not app.scenario_exists(scenario):
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
+
+    scenario_database_file = app.config["scenarios"][scenario]["exposure_database_filepath"]
+    return FileResponse(scenario_database_file)
+
+
+@app.post("/create_scenario")
+async def create_scenario(
+    scenario: str,
+    description: str,
+    exposure_model_config: str = "Europe",
+    event_quakeml: str = Body(...),
+):
+    """
+    Create scenario for the losscalculator API. Using the bounding box around the coordinates of
+    the QuakeML file, the exposure database is clipped and saved to the internal file system as
+    a Spatialite database.
+
+    Args:
+        scenario (str):
+            Name of the scenario.
+        description (str):
+            Description of the scenario.
+        exposure_model_config (str):
+            Name identifier of the configuration that is used.
+            This configuration includes a taxonomy-mapping file
+            and a fragilities file.
+        event_quakeml (Body):
+            The parsed QuakeML file of the earthquake scenario.
+    """
+
+    async def _create_clipped_exposure_database(
+        source_exposure_model_file, exposure_model_database_name, bbox
+    ):
+        # Connect to exposure db
+        source_exposure_model = ExposureDatabase(
+            database_filepath=source_exposure_model_file, spatialite_filepath="mod_spatialite"
+        )
+
+        # Export with bounding box
+        source_exposure_model.export(
+            export_filepath=exposure_model_database_name, bounding_box=bbox
+        )
+
+        # Connect to clipped database
+        clipped_exp_model = ExposureDatabase(
+            database_filepath=exposure_model_database_name, spatialite_filepath="mod_spatialite"
+        )
+        clipped_exp_model.connect()
+
+        # Add status column to table Entity for mission planning
+        sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
+        clipped_exp_model.cursor.execute(sql_statement)
+        clipped_exp_model.connection.commit()
+
+    # Check if scenario already exists
+    if app.scenario_exists(scenario):
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} already exists")
+
+    # Check if exposure model exists
+    if not app.exposure_model_config_exists(exposure_model_config):
+        raise HTTPException(
+            status_code=500,
+            detail=f"Exposure model preset {exposure_model_config} does not exist",
+        )
+
+    # Clip exposure model in the QuakeML file and copy to a new exposure database
+    exposure_model_db_name = os.path.join(app.data_dir, f"{scenario}Exposure.db")
+    event_quakeml_copy = copy.deepcopy(event_quakeml)
+    bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
+    await _create_clipped_exposure_database(app.exposure_database, exposure_model_db_name, bbox)
+
+    # Create a new scenario in the config file
+    app.add_scenario_to_config(
+        name=scenario,
+        description=description,
+        exposure_model_database=exposure_model_db_name,
+        exposure_model_config=exposure_model_config,
+    )
+    return {}
+
+
+@app.post("/run_scenario")
+async def run_scenario(
+    scenario: str,
+    assessment_source: str,
+    event_quakeml: str = Body(...),
+):
+    """
+    Run the loss-calculator for a given scenario.
+
+    Args:
+        scenario (str):
+            Scenario name
+        assessment_source (str):
+            Assessment identifier (e.g. campaign name)
+        event_quakeml (Body):
+            QuakeML file
+    """
+
+    if not app.scenario_exists(scenario):
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} not yet created")
+
+    scenario_config = app.get_scenario_config(scenario)
+    shakemap_service = ShakemapiService()
+
+    if not os.path.exists(scenario_config["fragility_source"]):
+        raise HTTPException(
+            status_code=500,
+            detail=f"Fragility source {scenario_config['fragility_source']} does not exist",
+        )
+
+    if not os.path.exists(scenario_config["taxonomy_map_filepath"]):
+        raise HTTPException(
+            status_code=500,
+            detail=f"Taxonomy map {scenario_config['taxonomy_map_filepath']} does not exist",
+        )
+    try:
+        gm_field = shakemap_service.request_shakemap_data(event_quakeml)
+    except requests.exceptions.ConnectionError:
+        raise HTTPException(
+            status_code=500,
+            detail="Loss calculator failed to connect to shakemap service",
+        )
+
+    intensity_map = None
+    damage_calculator(
+        intensity_measure_map_filepath=intensity_map,
+        gm_field=gm_field,
+        assessment_source=assessment_source,
+        **scenario_config,
+    )
+    return {}
+
+
+@app.post("/create_and_run_scenario")
+async def create_and_run_scenario(
+    event_quakeml: str = Body(...),
+    scenario: Union[str, None] = None,
+    scenario_description: Union[str, None] = None,
+    exposure_model_config: str = "Europe",
+    assessment_source: str = "losscalculator",
+):
+    """
+    Combine methods create_scenario and run_scenario into one POST call.
+
+    Args:
+        event_quakeml (Body):
+            Event as QuakeML
+        scenario (str):
+            Scenario name
+        scenario_description (str):
+            Description of the scenario
+        exposure_model_config (str):
+            Name of the exposure configuration. Currently, only Europe is implemented
+        exposure_model_name (str):
+            Name of existing exposure model
+        assessment_source (str):
+            Assessment identifier (e.g. campaign name)
+    """
+
+    # Create scenario
+    await create_scenario(
+        event_quakeml=event_quakeml,
+        scenario=scenario,
+        description=scenario_description,
+        exposure_model_config=exposure_model_config,
+    )
+
+    # Run scenario
+    return await run_scenario(
+        scenario=scenario,
+        event_quakeml=event_quakeml,
+        assessment_source=assessment_source,
+    )
+
+
+@app.post("/update_mission_planning_status")
+async def update_mission_planning_status(
+    scenario: str, status: int, osm_ids: List[str] = Body(...)
+):
+    """
+    Update status for list of building IDs in exposure model of a scenario.
+
+    Args:
+        scenario (str):
+            Name of the scenario
+        status (int):
+            Mission planning status code (0; 1; 2)
+        osm_ids:
+            OSM ids that should be updated with the status code
+    """
+
+    if not app.scenario_exists(scenario):
+        logger.debug(f"Scenario {scenario} does not exist")
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
+
+    logger.info(osm_ids)
+    db = app.get_exposure_model_database(scenario)
+    if db is None:
+        raise HTTPException(
+            status_code=500, detail=f"Database of scenario {scenario} does not exist"
+        )
+
+    logger.debug("Connecting to database...")
+    db.connect(init_spatial_metadata=False)
+
+    sql_statement = "UPDATE Entity "
+    sql_statement += f"SET status={status} "
+    sql_statement += f"WHERE osm_id IN ({','.join(osm_ids)})"
+
+    logger.debug(sql_statement)
+    db.cursor.execute(sql_statement)
+    db.connection.commit()
+    db.close()
+    logger.debug("Entities updated.")
+    return {}
+
+
+@app.post("/create_damage_assessment_report")
+async def create_damage_assessment_report(
+    scenario: str, assessment_source: str, damage_report: bytes = File(...)
+):
+    """
+    Create a damage assessment report in the scenario database, based on a manual assessment.
+
+    Args:
+        scenario (str):
+            Name of the scenario
+        assessment_source (str):
+            Assssment identifier (e.g. campaign name)
+        damage_report (bytes):
+            Damage report in JSON file
+    """
+
+    damage_report = json.loads(damage_report)
+
+    # Connect to scenario database
+    db = app.get_exposure_model_database(scenario)
+
+    if db is None:
+        logger.debug(f"Database of scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Database of scenario {scenario} does not exist"
+        )
+
+    logger.debug("Connecting to database...")
+    db.connect(init_spatial_metadata=False)
+
+    # Add assessment source
+    logger.debug(f"Adding assessment source {assessment_source}")
+    assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
+    logger.debug(f"Current assessment source ID: {assessment_source_id}")
+    damage_scale_name = damage_report["damageScale"]["name"]
+    damage_scale_states = damage_report["damageScale"]["states"]
+    damage_scale_state_ids = [
+        db.insert_damage_state(damage_scale_name, state) for state in damage_scale_states
+    ]
+
+    # Check if all damage scale states are valid
+    if None in damage_scale_state_ids:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Any damage scale state in {damage_scale_states} "
+            f"does not exist in the database",
+        )
+
+    date = damage_report.get("date", None)
+    for osm_id, vals in damage_report["osmBuildingIds"].items():
+        entity_id = db.get_entity_id(osm_id=int(osm_id))
+        args = {
+            "entity_id": entity_id,
+            "assessment_source_id": assessment_source_id,
+            "damage_values": vals["damageValues"],
+            "damage_ids": damage_scale_state_ids,
+            "comment": vals.get("comment", ""),
+            "date": date,
+        }
+        logger.debug(f"Inserting in database for OSM building {osm_id}: \n {args}")
+        db.insert_complete_damage_assessment(**args)
+
+    db.connection.commit()
+    db.close()
+    return {}
+
+
+async def get_quakeml_origin(event_quakeml: str):
+    """
+    Loads a QuakeML event and extracts the center of the event.
+
+    Args:
+        event_quakeml (str):
+            QuakeML file
+
+    Returns:
+        Longitude and latitude (both float)
+    """
+
+    catalog = QuakeMLUnpickler.loads(string=event_quakeml)
+    assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
+    event = catalog.events[0]
+
+    origin = event.preferred_origin()
+    if origin is None:
+        if len(event.origins) > 1:
+            logger.warning("event quakeml contains more than one origin. Taking the first.")
+        origin = event.origins[0]
+    return origin.longitude, origin.latitude
+
+
+async def get_quakeml_bbox(event_quakeml: str, margin: float = 3.0):
+    """
+    Get the bounding box based on the centroid of a QuakeML file and a margin in degrees.
+
+    args:
+        event_quakeml (str):
+            QuakeML file
+        margin (float):
+            Margin in degrees
+
+    returns:
+        Dictionary with minimum/maximum longitudes and latitudes as float values
+    """
+
+    lon, lat = await get_quakeml_origin(event_quakeml)
+    return {
+        "lon_min": lon - margin,
+        "lat_min": lat - margin,
+        "lon_max": lon + margin,
+        "lat_max": lat + margin,
+    }
+
+
+def command_line_interface():
+    logging.basicConfig(level=logging.INFO)
+    parser = argparse.ArgumentParser("Download and store ground-motion fields")
+    parser.add_argument("event_quakeml", help="event as QuakeML file to download shakemap for")
+    parser.add_argument(
+        "--region",
+        "-r",
+        action="store_true",
+        help="Print region",
+    )
+    parser.add_argument(
+        "--out-filepath",
+        "-o",
+        help="Filepath in which to store the shakemap",
+        default="shakemap.csv",
+    )
+    args = parser.parse_args()
+
+    with open(args.event_quakeml) as f:
+        event_quakeml = f.read()
+
+    shakemap_service = ShakemapiService()
+    gm_field = shakemap_service.request_shakemap_data(event_quakeml)
+    gm_field.save_to_csv(args.out_filename)
+
+
+if __name__ == "__main__":
+    command_line_interface()

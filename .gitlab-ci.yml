@@ -9,18 +9,34 @@ cache:
     - venv/
 
 before_script:
+  - apt update -y && apt install libgdal-dev -y
   - python3 -V
   - pip3 install virtualenv
   - virtualenv venv
   - source venv/bin/activate
-  - pip3 install .
-  - pip3 install .[tests]
+  - pip3 install numpy
+  - pip3 --no-cache-dir install .
+  - pip3 --no-cache-dir install .[tests]
 
 linters:
   script:
-    - pip3 install .[linters]
+    - pip3 --no-cache-dir install .[linters]
     - make check
 
 tests:
   script:
     - pytest tests
+
+build::image:
+  image: docker:19.03.12
+  stage: build
+  tags:
+    - dind
+  before_script:
+    - docker login -u ${CI_REGISTRY_USER} -p ${CI_REGISTRY_PASSWORD} ${CI_REGISTRY}
+  script:
+    - docker build --pull -t ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}
+  only:
+    refs:
+      - master
