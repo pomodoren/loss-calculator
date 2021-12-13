@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+import copy
 import logging
 import os
 import shutil
@@ -12,13 +13,16 @@ from fastapi import FastAPI, Body, HTTPException
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
 from geopy.geocoders import Nominatim
-from pyrocko.io import quakeml
 from starlette.background import BackgroundTask
 
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.ground_motion import GMField
+from obspy.io.quakeml.core import Unpickler
+
 
 logger = logging.getLogger(__name__)
+
+QuakeMLUnpickler = Unpickler()
 
 app = FastAPI()
 
@@ -82,13 +86,14 @@ class ShakemapiService:
 
 async def region_from_event(event_quakeml: str) -> str:
     """Queries OSM API for country information of a given QuakeML event."""
-    event = await quakeml_to_event(event_quakeml)
+    event_quakeml = copy.deepcopy(event_quakeml)
+    origin = await quakeml_to_event(event_quakeml.encode())
 
     async with Nominatim(
         user_agent="losscalculator",
         adapter_factory=AioHTTPAdapter,
     ) as geolocator:
-        location = await geolocator.reverse(f"{event.lat},{event.lon}")
+        location = await geolocator.reverse(f"{origin.latitude},{origin.longitude}")
 
         country = location.raw["address"]["country"].lower()
 
@@ -98,11 +103,17 @@ async def region_from_event(event_quakeml: str) -> str:
 
 async def quakeml_to_event(event_quakeml):
     """Loads a QuakeML event and extracts the info as pyrocko event."""
-    catalog = quakeml.QuakeML.load_xml(string=event_quakeml)
-    events = catalog.get_pyrocko_events()
-    assert len(events) == 1, "QuakeML Example needs to have exactly one event in it"
-    event = events[0]
-    return event
+    catalog = QuakeMLUnpickler.loads(string=event_quakeml)
+    assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
+    event = catalog.events[0]
+
+    origin = event.preferred_origin()
+    if origin is None:
+        if len(event.origins) > 1:
+            logger.warning("event quakeml contains more than one origin. Taking the first.")
+        origin = event.origins[0]
+
+    return origin
 
 
 @app.post("/loss")
