@@ -1,4 +1,3 @@
-
 import requests
 import pytest
 from fastapi.testclient import TestClient
@@ -14,11 +13,12 @@ EXAMPLE_URL = (
 
 @pytest.fixture
 def quakeml_example():
-    """Downloads a quakeml example from `EXAMPLE_URL` and yields that."""
+    """Downloads a QuakeML example from `EXAMPLE_URL` and yields that."""
     yield requests.get(EXAMPLE_URL).text
 
 
-@pytest.skip()
 def test_endpoint(quakeml_example):
-    # quakeml_example = quakeml_example.encode("utf-32")
-    client.post("/loss", data={"request": quakeml_example})
+    # as long as no shakemap service is connected at test time, this has to fail.
+    response = client.post("/loss", data={"request": quakeml_example})
+
+    assert "Loss calculator failed to connect to shakemap service" in response.text

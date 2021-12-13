@@ -25,7 +25,7 @@ try:
 except KeyError as e:
     logger.warning(f"Environment variable not set: {e}")
 
-SHAKEMAP_HOSTNAME = os.environ["SHAKEMAP_HOSTNAME"]
+SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "http://localhost:8082")
 
 
 class ShakemapiService:
