@@ -1,31 +1,46 @@
-import tempfile
-
-from fastapi import FastAPI, Body, HTTPException
-from fastapi.responses import FileResponse
-
+import argparse
+import asyncio
+import logging
 import os
 import shutil
+import sys
+import tempfile
+
 import numpy as num
 import requests
-import logging
-import argparse
-
+from fastapi import FastAPI, Body, HTTPException
+from fastapi.responses import FileResponse
+from geopy.adapters import AioHTTPAdapter
+from geopy.geocoders import Nominatim
+from pyrocko.io import quakeml
 from starlette.background import BackgroundTask
 
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.ground_motion import GMField
 
-
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
-try:
-    DATA_PATH = os.environ["LOSSCALCULATOR_DATA"]
-except KeyError as e:
-    logger.warning(f"Environment variable not set: {e}")
+DATA_PATH = os.environ.get("LOSSCALCULATOR_DATA", None)
+if DATA_PATH is None:
+    logger.warning(f"Environment variable not set: LOSSCALCULATOR_DATA")
 
 SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "http://localhost:8082")
+
+DATA_CONFIG = {}
+DATA_CONFIG["chile"] = dict(
+    fragility_source=f"{DATA_PATH}/chile/fragilities/*.csv",
+    exposure_filepath=f"{DATA_PATH}/chile/exposure.csv",
+    taxonomy_map_filepath=f"{DATA_PATH}/chile/taxonomy_mapping.csv",
+    exposure_format="csv",
+)
+DATA_CONFIG["indonesia"] = dict(
+    fragility_source=f"{DATA_PATH}/indonesia/fragilities/*.csv",
+    exposure_filepath=f"{DATA_PATH}/indonesia/exposure.db",
+    taxonomy_map_filepath=f"{DATA_PATH}/indonesia/taxonomy_mapping_Coquimbo2.csv",
+    exposure_format="spatialite",
+)
 
 
 class ShakemapiService:
@@ -65,6 +80,31 @@ class ShakemapiService:
         return GMField(im_types=im_types, data=data.T)
 
 
+async def region_from_event(event_quakeml: str) -> str:
+    """Queries OSM API for country information of a given QuakeML event."""
+    event = await quakeml_to_event(event_quakeml)
+
+    async with Nominatim(
+        user_agent="losscalculator",
+        adapter_factory=AioHTTPAdapter,
+    ) as geolocator:
+        location = await geolocator.reverse(f"{event.lat},{event.lon}")
+
+        country = location.raw["address"]["country"].lower()
+
+    logger.info(f"event located in {country}")
+    return country
+
+
+async def quakeml_to_event(event_quakeml):
+    """Loads a QuakeML event and extracts the info as pyrocko event."""
+    catalog = quakeml.QuakeML.load_xml(string=event_quakeml)
+    events = catalog.get_pyrocko_events()
+    assert len(events) == 1, "QuakeML Example needs to have exactly one event in it"
+    event = events[0]
+    return event
+
+
 @app.post("/loss")
 async def loss(event_quakeml: str = Body(...)):
     """
@@ -74,7 +114,8 @@ async def loss(event_quakeml: str = Body(...)):
     Returns:
         status code
     """
-    logger.info("received loss query")
+    region = await region_from_event(event_quakeml)
+    print(f"received loss query for region {region}")
 
     shakemap_service = ShakemapiService()
 
@@ -85,27 +126,21 @@ async def loss(event_quakeml: str = Body(...)):
             status_code=500, detail="Loss calculator failed to connect to shakemap service"
         )
 
-    exposure = f"{DATA_PATH}/exposure.csv"
-    fragility = f"{DATA_PATH}/fragilities/*.csv"
-    taxonomy = f"{DATA_PATH}/taxonomy_mapping.csv"
     intensity_map = None
 
     tmpdirname = tempfile.mkdtemp()
     result_filepath = "/".join((tmpdirname, "loss_result"))
     print("created temporary result file", result_filepath)
 
-    # This changes for padang/coquimbo
-    exposure_format = "csv"
-
     damage_calculator(
-        exposure_filepath=exposure,
-        exposure_format=exposure_format,
-        fragility_source=fragility,
+        # exposure_filepath=exposure,
+        # fragility_source=fragility,
         intensity_measure_map_filepath=intensity_map,
-        taxonomy_map_filepath=taxonomy,
+        # taxonomy_map_filepath=taxonomy,
         gm_field=gm_field,
         use_xml_fragilities=False,
         result_filepath=result_filepath,
+        **DATA_CONFIG[region],
     )
 
     def cleanup():
@@ -120,6 +155,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser("Download and store ground motion fields")
     parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
     parser.add_argument(
+        "--region",
+        action="store_true",
+        help="print region",
+    )
+    parser.add_argument(
         "--out-filename",
         "-o",
         help="Filename in which to store the shakemap",
@@ -128,8 +168,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     with open(args.event_quakeml) as f:
-        events_quakeml = f.read()
+        event_quakeml = f.read()
+
+    if args.region:
+        asyncio.run(region_from_event(event_quakeml))
+        sys.exit()
 
     shakemap_service = ShakemapiService()
-    gm_field = shakemap_service.request_shakemap_data(events_quakeml)
+    gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     gm_field.save_to_csv(args.out_filename)
