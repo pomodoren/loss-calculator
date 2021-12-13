@@ -13,12 +13,11 @@ from fastapi import FastAPI, Body, HTTPException
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
 from geopy.geocoders import Nominatim
+from obspy.io.quakeml.core import Unpickler
 from starlette.background import BackgroundTask
 
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.ground_motion import GMField
-from obspy.io.quakeml.core import Unpickler
-
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +91,7 @@ async def region_from_event(event_quakeml: str) -> str:
     async with Nominatim(
         user_agent="losscalculator",
         adapter_factory=AioHTTPAdapter,
+        timeout=3,
     ) as geolocator:
         location = await geolocator.reverse(f"{origin.latitude},{origin.longitude}")
 
@@ -144,10 +144,7 @@ async def loss(event_quakeml: str = Body(...)):
     print("created temporary result file", result_filepath)
 
     damage_calculator(
-        # exposure_filepath=exposure,
-        # fragility_source=fragility,
         intensity_measure_map_filepath=intensity_map,
-        # taxonomy_map_filepath=taxonomy,
         gm_field=gm_field,
         use_xml_fragilities=False,
         result_filepath=result_filepath,
