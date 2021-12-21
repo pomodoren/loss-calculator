@@ -190,6 +190,12 @@ def main():
     )
 
     parser.add_argument(
+        "command",
+        type=str,
+        help="'damage' to run a damage assessment",
+        default="damage",
+    )
+    parser.add_argument(
         "-i",
         "--interpolation-method",
         type=str,
