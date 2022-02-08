@@ -27,7 +27,7 @@ app = FastAPI()
 
 DATA_PATH = os.environ.get("LOSSCALCULATOR_DATA", None)
 if DATA_PATH is None:
-    logger.warning(f"Environment variable not set: LOSSCALCULATOR_DATA")
+    logger.warning("Environment variable not set: LOSSCALCULATOR_DATA")
 
 SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "http://localhost:8082")
 
