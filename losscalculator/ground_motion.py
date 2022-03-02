@@ -20,6 +20,7 @@ import logging
 from dataclasses import dataclass
 
 import numpy as np
+from typing import List
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +35,7 @@ class GMField:
     """
 
     data: np.array
-    im_types: list[str]
+    im_types: List[str]
 
     def save_to_csv(self, out_filepath: str) -> None:
         """Save ground motion field to csv file.

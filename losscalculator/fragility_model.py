@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.stats import lognorm
-
+from typing import Dict
 
 DEFAULT_INTENSITY_MEASURE_MAP = {
     "SA(0.3)": "gmv_SA(0.3)",
@@ -408,7 +408,7 @@ class FragilityModel:
         return poes[1:5], poos, im_value, im_type
 
     @staticmethod
-    def read_mapping_file(filepath: str) -> dict[str, str]:
+    def read_mapping_file(filepath: str) -> Dict[str, str]:
         """Reads a mapping table from `filepath` into a dictionary."""
         with open(filepath, mode="r") as input_file:
             reader = csv.reader(input_file)
