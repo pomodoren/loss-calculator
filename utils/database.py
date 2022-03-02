@@ -373,7 +373,7 @@ class ExposureDatabase(Database):
         self.cursor.execute(sql_statement)
 
     def import_exposure(
-        self, import_search_pattern, building_geometries_filepath, use_tiles=True
+        self, import_search_pattern, building_geometries_filepath, srid, use_tiles=True
     ):
         """
         Import an exposure model given as OpenQuake-type exposure CSV files to the database.
@@ -404,14 +404,20 @@ class ExposureDatabase(Database):
                     tile_id = int(building[2][5:])
                     if tile_id not in tile_ids:
                         tile_ids.append(tile_id)
-                    self.insert_building(
-                        building_id,
-                        # If the geometry is given in 3857, it needs to be transformed into 4326
-                        # "ST_Transform(CastToMultiPolygon(GeomFromText('%s', 3857)), 4326)"
-                        # % building[1],
-                        "GeomFromText('%s', 4326)" % building[1],
-                        tile_id,
-                    )
+                    if srid:
+                        self.insert_building(
+                            building_id,
+                            # Transform geometry to 4326 if given in another projection
+                            "ST_Transform(CastToMultiPolygon(GeomFromText('%s', %d)), 4326)"
+                            % (building[1], srid),
+                            tile_id,
+                        )
+                    else:
+                        self.insert_building(
+                            building_id,
+                            "GeomFromText('%s', 4326)" % building[1],
+                            tile_id,
+                        )
                 logger.info("Buildings imported")
                 self.connection.commit()
         else:
@@ -432,7 +438,6 @@ class ExposureDatabase(Database):
                 next(reader)
                 line_number = 0
                 for asset in reader:
-
                     taxonomy = asset[3]
                     if taxonomy not in taxonomy_list:
                         taxonomy_list.append(taxonomy)

@@ -38,6 +38,10 @@ ID that the building centroid is located in.
 Only required if there are building assets in the input exposure model; with format as below:
 `origin_id;geometry;tile_id`
 
+`-S`, `--srid`: str, optional
+Defines the building geometry projection SRID. This input is only needed when the building
+geometries' SRID are not 4326. All the geometries will be transformed to 4326.
+
 `-i`, `--import-search-pattern`: str, optional
 Search pattern for the input exposure model files (e.g. `*.csv`).
 It should follow the format below:
@@ -155,6 +159,14 @@ def main():
         action="store_true",
         help="Use 10-arcsecond cells instead of Quadtree tiles",
     )
+    parser.add_argument(
+        "-S",
+        "--srid",
+        required=False,
+        type=int,
+        help="Spatial reference ID of the building geometries, if other than 4326"
+        " (Please note that the output geometry will always be 4326)",
+    )
 
     args = parser.parse_args()
 
@@ -166,6 +178,7 @@ def main():
     overwrite_exposure_database = args.overwrite
     spatialite_filepath = args.spatialite_extension
     use_tiles = not args.cells
+    srid = args.srid
 
     if command == "import":
         if os.path.exists(exposure_database):
@@ -181,7 +194,7 @@ def main():
             logger.warning("Spatialite extension cannot be loaded. Exiting ...")
             exit()
         db.import_exposure(
-            import_search_pattern, building_geometries_filepath, use_tiles=use_tiles
+            import_search_pattern, building_geometries_filepath, srid, use_tiles=use_tiles
         )
     elif command == "export":
         db = ExposureDatabase(exposure_database, spatialite_filepath)
