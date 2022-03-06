@@ -442,8 +442,7 @@ class ExposureDatabase(Database):
                     if taxonomy not in taxonomy_list:
                         taxonomy_list.append(taxonomy)
                     taxonomy_index = taxonomy_list.index(taxonomy)
-
-                    district = [asset[8], asset[9]]
+                    district = [asset[9], asset[8]]
                     if district not in district_list:
                         district_list.append(district)
                     district_id = district_list.index(district)
