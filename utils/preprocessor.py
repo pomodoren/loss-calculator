@@ -58,7 +58,7 @@ Only required when using the export module.
 `-s`, `--spatialite-extension`: str, optional
 Defines the file path of the spatialite extension. (default: mod_spatialite)
 
-`-w` overwrite an existing result file: optional
+`-w`, `--overwrite`: optional
 To overwrite an existing exposure model file.
 
 In order to use this program, please note:
