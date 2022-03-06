@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (C) 2020-2021:
+# Copyright (C) 2020-2022:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -25,8 +25,9 @@ Program Inputs:
 ---------------
 `-d`, `--exposure-database`: str, required
 Defines the path to an exposure model database file.
-When using import module, it points to a file where the exposure database file is to be stored.
-When using export module, it points the an existing exposure database file from which a CSV
+When using the import module, it points to a file where the exposure database file is to be
+stored.
+When using the export module, it points to an existing exposure database file from which a CSV
 exposure file with header
 `id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID, tile_id,
 tile_geometry, building_id ,building_geometry` is exported.
@@ -41,6 +42,11 @@ Only required if there are building assets in the input exposure model; with for
 `-S`, `--srid`: str, optional
 Defines the building geometry projection SRID. This input is only needed when the building
 geometries' SRID are not 4326. All the geometries will be transformed to 4326.
+
+`-c`, `--cells`: optional
+To use 10 arc-seconds cells instead of Quadtree tiles. The cell ID starts from the north-west
+corner of the world, moves east per row, and finishes at the south-east corner of the world.
+First cell ID is 0, last cell ID is 8,398,079,999 (total number of cells is 8,398,080,000).
 
 `-i`, `--import-search-pattern`: str, optional
 Search pattern for the input exposure model files (e.g. `*.csv`).
@@ -61,23 +67,11 @@ Defines the file path of the spatialite extension. (default: mod_spatialite)
 `-w`, `--overwrite`: optional
 To overwrite an existing exposure model file.
 
-In order to use this program, please note:
-The spacing of the grid is 10 arc-seconds. The tile ID starts from the north-west corner of the
-world, moves east per row, and finishes at the south-east corner of the world. First tile ID
-is 0, last tile ID is 8,398,079,999 (total number of tiles is 8,398,080,000).
-
-
-Execution examples:
+How to execute:
 ---------------
-Create a database exposure model file:
-python3 preprocessor.py import -d ../example_preprocessor/augmented_exposure.db
--i ../example_preprocessor/data/exposure_*.csv
--g ../example_preprocessor/data/building_to_cellid_map.csv
-
-Create a CSV exposure model file:
-python3 preprocessor.py export -d ../example_preprocessor/augmented_exposure.db
--o ../example_preprocessor/augmented_exposure.csv
-
+Please check out `../examples/example_preprocessor/import/run_preprocessor_import.sh` and
+`../examples/example_preprocessor/import/run_preprocessor_export.sh` files for examples on
+how to run `import` and `export` commands of the `preprocessor`, respectively.
 """
 
 import logging
