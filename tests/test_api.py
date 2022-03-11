@@ -17,8 +17,9 @@ def quakeml_example():
     yield requests.get(EXAMPLE_URL).text
 
 
+@pytest.mark.xfail()
 def test_endpoint(quakeml_example):
-    # as long as no shakemap service is connected at test time, this has to fail.
+    # Requires shakemap service
     response = client.post("/loss", data={"request": quakeml_example})
 
     assert "Loss calculator failed to connect to shakemap service" in response.text
