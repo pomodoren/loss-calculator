@@ -79,7 +79,8 @@ import sys
 import os
 import argparse
 import sqlite3
-from database import ExposureDatabase
+from exposurelib.database import ExposureDatabase
+
 
 # Add a logger printing error, warning, info and debug messages to the screen
 logger = logging.getLogger()
@@ -128,8 +129,24 @@ def main():
         "--building-geometries",
         required=False,
         type=str,
-        help="File path of the CSV file with building geometries (in EPSG:3857) "
-        + "following the format: `building_id;geometry;cell_id`",
+        help="File path of the Geopackage file with building geometries (in EPSG:4326) "
+        + "with the table name given in the '-t' option and the building-ID field given "
+        + "in the `-f` option",
+    )
+    parser.add_argument(
+        "-f",
+        "--field-name-osm-id",
+        required=False,
+        type=str,
+        help="Field name in the table (`-t` option) of the building GeoPackage file "
+        + "containing the building IDs",
+    )
+    parser.add_argument(
+        "-t",
+        "--table-name",
+        required=False,
+        type=str,
+        help="Name of the table with the building information in the building GeoPackage file",
     )
     parser.add_argument(
         "-w",
@@ -146,33 +163,18 @@ def main():
         default="mod_spatialite",
         help="File path of the spatialite extension (default: mod_spatialite)",
     )
-    parser.add_argument(
-        "-c",
-        "--cells",
-        required=False,
-        action="store_true",
-        help="Use 10-arcsecond cells instead of Quadtree tiles",
-    )
-    parser.add_argument(
-        "-S",
-        "--srid",
-        required=False,
-        type=int,
-        help="Spatial reference ID of the building geometries, if other than 4326"
-        " (Please note that the output geometry will always be 4326)",
-    )
 
     args = parser.parse_args()
 
     command = args.command
     exposure_database = args.exposure_database
-    export_filepath = args.export_filepath
+    # export_filepath = args.export_filepath
     import_search_pattern = args.import_search_pattern
     building_geometries_filepath = args.building_geometries
+    building_table_name = args.table_name
+    building_osm_id = args.field_name_osm_id
     overwrite_exposure_database = args.overwrite
     spatialite_filepath = args.spatialite_extension
-    use_tiles = not args.cells
-    srid = args.srid
 
     if command == "import":
         if os.path.exists(exposure_database):
@@ -183,21 +185,24 @@ def main():
                 exit()
         db = ExposureDatabase(exposure_database, spatialite_filepath)
         try:
-            db.create_connection_and_cursor()
+            db.connect()
         except sqlite3.OperationalError:
             logger.warning("Spatialite extension cannot be loaded. Exiting ...")
             exit()
-        db.import_exposure(
-            import_search_pattern, building_geometries_filepath, srid, use_tiles=use_tiles
-        )
+        db.import_exposure_from_csv(
+            import_search_pattern,
+            building_geometries_filepath,
+            building_table_name,
+            building_osm_id,
+        )  # pylint: disable=E1101
     elif command == "export":
         db = ExposureDatabase(exposure_database, spatialite_filepath)
         try:
-            db.create_connection_and_cursor(init_spatial_metadata=False)
+            db.connect(init_spatial_metadata=False)
         except sqlite3.OperationalError:
             logger.warning("Spatialite extension cannot be loaded. Exiting ...")
             exit()
-        db.export_exposure(export_filepath)
+        # db.export_exposure(export_filepath)
 
 
 main()

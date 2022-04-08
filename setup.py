@@ -11,13 +11,14 @@ setup(
     description="Compute damage-state probabilities for assets in scenario earthquakes",
     license="AGPLv3+",
     install_requires=[
-        "pandas~=1.3.4",
+        "pandas~=1.3.5",
         "numpy~=1.21",
         "scipy~=1.7",
         "shapely~=1.8",
         "pyproj~=3.3",
         "pygeotile~=1.0",
         "geopandas~=0.10",
+        "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/master/exposure-lib-master.zip",  # noqa: E501
     ],
     extras_require={
         "tests": tests_require,
