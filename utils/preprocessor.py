@@ -168,7 +168,7 @@ def main():
 
     command = args.command
     exposure_database = args.exposure_database
-    # export_filepath = args.export_filepath
+    export_filepath = args.export_filepath
     import_search_pattern = args.import_search_pattern
     building_geometries_filepath = args.building_geometries
     building_table_name = args.table_name
@@ -194,7 +194,7 @@ def main():
             building_geometries_filepath,
             building_table_name,
             building_osm_id,
-        )  # pylint: disable=E1101
+        )
     elif command == "export":
         db = ExposureDatabase(exposure_database, spatialite_filepath)
         try:
@@ -202,7 +202,7 @@ def main():
         except sqlite3.OperationalError:
             logger.warning("Spatialite extension cannot be loaded. Exiting ...")
             exit()
-        # db.export_exposure(export_filepath)
+        db.export_augmented_exposure_to_csv(export_filepath)
 
 
 main()
