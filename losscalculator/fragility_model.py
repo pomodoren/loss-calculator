@@ -308,8 +308,8 @@ class FragilityModel:
                 >>> taxonomy
                 'CR/LDUAL+CDM/HBET:6-/11.0'
             intensity_measure_values (list):
-                Full row of the ground-motion field for one asset represented as a list
-                containing the lognitude, latitude, and all avaialble intensity measure
+                Complete row of the ground-motion field for one asset represented as a list
+                containing the longitude, latitude, and all available intensity-measure
                 values.
                 Example:
                 >>> intensity_measure_values
