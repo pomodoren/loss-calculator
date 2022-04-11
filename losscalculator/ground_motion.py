@@ -65,3 +65,19 @@ class GMField:
         data = np.loadtxt(in_filepath, delimiter=",", skiprows=1)
 
         return cls(data=data, im_types=im_types)
+
+    def get_extent(self):
+        """
+        Gets the extent of the ground-motion field as minimum and maximum values
+        over longitude and latitude
+
+        Returns:
+            Tuple of lon-min, lon-max, lat-min, lat-max
+        """
+
+        return (
+            np.amin(self.data[:, 0]),
+            np.amax(self.data[:, 0]),
+            np.amin(self.data[:, 1]),
+            np.amax(self.data[:, 1]),
+        )

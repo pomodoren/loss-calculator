@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2020-2021:
+# Copyright (c) 2020-2022:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -17,34 +17,36 @@
 # along with this program. If not, see http://www.gnu.org/licenses/.
 
 
+import logging
 import argparse
 import datetime
 import os
-import sqlite3
+import sys
 
-import geopandas as gpd
-import pandas as pd
-from shapely import wkt
+import numpy as np
 
 from .fragility_model import FragilityModel
 from .ground_motion import GMField
 from .losslib import get_full_gm_field
+from exposurelib.database import ExposureDatabase
+
 
 VERSION_STRING = "losscalculator version 0.1"
 
+# Add a logger printing error, warning, info and debug messages to the screen
+logger = logging.getLogger()
+logger.setLevel(logging.DEBUG)
+logger.addHandler(logging.StreamHandler(sys.stdout))
+
 
 def damage_calculator(
-    exposure_filepath,
-    exposure_format,
+    exposure_database_filepath,
     fragility_source,
     intensity_measure_map_filepath,
     gm_field: GMField,
     taxonomy_map_filepath: str = None,
     interpolation_method="linear",
-    result_filepath="damage_result.csv",
-    output_format="gpkg",
     use_xml_fragilities=True,
-    aggregation_type="building",
     spatialite_extension_filepath="mod_spatialite",
 ):
     """
@@ -55,46 +57,7 @@ def damage_calculator(
     Please read the manual for more information on the inputs.
     """
 
-    # Initialize variables.
-    all_im_values = []
-    all_im_types = []
-    all_poes = []
-    all_poos = []
-    damage_by_assets = []
-
-    # Read inputs.
-    if exposure_format == "csv":
-        exposure = pd.read_csv(exposure_filepath)
-    else:  # exposure_format == "spatialite"
-        try:
-            conn = sqlite3.connect(exposure_filepath)
-            conn.enable_load_extension(True)
-            sql_statement = "SELECT load_extension('%s');" % spatialite_extension_filepath
-            conn.execute(sql_statement)
-        except sqlite3.OperationalError:
-            raise ValueError("Spatialite database cannot be opened. Exiting ...")
-
-        sql_statement = "SELECT BuildingAsset.id, "
-        sql_statement += "X(ST_Centroid(Building.geom)) AS lon, "
-        sql_statement += "Y(ST_Centroid(Building.geom)) AS lat, "
-        sql_statement += "Taxonomy.taxonomy_string AS taxonomy, "
-        sql_statement += "BuildingAsset.number, "
-        sql_statement += "BuildingAsset.structural, "
-        sql_statement += "BuildingAsset.night, "
-        sql_statement += "BuildingAsset.occupancy, "
-        sql_statement += "District.admin_name, "
-        sql_statement += "District.admin_id, "
-        sql_statement += "Tile.id AS tile_id, "
-        sql_statement += "ST_AsText(Tile.geom) AS tile_geometry, "
-        sql_statement += "Building.id AS building_id, "
-        sql_statement += "ST_AsText(Building.geom) AS building_geometry "
-        sql_statement += "FROM BuildingAsset INNER JOIN Building "
-        sql_statement += "ON BuildingAsset.building_id = Building.id "
-        sql_statement += "INNER JOIN Tile ON Building.tile_id = Tile.id "
-        sql_statement += "INNER JOIN Taxonomy ON BuildingAsset.taxonomy_id = Taxonomy.id "
-        sql_statement += "INNER JOIN District ON BuildingAsset.district_id = District.id"
-        exposure = pd.read_sql_query(sql_statement, conn)
-
+    # Load fragility model
     fragility_model = FragilityModel(
         fragility_source,
         gm_field.im_types,
@@ -103,72 +66,109 @@ def damage_calculator(
         use_xml_fragilities,
     )
 
-    # Interpolate the ground-motion values for all the assets of the exposure model.
-    # pylint: disable=E1101
-    full_gm_field = get_full_gm_field(
-        gm_field.data, exposure.lon, exposure.lat, interpolation_method
-    )
-
-    # Going through each asset to do the damage calculation.
-    # pylint: disable=E1136
-    for asset in range(exposure.shape[0]):
-        taxonomy = exposure["taxonomy"][asset]
-        num_buildings = exposure["number"][asset]
-
-        # Computing probabilities of exceedance and occurrence.
-        poes, poos, im_value, im_type = fragility_model(taxonomy, full_gm_field[asset])
-        all_poes.append(poes)
-        all_poos.append(poos)
-        all_im_values.append(im_value)
-        all_im_types.append(im_type)
-
-        # Compute damage by assets.
-        damage_by_assets.append([i * num_buildings for i in poos])
-
-    # Append results.
-    # pylint: disable=E1137
-    exposure["gm_value"] = all_im_values
-    exposure["gm_type"] = all_im_types
-    exposure["PoEs"] = all_poes
-    exposure["PoOs"] = all_poos
-
-    exposure[fragility_model.loss_category + "_no_damage"] = [
-        row[0] for row in damage_by_assets
-    ]
-    limit_state_names = [fragility_model.loss_category + "_no_damage"]
-
-    for i in range(len(fragility_model.limit_states)):
-        exposure[fragility_model.loss_category + "_" + fragility_model.limit_states[i]] = [
-            row[(i + 1)] for row in damage_by_assets
-        ]
-        limit_state_names.append(
-            fragility_model.loss_category + "_" + fragility_model.limit_states[i]
+    # Connect to database
+    try:
+        db = ExposureDatabase(exposure_database_filepath, spatialite_extension_filepath)
+        db.connect(init_spatial_metadata=False)
+    except Exception:
+        raise ValueError(
+            "Exposure database %s cannot be opened. Exiting ..." % exposure_database_filepath
         )
 
-    if aggregation_type == "building":
-        aggregated = exposure.groupby(
-            ["id", "building_geometry", "tile_id", "tile_geometry"], as_index=False
-        )[["number", "structural", "night"] + limit_state_names].sum()
-        if output_format == "gpkg":
-            aggregated["geometry"] = aggregated["building_geometry"].apply(wkt.loads)
-            aggregated.drop("building_geometry", axis=1, inplace=True)
-            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry", crs=4326)
-            aggregated_gdf.to_file(result_filepath, driver="GPKG")
-        else:
-            aggregated.to_csv(result_filepath)
-    elif aggregation_type == "tile":
-        aggregated = exposure.groupby(["tile_id", "tile_geometry"], as_index=False)[
-            ["number", "structural", "night"] + limit_state_names
-        ].sum()
-        if output_format == "gpkg":
-            aggregated["geometry"] = aggregated["tile_geometry"].apply(wkt.loads)
-            aggregated.drop("tile_geometry", axis=1, inplace=True)
-            aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry", crs=4326)
-            aggregated_gdf.to_file(result_filepath, driver="GPKG")
-        else:
-            aggregated.to_csv(result_filepath)
-    else:
-        exposure.to_csv(result_filepath, index=False)
+    # Initialize the damage database
+    damage_states = []
+    # pylint: disable=E1111
+    idx = db.insert_damage_state("Default", "no damage")
+    damage_states.append(idx)
+    for limit_state in fragility_model.limit_states:
+        idx = db.insert_damage_state("Default", limit_state)
+        damage_states.append(idx)
+    db.connection.commit()
+
+    method_id = db.insert_damage_method("Assessment with loss-calculator")
+    db.connection.commit()
+
+    # Create and fill temporary table with ground-motion values for each entity
+    sql_statement = "DROP TABLE IF EXISTS GMField"
+    db.connection.execute(sql_statement)
+    sql_statement = "CREATE TABLE GMField ("
+    sql_statement += "entity_id    INTEGER, "
+    sql_statement += "gm_data_row  INTEGER)"
+    db.connection.execute(sql_statement)
+    logger.debug("Table GMField created")
+
+    # Extract the entity locations that overlap with the ground-motion field
+    [lon_min, lon_max, lat_min, lat_max] = gm_field.get_extent()
+    sql_statement = "SELECT "
+    sql_statement += "X(ST_Centroid(geom)) AS lon, "
+    sql_statement += "Y(ST_Centroid(geom)) AS lat, "
+    sql_statement += "id "
+    sql_statement += "FROM Entity "
+    sql_statement += "WHERE lon >= %f " % lon_min
+    sql_statement += "AND lon <= %f " % lon_max
+    sql_statement += "AND lat >= %f " % lat_min
+    sql_statement += "AND lat <= %f" % lat_max
+    db.cursor.execute(sql_statement)
+    entity_locations = np.array(db.cursor.fetchall())
+
+    # Interpolate the ground-motion values for all the assets of the exposure model.
+    full_gm_field = get_full_gm_field(
+        gm_field.data, entity_locations[:, 0], entity_locations[:, 1], interpolation_method
+    )
+    for entity_idx, entity in enumerate(entity_locations):
+        sql_statement = "INSERT INTO GMField "
+        sql_statement += "(entity_id, gm_data_row) "
+        sql_statement += "VALUES (%d, %d)" % (entity[2], entity_idx)
+        db.cursor.execute(sql_statement)
+    db.connection.commit()
+
+    # Query all assets grouped by entities with an extra field indicating the number of assets
+    # per entity (in the subquery) for easy aggregating
+    sql_statement = """
+        SELECT Asset.entity_id, Counting.asset_count,
+            Taxonomy.taxonomy_string, Asset.number, GMField.gm_data_row
+        FROM Asset
+        INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
+        INNER JOIN GMField ON Asset.entity_id = GMField.entity_id
+        INNER JOIN
+        (
+            SELECT Asset.entity_id, COUNT(Asset.entity_id) as asset_count
+            FROM Asset
+            GROUP BY Asset.entity_id
+        ) AS Counting
+        ON Counting.entity_id = Asset.entity_id
+        ORDER BY Asset.entity_id
+        """
+    entity_count = 0
+    asset_count = 0
+    probabilities_per_asset = []
+    # Iterate through the assets
+    asset_cursor = db.connection.cursor()
+    for asset in asset_cursor.execute(sql_statement):
+        taxonomy = asset[2]
+        num_buildings = float(asset[3])
+        data_row = int(asset[4])
+        prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(
+            taxonomy,
+            full_gm_field[data_row],
+        )
+        probabilities_per_asset.append([i * num_buildings for i in prob_of_occurrence])
+        asset_count += 1
+        # Is the last entry for the entity reached?
+        if asset[1] == asset_count:
+            # Aggregate the values for the entity
+            damage = np.array(probabilities_per_asset).sum(axis=0)
+            # Write the damage assessment to the database
+            db.insert_complete_damage_assessment(asset[0], method_id, damage, damage_states)
+            # Reset values for next entity
+            asset_count = 0
+            probabilities_per_asset = []
+            entity_count += 1
+            if entity_count % 1000 == 0:
+                logger.info("Entity %d computed" % entity_count)
+
+    # Commit all damage assessments
+    db.connection.commit()
 
 
 def command_line_interface():
@@ -233,19 +233,7 @@ def command_line_interface():
         "--exposure",
         required=False,
         type=str,
-        help="path to the file that includes the exposure assets. Either a CSV file "
-        + "or a Spatialite database.",
-    )
-    parser.add_argument(
-        "-E",
-        "--exposure-format",
-        required=False,
-        type=str,
-        default="csv",
-        choices=["spatialite", "csv"],
-        help="format of the exposure model file, either a Spatialite ('spatialite') or "
-        + "a comma-separated values file ('csv'). "
-        + "Options: ['spatialite', 'csv'] (default: 'csv')",
+        help="path to the exposure database file.",
     )
     parser.add_argument(
         "-s",
@@ -310,8 +298,7 @@ def command_line_interface():
     csv_directory = args.csv_directory
     intensity_measure_map = args.intensity_measure_map
     gm_field_filepath = args.ground_motion_field
-    exposure_filepath = args.exposure
-    exposure_format = args.exposure_format
+    exposure_database_filepath = args.exposure
     spatialite_extension_filepath = args.spatialite_extension
     result_filepath = args.results
     output_format = args.output_format
@@ -329,10 +316,10 @@ def command_line_interface():
                 + "-g/--ground-motion-field option to provide a ground-motion field file."
             )
             exit()
-        if exposure_filepath is None:
+        if exposure_database_filepath is None:
             print(
                 "Error: No exposure data provided. Please use the "
-                + "-e/--exposure option to provide an exposure file."
+                + "-e/--exposure option to provide an exposure-database file."
             )
             exit()
         use_xml_fragilities = True
@@ -364,26 +351,22 @@ def command_line_interface():
             else:
                 os.remove(result_filepath)
 
-        startTime = datetime.datetime.now()
-        print(startTime)
+        start_time = datetime.datetime.now()
+        print(start_time)
 
         gm_field = GMField.load_from_csv(gm_field_filepath)
 
         damage_calculator(
-            exposure_filepath,
-            exposure_format,
+            exposure_database_filepath,
             fragility_source,
             intensity_measure_map,
             gm_field,
             taxonomy_map_filepath,
             interpolation_method,
-            result_filepath,
-            output_format,
             use_xml_fragilities,
-            aggregation_type,
             spatialite_extension_filepath,
         )
-        print("Execution time of the script", (datetime.datetime.now() - startTime))
+        print("Execution time of the script", (datetime.datetime.now() - start_time))
     else:
         print("Command unknown. Exiting.")
 
