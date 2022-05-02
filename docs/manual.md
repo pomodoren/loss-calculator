@@ -1,9 +1,12 @@
 # losscalculator
 
-This program computes the probabilities of occurrence (PoE) of damage states for real or scenario
+This program computes the probabilities of occurrence (PoO) of damage states for real or scenario
 earthquakes, given a ground-motion field, an exposure model representing the assets in the
 region of interest and fragility functions that model the probability of exceeding defined
 damage states given a set of ground-motion values of a specific type.  
+
+## Installation
+To know more on how to install, please refer to the [README.md](../README.md) 
 
 ## Terminology
 
@@ -27,17 +30,13 @@ Schema used to classify assets. For buildings, the classification schema conside
 
 Definitions in this terminology section are taken from the `Glossary` section of the [OpenQuake documentation](https://docs.openquake.org/manuals/OpenQuake%20Manual%20%28latest%29.pdf).  
 
-## Usage  
+## Usage
 
 To run the program please call:  
 
-`python3 damage_calculator.py [OPTIONS] -e filepath -f pathname -g filepath -p filepath -t filepath`  
+`losscalculator damage [OPTIONS] -e filepath -f filepath/-c pathname -g filepath -t filepath`  
 
-Use   
-
-`python3 damage_calculator.py --help`   
-
-for information on how to use the program input options.  
+Use `python3 damage_calculator.py --help` for information on how to use the program input options.  
 
 ## Program input parameters
 
@@ -46,15 +45,16 @@ for information on how to use the program input options.
 **`-e`, `--exposure=filepath`**  
 Defines the path to the exposure model file.  
 
-File example extract:  
+A CSV exposure model file example extract:  
 
 	"id","lon","lat","taxonomy","number","structural","night","occupancy","admin_name","admin_ID","tile_id","tile_geometry","building_id","building_geometry"
     "GDE_Ind_65386",23.6317973417,38.063296952,"CR/LFINF+CDM/H:2",0.224973135611,401840.352396,0.0,"Ind","Aspropyrgos","GR_3515002",2423204507,"POLYGON ((23.63055555555556 38.0611111111111, 23.63333333333335 38.0638888888889, 23.63055555555556 38.0611111111111))",222934686,"POLYGON ((23.63084695460133 38.06460056593416, 23.63101592770628 38.062811746918, 23.63084695460133 38.06460056593416))"
     "GDE_Com_940036",23.6319444444,38.0625,"CR/LDUAL+CDM/H:1/8.0",12.5,61.8328463283,0.0,"Com","Aspropyrgos","GR_3515002",2423204507,"POLYGON ((23.63055555555556 38.0611111111111, 23.63333333333335 38.0611111111111, 23.63333333333335 38.0638888888889, 23.63055555555556 38.0638888888889, 23.63055555555556 38.0611111111111))",-1,"POINT EMPTY"
 
+Please note that in case of having an OpenQuake-compatible CSV exposure model file, the [preprocessor](../utils/preprocesspr.py) can be used. Please first use the `import` command to create the internal database format and then the `export` command to write to a CSV exposure file that has the same format as the example above. For this, you will need a file that contains geometries of the building assets if there are any in your exposure model. For further information on the `preprocessor`, please follow this manual.
+    
 Exposure items definition:  
-Please note that the assets of the region of interest can be presented differently in an exposure model. One way is to divide the region of interest into a grid and all the assets inside each tile will be represented by aggregated assets in the center of that tile. In the other way, all assets (buildings) will be given with their exact location (building centroid).  
-	
+Please note that the assets of the region of interest can be represented in two ways per tile. Either they are aggregated per tile (located in the center of the respective tile) or they are represented as single buildings at their respective location (building centroid) within the tile. A combination of both is possible too.	
     id:  
     Unique ID for each asset in the exposure model. It can consist of both letters and numbers. The ID relates each asset in the exposure model to the respective entries in the results. IDs can be freely defined as long as they contain numbers, letters and `_` only.  
     
@@ -86,18 +86,25 @@ Please note that the assets of the region of interest can be presented different
     ID of the administrative unit of the asset location.  
     
     tile_id: 
-    An ID used to trace back each asset into the tile in which the asset is located. An asset, regardless of being defined by its exact location centroid or in center of a tile, has a tile ID. `tile_id`s can be freely defined as long as they contain numbers, letters and `_` only.
+    An ID used to trace back each asset to the tile the asset is located in. An asset, regardless of being a building-type asset or a tile-type asset contains a tile ID. `tile_id`'s can be freely defined as long as they contain numbers, letters and `_` only. These IDs can refer to either a Quadkey or a 10-arsec cell.
     
     tile_geometry:  
-    geometry of each tile.
+    Geometry of each tile. Geometries of tiles (or 10-arcsec cells) are computed interally in the `preprocessor.py`.  
     
     building_id:  
-    An ID code used to trace back each asset into its source building. In this case, if an asset originates from a tile (not coming from a building), `building_id` is set to `-1`. `building_id`s can be freely defined as long as they contain numbers, letters and `_` only.  
+    An ID code used to trace back each asset to its source building. In this case, if an asset originates from a tile (not coming from a building), `building_id` is set to `-1`. `building_id`s can be freely defined as long as they contain numbers, letters and `_` only.  
     
     building_geometry:  
-    Geometry of each building asset. In case of `building_id` being `-1`, the geometry is defined as `"POINT EMPTY"`.
+    Geometry of each building asset. In case of `building_id` being `-1`, the geometry is defined as `"POINT EMPTY"`.  
 
-**`-f` `--fragilities=pathname`**  
+**`-E`, `--exposure-format`**  
+Defines the format of the exposure model file. Options: [`spatialite`, `csv`]. Default is `csv`.
+
+**Fragility Functions**
+
+Please note that one can use either the parameter `-f` or `-c` for introducing fragility functions into the `losscalculator`. But presence of at least one is required. Below, you can see the details on how to use either option.
+
+**`-c` `--csv-directory=pathname`**  
 Path to the directory with fragility-function files.  
 
 Please note that this option points to a directory containing all the fragility-function files related to the taxonomies used in the computation.  
@@ -112,17 +119,23 @@ Fragility-function file example extract:
 
 In a fragility function, sets of probabilities of exceedance (one row per damage state) are defined for a set of ground-motion values (first row).
 Each fragility function can be defined based on any ground-motion type such as `PGA`, `SA(0.3)`, `SA(0.6)`, `SA(1.0)` etc. 
+    
+**`-f` `--fragilities=filepath`**  
+Path to the fragility-function XML file.  
+
+This single file should contain all the fragility functions (either continuous or discrete) needed for the damage calculation.  
 
 **`-t` `--taxonomy-map=filepath`**  
-Path to the file that maps taxonomies to their relevant fragility-function names. Knowing `taxonomy` of an asset, the relevant fragility-function file name can be created by adding a `.csv` extension to the fragility-function names (2nd column in the taxonomy-mapping file).  
+Filepath of the mapping file, defining the mapping from taxonomy strings in the exposure model to (usually simpler) taxonomy strings which are provided by the fragility functions. If not provided, taxonomy strings will be used as provided in the exposure model.  
 
 File example extract:  
 	
-	taxonomy,fragility_function_name  
+	taxonomy,fragility_function_conversion  
 	CR/LDUAL+CDM/HBET:6-/11.0,CR_LDUAL-DUM_H6  
 	CR/LDUAL+CDM/HBET:6-/5.0,CR_LDUAL-DUL_H6  
+	CR/LDUAL+CDM/HBET:6-/SOS/11.0,CR_LDUAL-DUL_H6
+	CR/LFINF+CDM/H:2, CR_LFINF-DUM_H2
 	...  
-	CR/LDUAL+CDM/HBET:6-/SOS/11.0,CR_LDUAL-DUL_H6  
 
 **`-g` `--ground-motion-field=filepath`**  
 Path to the file that contains the ground-motion field.  
@@ -136,9 +149,21 @@ File example extract:
 	...  
 	23.63472,38.05972,0.1246124,0.2471472,0.1570672,0.08533953  
 
-The ground-motion values at asset locations are estimated through interpolation, thus the ground-motion field needs to extend further around the the asset locations. 
+The ground-motion values at asset locations are estimated through interpolation, thus the ground-motion field needs to geographically extend further around the asset locations. 
 
 ## Optional Parameters
+
+**`-m`, `--intensity-measure-map=filepath`** 
+Defines the path to the file that maps the intensity-measure names in the ground-motion field file to the intensity-measure names used in the fragility functions. If not provided, the default set will be used. 
+The default set is defined as follows:  
+`DEFAULT_INTENSITY_MEASURE_MAP = {  
+    "SA(0.3)": "gmv_SA(0.3)",  
+    "SA(0.6)": "gmv_SA(0.6)",  
+    "SA(1.0)": "gmv_SA(1.0)",  
+    "SA(1)": "gmv_SA(1.0)",  
+    "PGA": "gmv_PGA",  
+    "MMI": "gmv_MMI",  
+}`
 
 **`-h`, `--help`**  
 Provides information on the inputs and terminates the program.  
@@ -147,42 +172,47 @@ Provides information on the inputs and terminates the program.
 Defines the method for interpolating ground-motion values. Default is `linear`.  
 The ground-motion values are interpolated at the asset locations using this method.  
 
-**`-o`, `--overwrite`**  
+**`-s`, `--spatialite-extension=filepath`**  
+Defines the filepath of the Spatialite extension. Default is `mod_spatialite`.  
+
+**`-w`, `--overwrite`**  
 If set, an existing result file will be overwritten, otherwise the program will terminate.  
 
 **`-r` `--results=filepath`**  
-Result filepath. Default is `damage_result.csv`.  
+Result filepath. Default is `damage_result.gpkg`.  
+
+**`-o`, `--output-format`**  
+Defines format of the result output. Options: [`gpkg`, `csv`]. Default is `gpkg`.
+Output to Geopackage ONLY works when option `-a` is set to either `building` or `tile.`  
+
+**`-a`, `--aggregation`**  
+Defines the type of the result aggregation. Options: [`no`, `building`, `tile`]. Default is `building`.  
+`no` provides detailed results, best used for debugging, and does not work with the output in Geopackage format. Options `building`/`tile` result in aggregation of the results per `building`/`tile`.  
 
 ## Output
 
-An example extract of the information stored in the result file is as follows:  
+The `losscalculator` can return damage assessment files in different formats ('csv' or 'gpkg'). In case of CSV format, one can choose to either aggregate the results over tiles or buildings, or have detailed asset by asset results.  
+In case of a GeoPackage result file, the program works only with either building or tile aggregation.  
 
+An example extract of the information stored in the result file is as follows:  
+    
     id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID,tile_id,tile_geometry,building_id,building_geometry,gm_value,gm_type,PoES,PoOS,structural_no_damage,structural_slight,structural_moderate,structural_extensive,structural_complete  
     GDE_Ind_65386,23.6317973417,38.063296951999995,CR/LFINF+CDM/H:2,0.224973135611,401840.352396,0.0,Ind,Aspropyrgos,GR_3515002,2423204507,"POLYGON ((23.63055555555556 38.0611111111111, 23.63333333333335 38.0638888888889, 23.63055555555556 38.0611111111111))",222934686,"POLYGON ((23.63084695460133 38.06460056593416, 23.63101592770628 38.062811746918, 23.63084695460133 38.06460056593416))",0.25303021062670217,gmv_SA(0.3),"[0.10903076520646712, 0.0016772034759250452, 0.00013973096336734918, 2.273581971606073e-05]","[0.8909692347935328, 0.10735356173054207, 0.001537472512557696, 0.00011699514365128846, 2.273581971606073e-05]",0.20044414248443435,0.0241516674015291,0.0003458900120658274,2.6320764318489743e-05,5.114948652208578e-06  
-    GDE_Com_940019,23.631944444400002,38.0625,CR/LDUAL+CDH/H:1/15.0,28.3,61.8328463283,0.0,Com,Aspropyrgos,GR_3515002,2423204507,"POLYGON ((23.63055555555556 38.0611111111111, 23.63333333333335 38.0611111111111, 23.63333333333335 38.0638888888889, 23.63055555555556 38.0638888888889, 23.63055555555556 38.0611111111111))",28.299760160977932,0.00023983902206814323,-0.0,-0.0,0.0  
+    GDE_Com_940019,23.631944444400002,38.0625,CR/LDUAL+CDH/H:1/15.0,28.3,61.8328463283,0.0,Com,Aspropyrgos,GR_3515002,2423204507,"POLYGON ((23.63055555555556 38.0611111111111, 23.63333333333335 38.0611111111111, 23.63333333333335 38.0638888888889, 23.63055555555556 38.0638888888889, 23.63055555555556 38.0611111111111))",28.299760160977932,0.00023983902206814323,0.0,0.0,0.0 
+    ...  
 
 ### Output information definition
 	
-The output items  
+The output items (in case of a CSV damage assessment output file)  
 `id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID,tile_id,tile_geometry,building_id,building_geometry,gm_value,gm_type,PoES,PoOS,structural_no_damage,structural_slight,structural_moderate,structural_extensive,structural_complete`
 are explained above and the rest of the items are explained below.  
 
 **`gm_value`:**  
 	The ground-motion value at the asset location. 
 
-**`gm_type`**  
+**`gm_type`:**  
     Type of the ground-motion value assigned to the asset.
     Although the ground-motion-field file might contain more than one ground-motion type for each location, only one can be assigned to each asset in the result file. The type of the ground-motion value assigned to each asset matches the ground-motion type mentioned in the fragility-function relevant to the asset.
-   
-In the example above, for the taxonomy "CR/LFINF+CDM/H:2" the respective fragility function file is "CR_LFINF-DUM_H2.csv" (as mentioned in the `--taxonomy-map` input section, the relevant fragility function for each taxonomy can be found using the `--taxonomy-map`) and includes information as below:  
-
-	SA(0.3),0.018144 ,0.019294 ,0.020518...  
-	slight,0.000000 ,0.000000 ,0.000000 ...  
-	moderate,0.000000 ,0.000000 ,0.000000 ...  
-	extensive,0.000000 ,0.000000 ,0.000000 ...  
-	complete,0.000000 ,0.000000 ,0.000000 ...  
-
-Because this fragility function contains the probabilities of exceeding damage states based on `SA(0.3)`, the ground-motion value of the asset in the result file is the interpolated value of the column `SA(0.3)` from the ground-motion-field file. Thus the ground-motion type in this case is `gmv_SA(0.3)`. `gmv` is abbreviation for ground-motion value.  
 
 **`PoE`:**  
     Probability of exceeding (PoE) a particular damage state for an asset with a specific ground-motion value is calculated using linear interpolation on the PoE values of the same damage state given in the respective fragility function.  
@@ -226,14 +256,9 @@ In addition to the `import` command (which use is explained above), the `preproc
 
 ## Usage 
 
-To import an input CSV exposure model file to a database, execute:  
-`python3 preprocessor.py import -d ../example_preprocessor/augmented_exposure.db
--i ../example_preprocessor/data/exposure_*.csv
--g ../example_preprocessor/data/building_to_cellid_map.csv`  
+As an example on how to import an input CSV exposure model file to a database, check out the [preprocesor import example](../examples/example_preprocessor/import) directory and execute the [run_preprocessor_import.sh](../examples/example_preprocessor/import/run_preprocessor_import.sh).  
 
-To export a database to a CSV output exposure model, execute:  
-`python3 preprocessor.py export -d ../example_preprocessor/augmented_exposure.db
--o ../example_preprocessor/augmented_exposure.csv`  
+To export a database to a CSV output exposure model, check out the [preprocesor export example](../examples/example_preprocessor/export) directory and execute the [run_preprocessor_export.sh](../examples/example_preprocessor/export/run_preprocessor_export.sh).  
 
 ## Program input parameters
 
@@ -254,7 +279,8 @@ tile_geometry, building_id ,building_geometry` is exported.
 
 **`-g`, `--building-geometries`**: str, optional  
 Defines the path to the file which maps building IDs (`origin-id` column in an input OpenQuake-compatible CSV exposure model file points to building IDs if the asset is originated from a building or tile IDs if the asset is defined by center of a tile) to both the building geometries and the tile IDs in which the building centroids are located.  
-Only required if there are building assets in the `-i` input file (the input OpenQuake-compatible CSV exposure model file).  
+Only required if there are building assets in the `-i` input file (the input OpenQuake-compatible CSV exposure model file). 
+
 Building geometries file example extract:  
     
     origin_id;geometry;tile_id    
@@ -270,8 +296,16 @@ Building geometries file example extract:
 
 Please note that the delimiter is `;`.  
 
+**`-S`, `--srid`**: str, optional
+Defines the building geometry projection SRID. This input is only needed if the building
+geometries SRIDs are not 4326. All the geometries will be transformed to 4326.
+
+**`-c`, `--cells`**: optional
+This input is needed when using 10 arc-seconds cells instead of Quadtree tiles. The cell ID starts from the north-west corner of the world, moves east per row, and finishes at the south-east corner of the world.
+First cell ID is 0, last cell ID is 8,398,079,999 (total number of cells is 8,398,080,000).
+
 **`-o`, `--export-filepath`**: str, optional  
-Defines the path to a file, to which the database exposure model is exported in CSV format.
+Defines the path to a file the database exposure model is exported to.
 The exported CSV exposure model file follows the format below:
 `id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID, tile_id,
 tile_geometry, building_id ,building_geometry`  
@@ -280,13 +314,8 @@ Only required when using the `export` module.
 **`-s`, `--spatialite-extension`**: str, optional  
 Defines the file path of the Spatialite extension. (default: mod_spatialite)  
 
-**`-w`** overwrite existing result file: optional  
+**`-w`, `--overwrite`**: optional  
 To overwrite an existing exposure model file.  
-
-In order to use this program, please note:  
-The spacing of the grid is 10 arc-seconds. The tile ID starts from the north-west corner of the
-world, moves east per row, and finishes in the south-east corner of the world. First tile ID
-is 0, last tile ID is 8,398,079,999 (total number of tiles is 8,398,080,000).  
 
 ## Output
 ### Using import command
@@ -298,4 +327,4 @@ The output using import command is a database exposure model file.
 The output using the export command is a CSV exposure model file(OQ-compatible) exported from a database exposure model with headers as below:  
 `id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID, tile_id,
 tile_geometry, building_id ,building_geometry`  
-Definition of each column of the header is defined above under `-e` input parameter `losscalculator` section.
+Definition of each column of the header is explained above.

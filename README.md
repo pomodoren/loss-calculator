@@ -1,8 +1,11 @@
 # losscalculator
 
-This program computes the probabilities of occurrence of damage states for scenario
+This program computes the probabilities of occurrence (PoO) of damage states for real or scenario
 earthquakes, given a ground-motion field, an exposure model representing the assets in the
-region of interest and fragility functions that model the probability of exceeding different damage states given an intensity measure level.
+region of interest and fragility functions that model the probability of exceeding defined
+damage states given ground-motion values of a specific type.  
+This program comes with a tool,`preprocessor` which can both import a CSV exposure model into a
+database (the database will also include the tile and building geometries) , or export a database exposure model to a CSV file.  
 For more information and input examples, please read the [manual](docs/manual.md).
 
 ## Prerequisites
@@ -30,12 +33,11 @@ Install the loss calculator:
 
 To run the program please call:
 
-`losscalculator damage [OPTIONS] -e filepath -f pathname -g filepath -t filepath -w `
+`losscalculator damage [OPTIONS] -e filepath [-c searchpattern | -f filepath] -g filepath`  
 
-The execution command above is an example and could be changed to fit other available inputs and needs.  
-Please note that as of now this program only computes damage. Thus it can only be used with the command `damage` as shown above.  
+Please note that this program only computes damage. Thus it can only be used with the command `damage` as shown above.  
 
-To check the version please exeure: `losscalculator --version`
+To check the version, please execute: `losscalculator --version`
 
 ### Required Parameters
 
@@ -45,7 +47,7 @@ Defines the file search pattern for fragility functions as CSV files (e.g. `path
 
 `-e`, `--exposure=filepath`
 
-Defines the file path to the exposure model (only CSV or Spatialite database are allowed).  
+Defines the filepath of the exposure model (only CSV or Spatialite database are allowed).  
 
 `-f`, `--fragility-file=filepath`
 
@@ -53,11 +55,11 @@ Defines the filepath to the XML fragility-function file.
 
 `-g`, `--ground-motion-field=filepath`
 
-Defines the file path of the ground-motion field file.  
+Defines the filepath of the ground-motion field file.  
 
 `-t`, `--taxonomy-map=filepath`
 
-File path of the file containing the mapping from complex taxonomy strings to the simpler taxonomy string as provided by the fragility functions. If not provided, taxonomy strings will be used as is requiring matching fragility functions.
+Filepath of the mapping file, defining the mapping from taxonomy strings in the exposure model to (usually simpler) taxonomy strings which are provided by the fragility functions. If not provided, taxonomy strings will be used as provided in the exposure model.
 
 ### Optional Parameters
 
@@ -76,11 +78,11 @@ Provides information on the inputs and terminates the program.
 
 `-i`, `--interpolation-method={linear, nearest, cubic}`
 
-Defines the method for interpolating ground-motion values. Default is `linear`.
+Defines the method for interpolating ground-motion values. Options: [`linear`, `cubic`, `nearest`]. Default is `linear`.
 
 `-m`, `--intensity-measure-map=filepath` 
 
-Defines the path to the file that maps the intensity-measure names in the ground-motion field file to the intensity-measure names used in the fragility functions. If not provided, a default set will be used 
+Defines the path to the file that maps the intensity-measure names in the ground-motion field file to the intensity-measure names used in the fragility functions. If not provided, the default set will be used. 
 The default set is defined as follows:  
 `DEFAULT_INTENSITY_MEASURE_MAP = {  
     "SA(0.3)": "gmv_SA(0.3)",  
@@ -93,24 +95,26 @@ The default set is defined as follows:
 
 `-o`, `--output-format`
 
-Defines format of the result output, either Geopackage or CSV. Options: [`gpkg`, `csv`]. Default is `gpkg`.
-Output to Geopackage only works WITHOUT option `-a`.
+Defines format of the result output. Options: [`gpkg`, `csv`]. Default is `gpkg`.
+Output to Geopackage ONLY works when option `-a` is set to either `building` or `tile`.
 
 `-r`, `--results=filepath`
 
-Defines the result file path. Default is `damage_result.gpkg`. 
+Defines the result filepath. Default is `damage_result.gpkg`. 
 
 `-s`, `--spatialite-extension=filepath`
 
-Defines the file path of the Spatialite extension. Default is `mod_spatialite`. 
+Defines the filepath of the Spatialite extension. Default is `mod_spatialite`. 
 
 `-w`, `--overwrite`
 
 If set, an existing result file will be overwritten, otherwise the program will terminate.
 
+For more information about the input parameters, please execute: `losscalculator --help`.
+
 ## Copyright and copyleft
 
-Copyright (C) 2020
+Copyright (C) 2020-2022
 
 * Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 

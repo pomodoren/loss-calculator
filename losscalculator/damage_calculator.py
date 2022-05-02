@@ -157,16 +157,16 @@ def damage_calculator(
         else:
             aggregated.to_csv(result_filepath)
     elif aggregation_type == "tile":
-        aggregated = exposure.groupby(["tile_id", "tile_geometry"], as_index=False)[
-            ["number", "structural", "night"] + limit_state_names
-        ].sum()
+        aggregated = exposure.groupby(
+            ["lon", "lat", "tile_id", "tile_geometry"], as_index=False
+        )[["number", "structural", "night"] + limit_state_names].sum()
         if output_format == "gpkg":
             aggregated["geometry"] = aggregated["tile_geometry"].apply(wkt.loads)
             aggregated.drop("tile_geometry", axis=1, inplace=True)
             aggregated_gdf = gpd.GeoDataFrame(aggregated, geometry="geometry", crs=4326)
             aggregated_gdf.to_file(result_filepath, driver="GPKG")
         else:
-            aggregated.to_csv(result_filepath)
+            aggregated.to_csv(result_filepath, index=False)
     else:
         exposure.to_csv(result_filepath, index=False)
 
@@ -193,7 +193,7 @@ def main():
         type=str,
         default="linear",
         choices=["linear", "cubic", "nearest"],
-        help="method used to interpolate the input ground-motion values over all "
+        help="Method used to interpolate the input ground-motion values over all "
         + "the exposure locations (asset locations). "
         + "Options: ['linear', 'nearest', 'cubic'] (default set to linear)",
     )
@@ -202,38 +202,37 @@ def main():
         "--fragility-file",
         required=False,
         type=str,
-        help="file path to a fragility-function XML file",
+        help="Filepath to a fragility-function XML file.",
     )
     parser.add_argument(
         "-c",
         "--csv-directory",
         required=False,
         type=str,
-        help="path name of the directory containing fragility functions as CSV files (*.csv)",
+        help="Pathname of the directory containing fragility functions as CSV files (*.csv).",
     )
     parser.add_argument(
         "-m",
         "--intensity-measure-map",
         required=False,
         type=str,
-        help="file path to the file that includes the mapping from the intensity-measure "
-        + "names in the ground-motion field to the intensity-measure name used in the "
-        + "fragility functions. If not provided, a default set will be used",
+        help="Filepath to the file that includes the mapping from the intensity-measure "
+        + "names in the ground-motion field to the intensity-measure names used in the "
+        + "fragility functions. If not provided, a default set will be used.",
     )
     parser.add_argument(
         "-g",
         "--ground-motion-field",
         required=False,
         type=str,
-        help="path to the ground-motion values file. This file should include all the "
-        + "intensity measure types that you have in your fragility functions",
+        help="Filepath to the ground-motion values.",
     )
     parser.add_argument(
         "-e",
         "--exposure",
         required=False,
         type=str,
-        help="path to the file that includes the exposure assets. Either a CSV file "
+        help="Path to the file that includes the exposure assets. Either a CSV file "
         + "or a Spatialite database.",
     )
     parser.add_argument(
@@ -243,7 +242,7 @@ def main():
         type=str,
         default="csv",
         choices=["spatialite", "csv"],
-        help="format of the exposure model file, either a Spatialite ('spatialite') or "
+        help="Format of the exposure model file, either a Spatialite ('spatialite') or "
         + "a comma-separated values file ('csv'). "
         + "Options: ['spatialite', 'csv'] (default: 'csv')",
     )
@@ -253,7 +252,7 @@ def main():
         required=False,
         type=str,
         default="mod_spatialite",
-        help="File path of the spatialite extension (default: mod_spatialite)",
+        help="Filepath of the Spatialite extension (default: `mod_spatialite`).",
     )
     parser.add_argument(
         "-r",
@@ -261,7 +260,7 @@ def main():
         required=False,
         type=str,
         default="damage_result.gpkg",
-        help="path to the file to write the results to (default: damage_result.gpkg) ",
+        help="Filepath to the result file (default: damage_result.gpkg).",
     )
     parser.add_argument(
         "-o",
@@ -270,8 +269,8 @@ def main():
         type=str,
         default="gpkg",
         choices=["gpkg", "csv"],
-        help="format of the result output, either Geopackage ('gpkg') or comma-separated "
-        + "values file ('csv'). Output to Geopackage only works without option '-a'."
+        help="Format of the result output, either GeoPackage ('gpkg') or comma-separated "
+        + "values file ('csv'). Output to GeoPackage does not work with option '-a' being 'no'."
         + "Options: ['gpkg', 'csv'] (default: 'gpkg')",
     )
     parser.add_argument(
@@ -279,7 +278,7 @@ def main():
         "--overwrite",
         required=False,
         action="store_true",
-        help="overwrite result file if it already exists",
+        help="Overwrite the result file if it already exists.",
     )
     parser.add_argument(
         "-a",
@@ -288,7 +287,7 @@ def main():
         type=str,
         default="building",
         choices=["no", "building", "tile"],
-        help="type of result aggregation. 'no' provides detailed results for debugging "
+        help="Type of result aggregation. 'no' provides detailed results for debugging "
         + "and does not work with output to Geopackage files ('-o gpkg).",
     )
     parser.add_argument(
@@ -296,10 +295,10 @@ def main():
         "--taxonomy-map",
         required=False,
         type=str,
-        help="file path to the file that includes the mapping from complex taxonomy "
-        + "strings to simple taxonomy strings as provided by the fragility "
-        + "functions. If not provided, taxonomies will be passed directly to "
-        + "the fragility functions.",
+        help="Filepath of the mapping file, defining the mapping from taxonomy strings in the"
+        + " exposure model to (usually simpler) taxonomy strings which are provided by the "
+        + " fragility functions. If not provided, taxonomy strings will be used as is "
+        + " in the exposure model.",
     )
     args = parser.parse_args()
 

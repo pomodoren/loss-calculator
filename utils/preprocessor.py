@@ -41,7 +41,7 @@ Only required if there are building assets in the input exposure model; with for
 
 `-S`, `--srid`: str, optional
 Defines the building geometry projection SRID. This input is only needed when the building
-geometries' SRID are not 4326. All the geometries will be transformed to 4326.
+geometries SRID are not 4326. All the geometries will be transformed to 4326.
 
 `-c`, `--cells`: optional
 To use 10 arc-seconds cells instead of Quadtree tiles. The cell ID starts from the north-west
@@ -62,7 +62,7 @@ tile_geometry, building_id ,building_geometry`
 Only required when using the export module.
 
 `-s`, `--spatialite-extension`: str, optional
-Defines the file path of the spatialite extension. (default: mod_spatialite)
+Defines the filepath of the spatialite extension. (default: mod_spatialite)
 
 `-w`, `--overwrite`: optional
 To overwrite an existing exposure model file.
@@ -107,7 +107,7 @@ def main():
         "--exposure-database",
         required=True,
         type=str,
-        help="File path to the exposure model database file (Required)",
+        help="Filepath of the exposure model database (Required)",
     )
     parser.add_argument(
         "-i",
@@ -121,14 +121,14 @@ def main():
         "--export-filepath",
         required=False,
         type=str,
-        help="File path to the exposure model CSV file",
+        help="Filepath of the exposure model CSV file",
     )
     parser.add_argument(
         "-g",
         "--building-geometries",
         required=False,
         type=str,
-        help="File path of the CSV file with building geometries (in EPSG:3857) "
+        help="Filepath of the CSV file with building geometries (in EPSG:3857) "
         + "following the format: `building_id;geometry;cell_id`",
     )
     parser.add_argument(
@@ -144,7 +144,7 @@ def main():
         required=False,
         type=str,
         default="mod_spatialite",
-        help="File path of the spatialite extension (default: mod_spatialite)",
+        help="Filepath of the spatialite extension (default: `mod_spatialite`)",
     )
     parser.add_argument(
         "-c",

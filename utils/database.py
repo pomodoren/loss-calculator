@@ -65,13 +65,13 @@ class Database:
 
     Args:
         database_filepath (str):
-            File path for the Spatialite database file.
+            Filepath of the Spatialite database.
         spatialite_filepath (str):
-            File path of the Spatialite extension.
+            Filepath of the Spatialite extension.
 
     Attributes:
-        database_filepath (str): Spatialite database file path.
-        spatialite_filepath (str): File path to the Spatialite extension.
+        database_filepath (str): Spatialite database filepath.
+        spatialite_filepath (str): Filepath of the Spatialite extension.
     """
 
     def __init__(self, database_filepath, spatialite_filepath="mod_spatialite"):
@@ -111,13 +111,13 @@ class ExposureDatabase(Database):
 
     Args:
         database_filepath (str):
-            File path for the Spatialite database file.
+            Filepath of the Spatialite database.
         spatialite_filepath (str):
-            File path of the Spatialite extension.
+            Filepath of the Spatialite extension.
 
     Attributes:
-        database_filepath (str): Spatialite database file path.
-        spatialite_filepath (str): File path to the Spatialite extension.
+        database_filepath (str): Spatialite database filepath.
+        spatialite_filepath (str): Filepath of the Spatialite extension.
     """
 
     def __init__(self, database_filepath, spatialite_filepath="mod_spatialite"):
@@ -384,7 +384,7 @@ class ExposureDatabase(Database):
             import_search_pattern (str):
                 The pattern of the exposure model files to import (e.g. 'data/*.csv').
             building_geometries_filepath (str):
-                File path of the building geometries (in EPSG:3857) as CSV file. The file
+                Filepath of the building geometries (in EPSG:3857) as CSV file. The file
                 includes the building IDs (labeled `origin-id`), their corresponding geometries
                 and IDs of the tiles in which the building centroids are located.
                 See the example test for a sample version of this file.
@@ -510,7 +510,7 @@ class ExposureDatabase(Database):
 
         Args:
             export_filepath (str):
-                File path to the augmented exposure model CSV file.
+                Filepath of the extended exposure model CSV file.
         """
 
         export_file = open(export_filepath, mode="w")

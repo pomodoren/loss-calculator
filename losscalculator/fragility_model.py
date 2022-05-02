@@ -86,15 +86,15 @@ class FragilityModel:
 
         Args:
             fragility_source (str):
-                File path of an XML file containing fragility functions in NRML as
-                provided by the Global Earthquake Model or a file search pattern
+                Filepath of an XML file containing fragility functions in NRML (as
+                defined by the Global Earthquake Model) or a file search pattern
                 for CSV files containing fragility functions (e.g.: 'csvfiles/*.csv')
 
             im_types (list(str)):
                 intensity-measure types used in the ground-motion field.
 
             intensity_measure_map_filepath (str):
-                File path to a CSV file mapping the intensity types from the
+                Filepath to a CSV file mapping the intensity types from the
                 ground-motion field to intensity types as given in the fragility functions.
                 If `None`, a default mapping will be applied.
 
@@ -108,8 +108,10 @@ class FragilityModel:
                 PGA,gmv_PGA
 
             taxonomy_map_filepath (str):
-                File path to the mapping of taxonomy strings to their relevant
-                fragility function names.
+                Filepath of the mapping file, defining the mapping from taxonomy strings in
+                the exposure model to (usually simpler) taxonomy strings which are provided
+                by the fragility functions. If not provided, taxonomy strings will be used
+                as provided in the exposure model.
 
                 File example extract:
 
