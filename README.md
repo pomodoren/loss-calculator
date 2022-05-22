@@ -37,7 +37,7 @@ To run the program please call:
 
 Please note that this program only computes damage. Thus it can only be used with the command `damage` as shown above.  
 
-To check the version, please execute: `losscalculator --version`
+To check the version, please execute: `losscalculator version`
 
 ### Required Parameters
 
