@@ -30,12 +30,16 @@ Install the loss calculator:
 
 To run the program please call:
 
-`losscalculator damage [OPTIONS] -e filepath -f pathname -g filepath -t filepath -w `
+`losscalculator damage [OPTIONS] -e filepath -f pathname -g filepath -t filepath -w`
+
+or
+
+`python3 main.py damage [OPTIONS] -e filepath -f pathname -g filepath -t filepath -w`
 
 The execution command above is an example and could be changed to fit other available inputs and needs.  
 Please note that as of now this program only computes damage. Thus it can only be used with the command `damage` as shown above.  
 
-To check the version please exeure: `losscalculator --version`
+To check the version please execute: `losscalculator version`
 
 ### Required Parameters
 

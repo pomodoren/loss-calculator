@@ -20,13 +20,12 @@ setup(
         "geopandas~=0.10",
         "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/master/exposure-lib-master.zip",  # noqa: E501
     ],
-    extras_require={
-        "tests": tests_require,
-        "linters": linters_require,
-    },
+    extras_require={"tests": tests_require, "linters": linters_require},
     packages=find_packages(),
     entry_points={
-        "console_scripts": ["losscalculator = losscalculator.damage_calculator:main"]
+        "console_scripts": [
+            "losscalculator = losscalculator.damage_calculator:command_line_interface"
+        ]
     },
     python_requires="<3.10,>=3.6",
 )

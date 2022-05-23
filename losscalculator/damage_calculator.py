@@ -171,7 +171,7 @@ def damage_calculator(
         exposure.to_csv(result_filepath, index=False)
 
 
-def main():
+def command_line_interface():
 
     parser = argparse.ArgumentParser(
         description="This program computes the probabilities of occurrence of different "
@@ -389,4 +389,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    command_line_interface()
