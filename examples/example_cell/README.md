@@ -26,7 +26,7 @@ for information on how to use the program input options.
 
 `intensity_measure_map.csv`: Contains the mapping between the ground-motion types as named in the ground-motion file header and in the fragility functions.  
 
-`fragilities`: This XML file contains all fragility functions needed for the taxonomies given in the exposure model, according to the mapping in `taxonomy_mapping.csv`. The fragility functions used in this example have been authored by [L. Martins and V. Silva (2020): Development of a fragility and vulnerability model for global seismic risk analyses, Bulletin of Earthquake Engineering](https://doi.org/10.1007/s10518-020-00885-1). Downloaded from [here](https://github.com/lmartins88/global_fragility_vulnerability) on 13 January 2021.  
+`fragilities.xml`: This XML file contains all fragility functions needed for the taxonomies given in the exposure model, according to the mapping in `taxonomy_mapping.csv`. The fragility functions used in this example have been authored by [L. Martins and V. Silva (2020): Development of a fragility and vulnerability model for global seismic risk analyses, Bulletin of Earthquake Engineering](https://doi.org/10.1007/s10518-020-00885-1). Downloaded from [here](https://github.com/lmartins88/global_fragility_vulnerability) on 13 January 2021.  
 
 ## Output files
 

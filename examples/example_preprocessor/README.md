@@ -1,6 +1,6 @@
 # Preprocessor example
 
-The preprocessor example contains two parts (in two directories) to test the two different commands of the `preprocessor` (`import` and `export`).   
+The preprocessor example contains two parts (in two directories) to test the two different commands of the `preprocessor` (the `import` and the `export`).   
 
 For simplicity and convenience, the resulting exposure database in the `import` folder is used as the input for the export example. This way, one can compare how an input exposure model in CSV format can turn into an extended exposure model (again in CSV format), using the `import` and then `export` commands provided by `preprocessor.py`.  
 

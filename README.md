@@ -5,7 +5,7 @@ earthquakes, given a ground-motion field, an exposure model representing the ass
 region of interest and fragility functions that model the probability of exceeding defined
 damage states given ground-motion values of a specific type.  
 This program comes with a tool,`preprocessor` which can both import a CSV exposure model into a
-database (the database will also include the tile and building geometries) , or export a database exposure model to a CSV file.  
+database (the database will also include the exposure asset geometries), or export a database exposure model to a CSV file.  
 For more information and input examples, please read the [manual](docs/manual.md).
 
 ## Prerequisites
