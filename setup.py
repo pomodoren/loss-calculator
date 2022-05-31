@@ -18,6 +18,7 @@ setup(
         "pyproj~=3.3",
         "pygeotile~=1.0",
         "geopandas~=0.10",
+        "GDAL",
         "fiona<=1.8.19",
         "fastapi~=0.70",
         "requests~=2.26",
