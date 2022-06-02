@@ -9,6 +9,7 @@ cache:
     - venv/
 
 before_script:
+  - apt update -y && apt install libgdal-dev -y
   - python3 -V
   - pip3 install virtualenv
   - virtualenv venv
