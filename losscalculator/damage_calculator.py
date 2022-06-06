@@ -77,12 +77,15 @@ def damage_calculator(
 
     # Initialize the damage database
     damage_states = []
+    damage_state_names = []
     # pylint: disable=E1111
     idx = db.insert_damage_state("Default", "no damage")
     damage_states.append(idx)
+    damage_state_names.append([idx, "no_damage"])
     for limit_state in fragility_model.limit_states:
         idx = db.insert_damage_state("Default", limit_state)
         damage_states.append(idx)
+        damage_state_names.append([idx, limit_state])
     db.connection.commit()
 
     method_id = db.insert_damage_method("Assessment with loss-calculator")
@@ -166,6 +169,12 @@ def damage_calculator(
             entity_count += 1
             if entity_count % 1000 == 0:
                 logger.info("Entity %d computed" % entity_count)
+
+    # Create the necessary views
+    for idx, name in damage_state_names:
+        db.create_damage_view("building_" + str(name), "building", method_id, idx)
+        db.create_damage_view("residual_" + str(name), "residual", method_id, idx)
+        db.create_damage_view("tile_" + str(name), "tile", method_id, idx)
 
     # Commit all damage assessments
     db.connection.commit()
