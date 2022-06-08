@@ -46,6 +46,7 @@ def damage_calculator(
     gm_field: GMField,
     taxonomy_map_filepath: str = None,
     interpolation_method="linear",
+    assessment_source="Default",
     use_xml_fragilities=True,
     spatialite_extension_filepath="mod_spatialite",
 ):
@@ -75,6 +76,12 @@ def damage_calculator(
             "Exposure database %s cannot be opened. Exiting ..." % exposure_database_filepath
         )
 
+    if db.get_assessment_source_id(assessment_source) is not None:
+        raise Exception("Assessment source already in use. Please choose another one.")
+    else:
+        assessment_source_id = db.insert_assessment_source(assessment_source, "loss-calculator")
+        db.connection.commit()
+
     # Initialize the damage database
     damage_states = []
     damage_state_names = []
@@ -86,9 +93,6 @@ def damage_calculator(
         idx = db.insert_damage_state("Default", limit_state)
         damage_states.append(idx)
         damage_state_names.append([idx, limit_state])
-    db.connection.commit()
-
-    method_id = db.insert_damage_method("Assessment with loss-calculator")
     db.connection.commit()
 
     # Create and fill temporary table with ground-motion values for each entity
@@ -162,7 +166,9 @@ def damage_calculator(
             # Aggregate the values for the entity
             damage = np.array(probabilities_per_asset).sum(axis=0)
             # Write the damage assessment to the database
-            db.insert_complete_damage_assessment(asset[0], method_id, damage, damage_states)
+            db.insert_complete_damage_assessment(
+                asset[0], assessment_source_id, damage, damage_states
+            )
             # Reset values for next entity
             asset_count = 0
             probabilities_per_asset = []
@@ -172,9 +178,24 @@ def damage_calculator(
 
     # Create the necessary views
     for idx, name in damage_state_names:
-        db.create_damage_view("building_" + str(name), "building", method_id, idx)
-        db.create_damage_view("residual_" + str(name), "residual", method_id, idx)
-        db.create_damage_view("tile_" + str(name), "tile", method_id, idx)
+        db.create_damage_view(
+            "building_" + str(assessment_source_id) + "_" + str(name),
+            "building",
+            assessment_source_id,
+            idx,
+        )
+        db.create_damage_view(
+            "residual_" + str(assessment_source_id) + "_" + str(name),
+            "residual",
+            assessment_source_id,
+            idx,
+        )
+        db.create_damage_view(
+            "tile_" + str(assessment_source_id) + "_" + str(name),
+            "tile",
+            assessment_source_id,
+            idx,
+        )
 
     # Commit all damage assessments
     db.connection.commit()
@@ -205,6 +226,13 @@ def command_line_interface():
         help="method used to interpolate the input ground-motion values over all "
         + "the exposure locations (asset locations). "
         + "Options: ['linear', 'nearest', 'cubic'] (default set to linear)",
+    )
+    parser.add_argument(
+        "-S",
+        "--assessment-source",
+        type=str,
+        default="Default",
+        help="Unique identifier of the damage assessment run.",
     )
     parser.add_argument(
         "-f",
@@ -303,6 +331,7 @@ def command_line_interface():
     # read arguments from command line.
     command = args.command
     interpolation_method = args.interpolation_method
+    assessment_source = args.assessment_source
     fragility_source = args.fragility_file
     csv_directory = args.csv_directory
     intensity_measure_map = args.intensity_measure_map
@@ -372,6 +401,7 @@ def command_line_interface():
             gm_field,
             taxonomy_map_filepath,
             interpolation_method,
+            assessment_source,
             use_xml_fragilities,
             spatialite_extension_filepath,
         )
