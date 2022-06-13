@@ -9,6 +9,7 @@ import tempfile
 
 import numpy as num
 import requests
+from typing import Optional
 from fastapi import FastAPI, Body, HTTPException
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
@@ -114,6 +115,63 @@ async def quakeml_to_event(event_quakeml):
         origin = event.origins[0]
 
     return origin
+
+
+@app.get("/get_scenario_list")
+async def get_scenario_list():
+    # Open file/db with exposure model names and descriptions
+    scenarios = [("test_name", "test_description")]
+
+    # Return exposure model names/descriptions as JSON
+    return {[{"Name": name, "Description": description} for name, description in scenarios]}
+
+
+@app.get("/get_exposure_models")
+async def get_exposure_models():
+    # Open file/db with exposure model names and descriptions
+    exposure_models = [("test_name", "test_description")]
+
+    # Return exposure model names/descriptions as JSON
+    return {[{"Name": name, "Description": description} for name, description in exposure_models]}
+
+
+@app.get("/get_assessment_sources")
+async def get_assessment_sources():
+    return {"To be": "Created"}
+
+
+@app.post("/create_scenario")
+async def create_scenario(name: str, description: str,
+                          exposure_model: Optional[str], quakeml: Optional[str]):
+    # Write file/db with new scenario name/description
+
+    # Get bbox of quakeml
+
+    # Get exposure model
+    if exposure_model is not None:
+        # TODO: get_exposure_model(exposure_model)
+        pass
+    else:
+        # TODO: get_exposure_model('Europe')
+        pass
+
+    # Create GM_field with shakemap_service?
+
+    # Run damage calculator
+
+    # return exposure db with damage in it as spatialite
+    return {"To be": "Created"}
+
+
+@app.post("/create_assessment_source")
+async def create_assessment_source(name: str, method: str, comment: Optional[str]):
+    return {"To be": "Created"}
+
+
+@app.post("/create_assessment")
+async def create_assessment(scenario: str, assessment_source: id, damage_report: str):
+    return {"To be": "Created"}
+
 
 
 @app.post("/loss")
