@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-# Copyright (c) 2021:
+# Copyright (c) 2021-2022:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -27,48 +27,62 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class GMField:
-    """Dataclass containing a ground motion field.
+    """
+    Dataclass containing a ground-motion field.
 
     Attributes:
-        self.data: ground motion data as 2D numpy array
-        self.im_types: header information associated with ground-motion data
+        self.data:
+            Ground-motion data as 2D numpy array
+        self.im_types:
+            Header information associated with ground-motion data only
+        self.header:
+            Full header information
     """
 
     data: np.array
     im_types: List[str]
+    header: List[str]
 
-    def save_to_csv(self, out_filepath: str) -> None:
-        """Save ground motion field to csv file.
+    def save_to_csv(self, out_filepath: str, delimiter=",") -> None:
+        """
+        Save ground-motion field to CSV file.
 
         Args:
-            out_filepath: file path to store result
+            out_filepath (str):
+                Filepath to store result
+            delimiter (str):
+                Delimiter character for the CSV file
         """
-        header = ".".join(self.im_types)
-        np.savetxt(out_filepath, self.data, header=header)
+        header_line = delimiter.join(self.header)
+        np.savetxt(out_filepath, self.data, header=header_line, delimiter=delimiter)
         logger.info(f"Stored ground motion field at {out_filepath}")
 
     @classmethod
-    def load_from_csv(cls, in_filepath: str):
-        """Loads a ground-motion field from a csv file
+    def load_from_csv(cls, in_filepath: str, delimiter=","):
+        """
+        Loads a ground-motion field from a csv file
 
         Args:
-            in_filepath: path to a csv file containing header information and
-            ground-motion field data
+            in_filepath (str):
+                Filepath to a CSV file containing header information and ground-motion data
+            delimiter (str):
+                Delimiter character for the CSV file
 
         Returns:
             GMField instance
         """
 
         with open(in_filepath) as gmf:
-            im_types = gmf.readline().strip().split(",")[2:]
+            header = gmf.readline().strip().split(delimiter)
+            im_types = header[2:]
 
-        data = np.loadtxt(in_filepath, delimiter=",", skiprows=1)
+        data = np.loadtxt(in_filepath, delimiter=delimiter, skiprows=1)
 
-        return cls(data=data, im_types=im_types)
+        return cls(data=data, im_types=im_types, header=header)
 
     def get_extent(self):
         """
-        Gets the extent of the ground-motion field as minimum and maximum values
+        Gets the extent (bounding box) of the ground-motion field as minimum and maximum values
         over longitude and latitude
 
         Returns:
