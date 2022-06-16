@@ -8,7 +8,7 @@ import sys
 
 import requests
 from typing import Optional, Union
-from fastapi import FastAPI, Body, HTTPException,UploadFile, File
+from fastapi import FastAPI, Body, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
 from geopy.geocoders import Nominatim
@@ -34,7 +34,9 @@ class ApiConfig:
 
     def get_exposure_model_config(self, exposure_model_name):
         if exposure_model_name not in self.config["exposure_models"]:
-            logger.debug(f"Exposure model {exposure_model_name} does not exist... Returning none")
+            logger.debug(
+                f"Exposure model {exposure_model_name} does not exist... Returning none"
+            )
             return None
         return self.config["exposure_models"][exposure_model_name]["config"]
 
@@ -46,38 +48,72 @@ class ApiConfig:
         exposure_model_name = self.config["scenarios"][scenario_name]["exposure_model"]
         return get_exposure_model_config(exposure_model_name)
 
-    def add_scenario(self, name, description, exposure_model_name):
-        self.config["scenarios"][name] = {"description": description,
-                                         "exposure_model_name": exposure_model_name}
+    def add_scenario(self, name, description, exposure_model_name, overwrite=False):
+        if name in self.config["scenarios"] and not overwrite:
+            logger.warning(f"Scenario {name} exists already. Returning...")
+            return
+
+        self.config["scenarios"][name] = {
+            "description": description,
+            "exposure_model_name": exposure_model_name,
+        }
         self.write_json(self.config)
 
-    def add_exposure_model(self, name, description, exposure_db, fragility_source, taxonomy_source):
+    def add_exposure_model(
+        self,
+        name,
+        description,
+        exposure_db,
+        fragility_source,
+        taxonomy_source,
+        overwrite=False,
+    ):
+        if name in self.config["exposure_models"] and not overwrite:
+            logger.warning(f"Exposure model {name} exists already. Returning...")
+            return
         use_xml_fragilities = True if fragility_source[:-3] == "xml" else False
-        exposure_model_config = {"fragility_source": fragility_source,
-                                 "exposure_filepath": exposure_db,
-                                 "taxonomy_map_filepath": taxonomy_source,
-                                 "exposure_format": "db",
-                                 "use_xml_fragilities": use_xml_fragilities}
-        self.config["exposure_models"][name] = {"description": description,
-                                                "config": exposure_model_config}
+        exposure_model_config = {
+            "fragility_source": fragility_source,
+            "exposure_filepath": exposure_db,
+            "taxonomy_map_filepath": taxonomy_source,
+            "exposure_format": "db",
+            "use_xml_fragilities": use_xml_fragilities,
+        }
+        self.config["exposure_models"][name] = {
+            "description": description,
+            "config": exposure_model_config,
+        }
 
         self.write_json(self.config)
 
-    def add_assessment_source(self):
-        pass
+    def add_assessment_source(self, name, description, method=None, overwrite=False):
+        if name in self.config["assessment_sources"] and not overwrite:
+            logger.warning(f"Assessment source {name} exists already. Returning...")
+            return
+        self.config["assessment_sources"][name] = {
+            "method": method,
+            "description": description,
+        }
 
     def load_json(self):
         if os.path.exists(self.config_file):
-            with open(self.config_file, 'r') as f:
+            with open(self.config_file, "r") as f:
                 config = json.load(f)
         else:
-            logger.warning(f'Data config not found in {self.config}. Writing empty config file...')
-            config = {"exposure_models": {}, "scenarios": {}, "assessment_sources": {}}
+            logger.warning(
+                f"Data config not found in {self.config}. Writing empty config file..."
+            )
+            config = {
+                "exposure_database": None,
+                "exposure_models": {},
+                "scenarios": {},
+                "assessment_sources": {},
+            }
             self.write_json(config)
         return config
 
     def write_json(self, config):
-        with open(self.config_file, 'w') as f:
+        with open(self.config_file, "w") as f:
             json.dump(config, f)
 
     @property
@@ -86,7 +122,9 @@ class ApiConfig:
 
     @property
     def exposure_models(self):
-        return [(name, data["description"]) for name, data in self.config["exposure_models"].items()]
+        return [
+            (name, data["description"]) for name, data in self.config["exposure_models"].items()
+        ]
 
     @property
     def scenarios(self):
@@ -94,7 +132,10 @@ class ApiConfig:
 
     @property
     def assessment_sources(self):
-        return [(name, data["description"]) for name, data in self.config["assessment_sources"].items()]
+        return [
+            (name, data["description"])
+            for name, data in self.config["assessment_sources"].items()
+        ]
 
 
 # We need to decide if we want to instance API_CONFIG for every function call or as a global
@@ -123,17 +164,13 @@ async def region_from_event(event_quakeml: str) -> str:
 async def quakeml_to_event(event_quakeml):
     """Loads a QuakeML event and extracts the info as pyrocko event."""
     catalog = QuakeMLUnpickler.loads(string=event_quakeml)
-    assert (
-        len(catalog.events) == 1
-    ), "QuakeML Example needs to have exactly one event in it"
+    assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
     event = catalog.events[0]
 
     origin = event.preferred_origin()
     if origin is None:
         if len(event.origins) > 1:
-            logger.warning(
-                "event quakeml contains more than one origin. Taking the first."
-            )
+            logger.warning("event quakeml contains more than one origin. Taking the first.")
         origin = event.origins[0]
 
     return origin
@@ -184,9 +221,7 @@ async def create_assessment_source(name: str, method: str, comment: Optional[str
 
 
 @app.post("/create_assessment")
-async def create_assessment(
-    scenario: str, assessment_source_id: int, damage_report: str
-):
+async def create_assessment(scenario: str, assessment_source_id: int, damage_report: str):
     return {"To be": "Created"}
 
 
@@ -194,17 +229,16 @@ def get_exposure_model_config(name: str) -> dict:
     file_path = os.path.join(API_CONFIG.data_dir, name)
 
     if not os.path.exists(file_path):
-        print(f'path {file_path} does not exist')
+        print(f"path {file_path} does not exist")
         # return {}  # Return error?
     if not os.path.exists(os.path.join(os.getcwd(), file_path)):
-        print(f'path {os.path.join(os.path.curdir, file_path)} does not exist')
-
+        print(f"path {os.path.join(os.path.curdir, file_path)} does not exist")
 
     return {
         "fragility_source": os.path.join(file_path, "fragilities.xml"),
         "exposure_database_filepath": os.path.join(file_path, "exposure.db"),
         "taxonomy_map_filepath": os.path.join(file_path, "taxonomy.csv"),
-        "use_xml_fragilities": True
+        "use_xml_fragilities": True,
     }
 
 
@@ -226,8 +260,10 @@ async def loss(event_quakeml: str = Body(...), scenario: Union[str, None] = None
 
     scenario_config = API_CONFIG.get_scenario_config(scenario)
     if scenario_config is None:
-        assert ValueError(f"Scenario {scenario} not yet created or exposure model does not exist. \
-         Create a valid scenario first. ")
+        assert ValueError(
+            f"Scenario {scenario} not yet created or exposure model does not exist. \
+         Create a valid scenario first. "
+        )
 
     get_exposure_model_config(scenario)
     shakemap_service = ShakemapiService()
@@ -247,7 +283,7 @@ async def loss(event_quakeml: str = Body(...), scenario: Union[str, None] = None
         intensity_measure_map_filepath=intensity_map,
         gm_field=gm_field,
         **scenario_config,
-        assessment_source=scenario
+        assessment_source=scenario,
     )
 
     return FileResponse(result_filepath)
@@ -256,9 +292,7 @@ async def loss(event_quakeml: str = Body(...), scenario: Union[str, None] = None
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser("Download and store ground motion fields")
-    parser.add_argument(
-        "event_quakeml", help="event as quakeml file to download shakemap for"
-    )
+    parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
     parser.add_argument(
         "--region",
         action="store_true",
