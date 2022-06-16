@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import copy
+import json
 import logging
 import os
 import shutil
@@ -32,19 +33,28 @@ if DATA_PATH is None:
 
 SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "http://localhost:8082")
 
-DATA_CONFIG = {}
-DATA_CONFIG["chile"] = dict(
-    fragility_source=f"{DATA_PATH}/chile/fragilities/*.csv",
-    exposure_filepath=f"{DATA_PATH}/chile/exposure.csv",
-    taxonomy_map_filepath=f"{DATA_PATH}/chile/taxonomy_mapping.csv",
-    exposure_format="csv",
-)
-DATA_CONFIG["indonesia"] = dict(
-    fragility_source=f"{DATA_PATH}/indonesia/fragilities/*.csv",
-    exposure_filepath=f"{DATA_PATH}/indonesia/exposure.db",
-    taxonomy_map_filepath=f"{DATA_PATH}/indonesia/taxonomy_mapping_Coquimbo2.csv",
-    exposure_format="spatialite",
-)
+data_config_filepath = os.path.join(DATA_PATH, "config.json")
+if os.path.exists(data_config_filepath):
+    with open(data_config_filepath, 'r') as f:
+        DATA_CONFIG = json.load(f)
+else:
+    file_path = "test_exposuremodel"
+    DATA_CONFIG = {"exposure_models": [], "scenarios": []}
+    with open(data_config_filepath, 'w') as f:
+        json.dump(DATA_CONFIG, f)
+
+# DATA_CONFIG["chile"] = dict(
+#     fragility_source=f"{DATA_PATH}/chile/fragilities/*.csv",
+#     exposure_filepath=f"{DATA_PATH}/chile/exposure.csv",
+#     taxonomy_map_filepath=f"{DATA_PATH}/chile/taxonomy_mapping.csv",
+#     exposure_format="csv",
+# )
+# DATA_CONFIG["indonesia"] = dict(
+#     fragility_source=f"{DATA_PATH}/indonesia/fragilities/*.csv",
+#     exposure_filepath=f"{DATA_PATH}/indonesia/exposure.db",
+#     taxonomy_map_filepath=f"{DATA_PATH}/indonesia/taxonomy_mapping_Coquimbo2.csv",
+#     exposure_format="spatialite",
+# )
 
 
 class ShakemapiService:
@@ -60,7 +70,9 @@ class ShakemapiService:
             shakemap_url = f"{SHAKEMAP_HOSTNAME}/shakemap?imt={imt}&gmpe={self.gmpe}"
             print(f"url: {shakemap_url}")
             r = requests.post(
-                shakemap_url, data=event_quakeml, headers={"Content-Type": "application/text"}
+                shakemap_url,
+                data=event_quakeml,
+                headers={"Content-Type": "application/text"},
             )
             responses[imt] = r.json()
 
@@ -84,6 +96,20 @@ class ShakemapiService:
         return GMField(im_types=im_types, data=data.T)
 
 
+def get_exposure_model_config(name: str):
+    file_path = os.path.join(DATA_PATH, name)
+    if not os.path.exists(name):
+        return {}  # Return error?
+
+    return {
+        "fragility_source": os.path.join(file_path, "fragilities.xml"),
+        "exposure_filepath": os.path.join(file_path, "exposure.db"),
+        "taxonomy_map_filepath": os.path.join(file_path, "taxonomy.csv"),
+        "exposure_format": "db",
+        "use_xml_fragilities": True
+    }
+
+
 async def region_from_event(event_quakeml: str) -> str:
     """Queries OSM API for country information of a given QuakeML event."""
     event_quakeml = copy.deepcopy(event_quakeml)
@@ -105,13 +131,17 @@ async def region_from_event(event_quakeml: str) -> str:
 async def quakeml_to_event(event_quakeml):
     """Loads a QuakeML event and extracts the info as pyrocko event."""
     catalog = QuakeMLUnpickler.loads(string=event_quakeml)
-    assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
+    assert (
+        len(catalog.events) == 1
+    ), "QuakeML Example needs to have exactly one event in it"
     event = catalog.events[0]
 
     origin = event.preferred_origin()
     if origin is None:
         if len(event.origins) > 1:
-            logger.warning("event quakeml contains more than one origin. Taking the first.")
+            logger.warning(
+                "event quakeml contains more than one origin. Taking the first."
+            )
         origin = event.origins[0]
 
     return origin
@@ -123,16 +153,28 @@ async def get_scenario_list():
     scenarios = [("test_name", "test_description")]
 
     # Return exposure model names/descriptions as JSON
-    return {[{"Name": name, "Description": description} for name, description in scenarios]}
+    return {
+        [{"Name": name, "Description": description} for name, description in scenarios]
+    }
 
 
 @app.get("/get_exposure_models")
 async def get_exposure_models():
     # Open file/db with exposure model names and descriptions
-    exposure_models = [("test_name", "test_description")]
+    configuration_path = os.path.join(DATA_PATH, "exposure_models.json")
+    if not os.path.exists(configuration_path):
+        return {}  # Return error?
+
+    with open(configuration_path, "r") as f:
+        exposure_models = json.load(f)
 
     # Return exposure model names/descriptions as JSON
-    return {[{"Name": name, "Description": description} for name, description in exposure_models]}
+    return {
+        [
+            {"Name": em["name"], "Description": em["description"]}
+            for em in exposure_models
+        ]
+    }
 
 
 @app.get("/get_assessment_sources")
@@ -141,8 +183,9 @@ async def get_assessment_sources():
 
 
 @app.post("/create_scenario")
-async def create_scenario(name: str, description: str,
-                          exposure_model: Optional[str], quakeml: Optional[str]):
+async def create_scenario(
+    name: str, description: str, exposure_model: Optional[str], quakeml: Optional[str]
+):
     # Write file/db with new scenario name/description
 
     # Get bbox of quakeml
@@ -169,9 +212,10 @@ async def create_assessment_source(name: str, method: str, comment: Optional[str
 
 
 @app.post("/create_assessment")
-async def create_assessment(scenario: str, assessment_source: id, damage_report: str):
+async def create_assessment(
+    scenario: str, assessment_source_id: int, damage_report: str
+):
     return {"To be": "Created"}
-
 
 
 @app.post("/loss")
@@ -192,7 +236,8 @@ async def loss(event_quakeml: str = Body(...)):
         gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     except requests.exceptions.ConnectionError:
         raise HTTPException(
-            status_code=500, detail="Loss calculator failed to connect to shakemap service"
+            status_code=500,
+            detail="Loss calculator failed to connect to shakemap service",
         )
 
     intensity_map = None
@@ -204,9 +249,8 @@ async def loss(event_quakeml: str = Body(...)):
     damage_calculator(
         intensity_measure_map_filepath=intensity_map,
         gm_field=gm_field,
-        use_xml_fragilities=False,
         result_filepath=result_filepath,
-        **DATA_CONFIG[region],
+        **get_exposure_model_config(region),
     )
 
     def cleanup():
@@ -219,7 +263,9 @@ async def loss(event_quakeml: str = Body(...)):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser("Download and store ground motion fields")
-    parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
+    parser.add_argument(
+        "event_quakeml", help="event as quakeml file to download shakemap for"
+    )
     parser.add_argument(
         "--region",
         action="store_true",
