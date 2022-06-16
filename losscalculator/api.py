@@ -4,22 +4,18 @@ import copy
 import json
 import logging
 import os
-import shutil
 import sys
-import tempfile
 
-import numpy as num
 import requests
-from typing import Optional
-from fastapi import FastAPI, Body, HTTPException
+from typing import Optional, Union
+from fastapi import FastAPI, Body, HTTPException,UploadFile, File
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
 from geopy.geocoders import Nominatim
 from obspy.io.quakeml.core import Unpickler
-from starlette.background import BackgroundTask
 
 from losscalculator.damage_calculator import damage_calculator
-from losscalculator.ground_motion import GMField
+from losscalculator.shakemapservice import ShakemapiService
 
 logger = logging.getLogger(__name__)
 
@@ -27,87 +23,83 @@ QuakeMLUnpickler = Unpickler()
 
 app = FastAPI()
 
-DATA_PATH = os.environ.get("LOSSCALCULATOR_DATA", None)
-if DATA_PATH is None:
-    logger.warning("Environment variable not set: LOSSCALCULATOR_DATA")
 
-SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "http://localhost:8082")
-
-data_config_filepath = os.path.join(DATA_PATH, "config.json")
-if os.path.exists(data_config_filepath):
-    with open(data_config_filepath, 'r') as f:
-        DATA_CONFIG = json.load(f)
-else:
-    file_path = "test_exposuremodel"
-    DATA_CONFIG = {"exposure_models": [], "scenarios": []}
-    with open(data_config_filepath, 'w') as f:
-        json.dump(DATA_CONFIG, f)
-
-# DATA_CONFIG["chile"] = dict(
-#     fragility_source=f"{DATA_PATH}/chile/fragilities/*.csv",
-#     exposure_filepath=f"{DATA_PATH}/chile/exposure.csv",
-#     taxonomy_map_filepath=f"{DATA_PATH}/chile/taxonomy_mapping.csv",
-#     exposure_format="csv",
-# )
-# DATA_CONFIG["indonesia"] = dict(
-#     fragility_source=f"{DATA_PATH}/indonesia/fragilities/*.csv",
-#     exposure_filepath=f"{DATA_PATH}/indonesia/exposure.db",
-#     taxonomy_map_filepath=f"{DATA_PATH}/indonesia/taxonomy_mapping_Coquimbo2.csv",
-#     exposure_format="spatialite",
-# )
-
-
-class ShakemapiService:
+class ApiConfig:
     def __init__(self):
-        self._im_types = ["PGA", "SA(0.3)", "SA(0.6)", "SA(1.0)"]
-        self.gmpe = "BindiEtAl2014Rjb"
+        self.data_dir = os.environ.get("LOSSCALCULATOR_DATA", None)
+        if self.data_dir is None:
+            logger.warning("Environment variable not set: LOSSCALCULATOR_DATA")
+            self.data_dir = os.getcwd()
+        self.config = self.load_json()
 
-    def request_shakemap_data(self, event_quakeml: str) -> GMField:
-        """Retrieve shakemap data from shakemap webservice"""
-        print("requesting shakemap at")
-        responses = {}
-        for imt in self._im_types:
-            shakemap_url = f"{SHAKEMAP_HOSTNAME}/shakemap?imt={imt}&gmpe={self.gmpe}"
-            print(f"url: {shakemap_url}")
-            r = requests.post(
-                shakemap_url,
-                data=event_quakeml,
-                headers={"Content-Type": "application/text"},
-            )
-            responses[imt] = r.json()
+    def get_exposure_model_config(self, exposure_model_name):
+        if exposure_model_name not in self.config["exposure_models"]:
+            logger.debug(f"Exposure model {exposure_model_name} does not exist... Returning none")
+            return None
+        return self.config["exposure_models"][exposure_model_name]["config"]
 
-        lats = responses[self._im_types[0]]["lats"]
-        lons = responses[self._im_types[0]]["lons"]
+    def get_scenario_config(self, scenario_name):
+        if scenario_name not in self.config["scenarios"]:
+            logger.debug(f"Scenario {scenario_name} does not exist... Returning none")
+            return None
 
-        # Assert that the geometry is identical across requests
-        for imt in self._im_types:
-            assert lats == responses[imt]["lats"]
-            assert lons == responses[imt]["lons"]
+        exposure_model_name = self.config["scenarios"][scenario_name]["exposure_model"]
+        return get_exposure_model_config(exposure_model_name)
 
-        # Merge data into one csv file
-        # Not sure why there is one additional value in there.
-        data = num.asarray([responses[imt]["values"][1:] for imt in self._im_types])
-        data = num.vstack([num.asarray(lons), num.asarray(lats), data])
+    def add_scenario(self, name, description, exposure_model_name):
+        self.config["scenarios"][name] = {"description": description,
+                                         "exposure_model_name": exposure_model_name}
+        self.write_json(self.config)
 
-        # loss calculator expects prepended gmv_
-        im_types = ["gmv_%s" % im_type for im_type in self._im_types]
+    def add_exposure_model(self, name, description, exposure_db, fragility_source, taxonomy_source):
+        use_xml_fragilities = True if fragility_source[:-3] == "xml" else False
+        exposure_model_config = {"fragility_source": fragility_source,
+                                 "exposure_filepath": exposure_db,
+                                 "taxonomy_map_filepath": taxonomy_source,
+                                 "exposure_format": "db",
+                                 "use_xml_fragilities": use_xml_fragilities}
+        self.config["exposure_models"][name] = {"description": description,
+                                                "config": exposure_model_config}
 
-        print(f"received shakemap for im_types {im_types}")
-        return GMField(im_types=im_types, data=data.T)
+        self.write_json(self.config)
+
+    def add_assessment_source(self):
+        pass
+
+    def load_json(self):
+        if os.path.exists(self.config_file):
+            with open(self.config_file, 'r') as f:
+                config = json.load(f)
+        else:
+            logger.warning(f'Data config not found in {self.config}. Writing empty config file...')
+            config = {"exposure_models": {}, "scenarios": {}, "assessment_sources": {}}
+            self.write_json(config)
+        return config
+
+    def write_json(self, config):
+        with open(self.config_file, 'w') as f:
+            json.dump(config, f)
+
+    @property
+    def config_file(self):
+        return os.path.join(self.data_dir, "config.json")
+
+    @property
+    def exposure_models(self):
+        return [(name, data["description"]) for name, data in self.config["exposure_models"].items()]
+
+    @property
+    def scenarios(self):
+        return [(name, data["description"]) for name, data in self.config["scenarios"].items()]
+
+    @property
+    def assessment_sources(self):
+        return [(name, data["description"]) for name, data in self.config["assessment_sources"].items()]
 
 
-def get_exposure_model_config(name: str):
-    file_path = os.path.join(DATA_PATH, name)
-    if not os.path.exists(name):
-        return {}  # Return error?
-
-    return {
-        "fragility_source": os.path.join(file_path, "fragilities.xml"),
-        "exposure_filepath": os.path.join(file_path, "exposure.db"),
-        "taxonomy_map_filepath": os.path.join(file_path, "taxonomy.csv"),
-        "exposure_format": "db",
-        "use_xml_fragilities": True
-    }
+# We need to decide if we want to instance API_CONFIG for every function call or as a global
+# parameter like here.
+API_CONFIG = ApiConfig()
 
 
 async def region_from_event(event_quakeml: str) -> str:
@@ -147,39 +139,19 @@ async def quakeml_to_event(event_quakeml):
     return origin
 
 
-@app.get("/get_scenario_list")
-async def get_scenario_list():
-    # Open file/db with exposure model names and descriptions
-    scenarios = [("test_name", "test_description")]
-
-    # Return exposure model names/descriptions as JSON
-    return {
-        [{"Name": name, "Description": description} for name, description in scenarios]
-    }
+@app.get("/get_scenarios")
+async def get_scenarios():
+    return API_CONFIG.scenarios
 
 
 @app.get("/get_exposure_models")
 async def get_exposure_models():
-    # Open file/db with exposure model names and descriptions
-    configuration_path = os.path.join(DATA_PATH, "exposure_models.json")
-    if not os.path.exists(configuration_path):
-        return {}  # Return error?
-
-    with open(configuration_path, "r") as f:
-        exposure_models = json.load(f)
-
-    # Return exposure model names/descriptions as JSON
-    return {
-        [
-            {"Name": em["name"], "Description": em["description"]}
-            for em in exposure_models
-        ]
-    }
+    return API_CONFIG.exposure_models
 
 
 @app.get("/get_assessment_sources")
 async def get_assessment_sources():
-    return {"To be": "Created"}
+    return API_CONFIG.assessment_sources
 
 
 @app.post("/create_scenario")
@@ -203,7 +175,7 @@ async def create_scenario(
     # Run damage calculator
 
     # return exposure db with damage in it as spatialite
-    return {"To be": "Created"}
+    return {"Success"}
 
 
 @app.post("/create_assessment_source")
@@ -218,18 +190,46 @@ async def create_assessment(
     return {"To be": "Created"}
 
 
+def get_exposure_model_config(name: str) -> dict:
+    file_path = os.path.join(API_CONFIG.data_dir, name)
+
+    if not os.path.exists(file_path):
+        print(f'path {file_path} does not exist')
+        # return {}  # Return error?
+    if not os.path.exists(os.path.join(os.getcwd(), file_path)):
+        print(f'path {os.path.join(os.path.curdir, file_path)} does not exist')
+
+
+    return {
+        "fragility_source": os.path.join(file_path, "fragilities.xml"),
+        "exposure_database_filepath": os.path.join(file_path, "exposure.db"),
+        "taxonomy_map_filepath": os.path.join(file_path, "taxonomy.csv"),
+        "use_xml_fragilities": True
+    }
+
+
 @app.post("/loss")
-async def loss(event_quakeml: str = Body(...)):
+async def loss(event_quakeml: str = Body(...), scenario: Union[str, None] = None):
     """
     Args:
         event_quakeml: Event as quakeml
+        exposure_model_name: Name of existing exposure model.
 
     Returns:
         status code
     """
-    region = await region_from_event(event_quakeml)
-    print(f"received loss query for region {region}")
+    logger.setLevel(logging.DEBUG)
 
+    if scenario is None:
+        scenario = await region_from_event(event_quakeml)
+        print(f"received loss query for region {scenario}")
+
+    scenario_config = API_CONFIG.get_scenario_config(scenario)
+    if scenario_config is None:
+        assert ValueError(f"Scenario {scenario} not yet created or exposure model does not exist. \
+         Create a valid scenario first. ")
+
+    get_exposure_model_config(scenario)
     shakemap_service = ShakemapiService()
 
     try:
@@ -241,23 +241,16 @@ async def loss(event_quakeml: str = Body(...)):
         )
 
     intensity_map = None
-
-    tmpdirname = tempfile.mkdtemp()
-    result_filepath = "/".join((tmpdirname, "loss_result"))
-    print("created temporary result file", result_filepath)
+    result_filepath = scenario_config["exposure_database_filepath"]
 
     damage_calculator(
         intensity_measure_map_filepath=intensity_map,
         gm_field=gm_field,
-        result_filepath=result_filepath,
-        **get_exposure_model_config(region),
+        **scenario_config,
+        assessment_source=scenario
     )
 
-    def cleanup():
-        print(f"deleting {tmpdirname}")
-        shutil.rmtree(tmpdirname)
-
-    return FileResponse(result_filepath, background=BackgroundTask(cleanup))
+    return FileResponse(result_filepath)
 
 
 if __name__ == "__main__":
