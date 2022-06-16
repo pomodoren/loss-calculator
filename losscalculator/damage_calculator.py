@@ -197,8 +197,9 @@ def damage_calculator(
             idx,
         )
 
-    # Commit all damage assessments
+    # Commit all damage assessments and close
     db.connection.commit()
+    db.close()
 
 
 def command_line_interface():
