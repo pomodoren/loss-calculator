@@ -306,9 +306,8 @@ The loss calculator comes with a http API based on [fastAPI](https://fastapi.tia
 environment variables:
 
  * `HOSTNAME_SHAKEMAP` - URL of the [shakemap service](https://git.gfz-potsdam.de/marius/shakemapi/)
- * `LOSSCALCULATOR_DATA` - Path where the files `exposure.csv`, `taxonomy_mapping.csv`, `intensity_measure_map.csv` as
-   well as the directory `fragilities` (containing `csv` files) are located. See the [example](../examples/example_cell)
-   for reference.
+ * `LOSSCALCULATOR_DATA` - Path where losscalculator data is located. In this directory, the configuration file is located
+   as well as all exposure models databases, taxonomy mappings CSV files and fragility XML files. 
 
 Start the API with:
 ```bash
@@ -319,9 +318,9 @@ You can test the api with (using
 [coquimbo.quakeml](https://gitext.gfz-potsdam.de/marius/lexis-scenario-examples/-/blob/master/coquimbo.quakeml) as
 demo input):
 ```bash
-curl -X POST -H "Content-Type: application/text" -d @coquimbo.quakeml http://127.0.0.1:8000/loss --output loss-result.gpkg
+curl -X POST -H "Content-Type: application/text" -d @coquimbo.quakeml http://127.0.0.1:8000/loss --output loss-result.db
 ```
-The retrieved `loss-result.gpkg` is a [GeoPackage file](https://www.geopackage.org/) which can be opened e.g. with QGis.
+The retrieved `loss-result.db` is a [Spatialite database](https://www.gaia-gis.it/fossil/libspatialite/index) which can be opened e.g. with QGis.
 
 ### Running the API in a docker container
 

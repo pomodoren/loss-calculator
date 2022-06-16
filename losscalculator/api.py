@@ -46,7 +46,7 @@ class ApiConfig:
             return None
 
         exposure_model_name = self.config["scenarios"][scenario_name]["exposure_model"]
-        return get_exposure_model_config(exposure_model_name)
+        return self.get_exposure_model_config(exposure_model_name)
 
     def add_scenario(self, name, description, exposure_model_name, overwrite=False):
         if name in self.config["scenarios"] and not overwrite:
@@ -66,17 +66,17 @@ class ApiConfig:
         exposure_db,
         fragility_source,
         taxonomy_source,
+        use_xml_fragilities=True,
         overwrite=False,
     ):
         if name in self.config["exposure_models"] and not overwrite:
             logger.warning(f"Exposure model {name} exists already. Returning...")
             return
-        use_xml_fragilities = True if fragility_source[:-3] == "xml" else False
+
         exposure_model_config = {
             "fragility_source": fragility_source,
             "exposure_filepath": exposure_db,
             "taxonomy_map_filepath": taxonomy_source,
-            "exposure_format": "db",
             "use_xml_fragilities": use_xml_fragilities,
         }
         self.config["exposure_models"][name] = {
@@ -240,23 +240,6 @@ async def create_damage_assessment_report(
     return {"To be": "Created"}
 
 
-def get_exposure_model_config(name: str) -> dict:
-    file_path = os.path.join(API_CONFIG.data_dir, name)
-
-    if not os.path.exists(file_path):
-        print(f"path {file_path} does not exist")
-        # return {}  # Return error?
-    if not os.path.exists(os.path.join(os.getcwd(), file_path)):
-        print(f"path {os.path.join(os.path.curdir, file_path)} does not exist")
-
-    return {
-        "fragility_source": os.path.join(file_path, "fragilities.xml"),
-        "exposure_database_filepath": os.path.join(file_path, "exposure.db"),
-        "taxonomy_map_filepath": os.path.join(file_path, "taxonomy.csv"),
-        "use_xml_fragilities": True,
-    }
-
-
 @app.post("/run_losscalculator")
 async def run_losscalculator(event_quakeml: str = Body(...), scenario: Union[str, None] = None):
     """
@@ -280,7 +263,7 @@ async def run_losscalculator(event_quakeml: str = Body(...), scenario: Union[str
          Create a valid scenario first. "
         )
 
-    get_exposure_model_config(scenario)
+    API_CONFIG.get_exposure_model_config(scenario)
     shakemap_service = ShakemapiService()
 
     try:
