@@ -193,26 +193,39 @@ async def get_assessment_sources():
 
 @app.post("/create_scenario")
 async def create_scenario(
-    name: str, description: str, exposure_model: Optional[str], quakeml: Optional[str]
+    name: str, description: str, assessment_source: str, exposure_model: str = "Europe"
 ):
-    # Write file/db with new scenario name/description
+    # Check if scenario already exists
 
-    # Get bbox of quakeml
+    # Check if exposure model exists
 
-    # Get exposure model
-    if exposure_model is not None:
-        # TODO: get_exposure_model(exposure_model)
-        pass
-    else:
-        # TODO: get_exposure_model('Europe')
-        pass
+    # Check if assessment source exists
 
-    # Create GM_field with shakemap_service?
+    # Clip exposure model in the quakeml file and copy to a new exposure db?
 
-    # Run damage calculator
+    # Create a new scenario in the config file
 
-    # return exposure db with damage in it as spatialite
-    return {"Success"}
+    return {"To be": "Created"}
+
+
+@app.post("/create_exposure_model")
+async def create_exposure_model(
+    name: str,
+    description: str,
+    taxonomy_mapping: Body(...),
+    fragilities: Body(...),
+    exposure_model_db: Body(...),
+):
+    # Check if exposure model exists
+
+    # Save taxonomy mapping / fragilities as name+taxonomy, name+fragilities
+    # This could be separated into the functions create_taxonomy_mapping() / create_fragility_curves()
+    # and only a name should be referenced
+
+    # Save exposure_model_db under name.db
+
+    # Create new exposure model in config file
+    return {"To be": "Created"}
 
 
 @app.post("/create_assessment_source")
@@ -221,7 +234,9 @@ async def create_assessment_source(name: str, method: str, comment: Optional[str
 
 
 @app.post("/create_assessment")
-async def create_assessment(scenario: str, assessment_source_id: int, damage_report: str):
+async def create_damage_assessment_report(
+    scenario: str, assessment_source_id: int, damage_report: str
+):
     return {"To be": "Created"}
 
 
@@ -242,8 +257,8 @@ def get_exposure_model_config(name: str) -> dict:
     }
 
 
-@app.post("/loss")
-async def loss(event_quakeml: str = Body(...), scenario: Union[str, None] = None):
+@app.post("/run_losscalculator")
+async def run_losscalculator(event_quakeml: str = Body(...), scenario: Union[str, None] = None):
     """
     Args:
         event_quakeml: Event as quakeml
