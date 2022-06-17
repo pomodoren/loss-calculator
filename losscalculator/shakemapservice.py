@@ -5,6 +5,7 @@ from losscalculator.damage_calculator import GMField
 
 SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "http://localhost:8082")
 
+
 class ShakemapiService:
     def __init__(self):
         self._im_types = ["PGA", "SA(0.3)", "SA(0.6)", "SA(1.0)"]
