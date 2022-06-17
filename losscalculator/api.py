@@ -5,9 +5,12 @@ import json
 import logging
 import os
 import sys
+import shutil
 
 import requests
 from typing import Optional, Union
+
+from exposurelib import ExposureDatabase
 from fastapi import FastAPI, Body, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
@@ -70,7 +73,7 @@ class ApiConfig:
             return None
 
         scenario = self.config["scenarios"][scenario_name]
-        exposure_model_name = scenario["exposure_model_configs"]
+        exposure_model_name = scenario["exposure_model_config"]
         return self.get_exposure_model_config(exposure_model_name) | {
             "exposure_database_filepath": scenario["exposure_database_filepath"]
         }
@@ -94,7 +97,9 @@ class ApiConfig:
 
         self.config["scenarios"][name] = {
             "description": description,
-            "exposure_database_filepath": exposure_model_database,
+            "exposure_database_filepath": os.path.join(
+                API_CONFIG.data_dir, exposure_model_database
+            ),
             "exposure_model_config": exposure_model_config,
         }
         self.write_json(self.config)
@@ -140,15 +145,11 @@ class ApiConfig:
                 config = json.load(f)
         else:
             logger.warning(
-                f"Data config not found in {self.config}. Writing empty config file..."
+                f"Data config not found in {self.config_file}. Writing empty config file..."
             )
-            config = {
-                "exposure_database": None,
-                "exposure_model_configs": {},
-                "scenarios": {},
-                "assessment_sources": {},
-            }
+            config = self.add_standard_config()
             self.write_json(config)
+
         return config
 
     def write_json(self, config):
@@ -160,6 +161,30 @@ class ApiConfig:
 
     def exposure_model_config_exists(self, exposure_model_config) -> bool:
         return exposure_model_config in self.config["exposure_model_configs"]
+
+    def add_standard_config(self):
+        # This should be done in a Dockerfile but for now this will do.
+        exposure_model_config = {
+            "fragility_source": os.path.join(self.data_dir, "EuropeFragilities.xml"),
+            "taxonomy_map_filepath": os.path.join(self.data_dir, "EuropeTaxonomy.csv"),
+            "use_xml_fragilities": True,
+        }
+
+        exposure_models_config = {
+            "Europe": {
+                "description": "Exposure model config for Europe",
+                "config": exposure_model_config,
+            }
+        }
+
+        config = {
+            "exposure_database": GDE_DB,  # Should eventually change to PostGIS, but is Spatialite for now.
+            "exposure_model_configs": exposure_models_config,
+            "scenarios": {},
+            "assessment_sources": {},
+        }
+
+        return config
 
     @property
     def config_file(self):
@@ -232,10 +257,10 @@ async def create_scenario(
         )
 
     # Clip exposure model in the quakeml file and copy to a new exposure db
-    exposure_model_db_name = f"{scenario}.db"
-    # TODO: Connect to PostGIS exposure db and clip.
-    #  bbox = bbox_from_quakeml(event_quakeml)
-    #  exposure_model_db = create_exposure_model(bbox, exposure_model_db_name)
+    exposure_model_db_name = f"{scenario}Exposure.db"
+    event_quakeml_copy = copy.deepcopy(event_quakeml)
+    bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
+    await create_exposure_model_database(exposure_model_db_name, bbox)
 
     # Create a new scenario in the config file
     API_CONFIG.add_scenario(
@@ -247,7 +272,7 @@ async def create_scenario(
     return {}
 
 
-@app.post("/create_scenario")
+@app.post("/run_scenario")
 async def run_scenario(
     scenario: str,
     assessment_source: str,
@@ -310,20 +335,20 @@ async def create_and_run_scenario(
     )
 
 
-@app.post("/create_exposure_model_config")
-async def create_exposure_model_config(
-    name: str,
-    description: str,
-    taxonomy_mapping: Body(...),
-    fragilities: Body(...),
-):
-    # Check if exposure model preset exists
-
-    # Save taxonomy mapping / fragilities as name+taxonomy, name+fragilities
-    # e.g. EuropeTaxonomy.csv & EuropeFragilities.xml
-
-    # Create new exposure model preset in config file
-    return {"To be": "Created"}
+# @app.post("/create_exposure_model_config")
+# async def create_exposure_model_config(
+#     name: str,
+#     description: str,
+#     taxonomy_mapping: Body(...),
+#     fragilities: Body(...),
+# ):
+#     # Check if exposure model preset exists
+#
+#     # Save taxonomy mapping / fragilities as name+taxonomy, name+fragilities
+#     # e.g. EuropeTaxonomy.csv & EuropeFragilities.xml
+#
+#     # Create new exposure model preset in config file
+#     return {}
 
 
 @app.post("/create_assessment_source")
@@ -366,7 +391,7 @@ async def create_damage_assessment_report(
 async def region_from_event(event_quakeml: str) -> str:
     """Queries OSM API for country information of a given QuakeML event."""
     event_quakeml = copy.deepcopy(event_quakeml)
-    origin = await quakeml_to_event(event_quakeml.encode())
+    origin = await get_quakeml_origin(event_quakeml.encode())
 
     async with Nominatim(
         user_agent="losscalculator",
@@ -381,7 +406,7 @@ async def region_from_event(event_quakeml: str) -> str:
     return country
 
 
-async def quakeml_to_event(event_quakeml):
+async def get_quakeml_origin(event_quakeml):
     """Loads a QuakeML event and extracts the info as pyrocko event."""
     catalog = QuakeMLUnpickler.loads(string=event_quakeml)
     assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
@@ -392,8 +417,16 @@ async def quakeml_to_event(event_quakeml):
         if len(event.origins) > 1:
             logger.warning("event quakeml contains more than one origin. Taking the first.")
         origin = event.origins[0]
+    return origin.longitude, origin.latitude
 
-    return origin
+
+async def get_quakeml_bbox(event_quakeml, margin=3.0):
+    lon, lat = await get_quakeml_origin(event_quakeml)
+    lon_min = lon - margin
+    lat_min = lat - margin
+    lon_max = lon + margin
+    lat_max = lat + margin
+    return [lon_min, lat_min, lon_max, lat_max]
 
 
 def command_line_interface():
@@ -423,6 +456,26 @@ def command_line_interface():
     shakemap_service = ShakemapiService()
     gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     gm_field.save_to_csv(args.out_filename)
+
+
+async def create_exposure_model_database(exposure_model_database_name, bbox):
+    exposure_model_db = os.path.join(API_CONFIG.data_dir, exposure_model_database_name)
+    shutil.copyfile(GDE_DB, exposure_model_db)
+
+    try:
+        db = ExposureDatabase(exposure_model_db)
+        db.connect(init_spatial_metadata=False)
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Exposure database %s cannot be opened. Exiting ..." % GDE_DB,
+        )
+
+    sql_bbox = f"BuildMBR({','.join([str(el) for el in bbox])})"
+    sql_statement = "DELETE FROM Entity "
+    sql_statement += f"WHERE NOT MBRIntersects({sql_bbox}, geom)"
+    db.cursor.execute(sql_statement)
+    db.connection.commit()
 
 
 if __name__ == "__main__":
