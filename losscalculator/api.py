@@ -391,14 +391,14 @@ async def create_damage_assessment_report(
 async def region_from_event(event_quakeml: str) -> str:
     """Queries OSM API for country information of a given QuakeML event."""
     event_quakeml = copy.deepcopy(event_quakeml)
-    origin = await get_quakeml_origin(event_quakeml.encode())
+    lon, lat = await get_quakeml_origin(event_quakeml.encode())
 
     async with Nominatim(
         user_agent="losscalculator",
         adapter_factory=AioHTTPAdapter,
         timeout=3,
     ) as geolocator:
-        location = await geolocator.reverse(f"{origin.latitude},{origin.longitude}")
+        location = await geolocator.reverse(f"{lon},{lat}")
 
         country = location.raw["address"]["country"].lower()
 
