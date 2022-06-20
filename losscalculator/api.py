@@ -74,9 +74,9 @@ class ApiConfig:
 
         scenario = self.config["scenarios"][scenario_name]
         exposure_model_name = scenario["exposure_model_config"]
-        return self.get_exposure_model_config(exposure_model_name) | {
-            "exposure_database_filepath": scenario["exposure_database_filepath"]
-        }
+        exp_model = self.get_exposure_model_config(exposure_model_name).copy()
+        exp_model["exposure_database_filepath"] = scenario["exposure_database_filepath"]
+        return exp_model
 
     def add_scenario(
         self,
@@ -234,9 +234,8 @@ async def get_scenario_database(scenario: str):
     if not API_CONFIG.scenario_exists(scenario):
         raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
 
-    scenario_database_file = API_CONFIG.config["scenarios"][scenario]["scenario_database_file"]
-    return {"scenario_database": FileResponse(scenario_database_file)}
-
+    scenario_database_file = API_CONFIG.config["scenarios"][scenario]["exposure_database_filepath"]
+    return FileResponse(scenario_database_file)
 
 @app.post("/create_scenario")
 async def create_scenario(
@@ -245,6 +244,18 @@ async def create_scenario(
     exposure_model_config: str = "Europe",
     event_quakeml: str = Body(...),
 ):
+    """
+    Create scenario for the losscalculator API. Using the bbox of the QuakeML file, the exposure database is clipped
+    and saved to the internal file system as a Spatialite DB.
+
+    Args:
+        scenario (str):         Name of the scenario.
+        description (str):      Description of the scenario.
+        exposure_model_config:  Name identifier of the configuration that is used. This configuration includes a
+                                taxonomy mapping file and a fragilities file.
+        event_quakeml:          The QuakeML file of the earthquake scenario.
+    """
+
     # Check if scenario already exists
     if API_CONFIG.scenario_exists(scenario):
         raise HTTPException(status_code=500, detail=f"Scenario {scenario} already exists")
@@ -284,6 +295,13 @@ async def run_scenario(
     scenario_config = API_CONFIG.get_scenario_config(scenario)
     shakemap_service = ShakemapiService()
 
+    if not os.path.exists(scenario_config["fragility_source"]):
+        raise HTTPException(status_code=500,
+                            detail=f"Fragility source {scenario_config['fragility_source']} does not exist")
+
+    if not os.path.exists(scenario_config["taxonomy_map_filepath"]):
+        raise HTTPException(status_code=500,
+                            detail=f"Taxonomy map {scenario_config['taxonomy_map_filepath']} does not exist")
     try:
         gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     except requests.exceptions.ConnectionError:
@@ -293,7 +311,6 @@ async def run_scenario(
         )
 
     intensity_map = None
-
     damage_calculator(
         intensity_measure_map_filepath=intensity_map,
         gm_field=gm_field,
@@ -461,21 +478,6 @@ def command_line_interface():
 async def create_exposure_model_database(exposure_model_database_name, bbox):
     exposure_model_db = os.path.join(API_CONFIG.data_dir, exposure_model_database_name)
     shutil.copyfile(GDE_DB, exposure_model_db)
-
-    try:
-        db = ExposureDatabase(exposure_model_db)
-        db.connect(init_spatial_metadata=False)
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Exposure database %s cannot be opened. Exiting ..." % GDE_DB,
-        )
-
-    sql_bbox = f"BuildMBR({','.join([str(el) for el in bbox])})"
-    sql_statement = "DELETE FROM Entity "
-    sql_statement += f"WHERE NOT MBRIntersects({sql_bbox}, geom)"
-    db.cursor.execute(sql_statement)
-    db.connection.commit()
 
 
 if __name__ == "__main__":

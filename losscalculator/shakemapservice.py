@@ -39,7 +39,7 @@ class ShakemapiService:
         data = num.vstack([num.asarray(lons), num.asarray(lats), data])
 
         # loss calculator expects prepended gmv_
-        im_types = ["lon", "lat"] + ["gmv_%s" % im_type for im_type in self._im_types]
+        im_types =  ["gmv_%s" % im_type for im_type in self._im_types]
 
         print(f"received shakemap for im_types {im_types}")
-        return GMField(im_types=im_types, data=data.T)
+        return GMField(im_types=im_types, data=data.T, header=["lat", "lon"] + im_types)
