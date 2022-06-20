@@ -8,14 +8,14 @@ import sys
 import shutil
 
 import requests
-from typing import Optional, Union
+from typing import Optional, Union, List
 
-from exposurelib import ExposureDatabase
 from fastapi import FastAPI, Body, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
 from geopy.geocoders import Nominatim
 from obspy.io.quakeml.core import Unpickler
+from exposurelib.database import ExposureDatabase
 
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.shakemapservice import ShakemapiService
@@ -161,6 +161,9 @@ class ApiConfig:
 
     def exposure_model_config_exists(self, exposure_model_config) -> bool:
         return exposure_model_config in self.config["exposure_model_configs"]
+
+    def exposure_database_exists(self, scenario) -> bool:
+        return os.path.exists(self.config["scenarios"][scenario]["exposure_database_filepath"])
 
     def add_standard_config(self):
         # This should be done in a Dockerfile but for now this will do.
@@ -368,9 +371,26 @@ async def create_and_run_scenario(
 #     return {}
 
 
-@app.post("/create_assessment_source")
-async def create_assessment_source(name: str, method: str, comment: Optional[str]):
-    return {"To be": "Created"}
+@app.post("/update_mission_planning_status")
+async def update_mission_planning_status(scenario: str, status: int, building_ids: List[str]):
+    if not API_CONFIG.scenario_exists(scenario):
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
+
+    if not API_CONFIG.exposure_database_exists(scenario):
+        raise HTTPException(status_code=500, detail=f"Database of scenario {scenario} does not exist")
+
+    exposure_database_filepath = API_CONFIG.get_scenario_config(scenario)["exposure_database_filepath"]
+    db = ExposureDatabase(exposure_database_filepath, "mod_spatialite")
+    db.connect(init_spatial_metadata=False)
+
+    sql_statement = "UPDATE Entities"
+    sql_statement += f"SET status={status}"
+    sql_statement += f"WHERE osm_id IN {building_ids}"
+
+    db.cursor.execute(sql_statement)
+    db.connection.commit()
+    db.close()
+    return {}
 
 
 @app.post("/create_assessment")
@@ -383,10 +403,11 @@ async def create_damage_assessment_report(
     # Check if name assessment_source is unique (and get ID)
 
     # damage_report consists of:
-    # Damage scale
+    # Damage scale -> binary or multi --> name/identifier
     # OSM Buildings with:
-    # # OSM ID
-    # # Damage state
+    # # OSM ID / entity ID
+    # # # Damage state / grade
+    # # # Probability
     # # Date
     # # Comment
 
