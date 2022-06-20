@@ -141,9 +141,7 @@ class ApiConfig:
         return exposure_model_config in self.config["exposure_model_configs"]
 
     def exposure_database_exists(self, scenario) -> bool:
-        return os.path.exists(
-            self.config["scenarios"][scenario]["exposure_database_filepath"]
-        )
+        return os.path.exists(self.config["scenarios"][scenario]["exposure_database_filepath"])
 
     def add_standard_config(self):
         # This should be done in a Dockerfile but for now this will do.
@@ -182,10 +180,7 @@ class ApiConfig:
 
     @property
     def scenarios(self):
-        return [
-            (name, data["description"])
-            for name, data in self.config["scenarios"].items()
-        ]
+        return [(name, data["description"]) for name, data in self.config["scenarios"].items()]
 
     @property
     def assessment_sources(self):
@@ -218,9 +213,7 @@ async def get_assessment_sources():
 @app.get("/get_scenario_database")
 async def get_scenario_database(scenario: str):
     if not API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(
-            status_code=500, detail=f"Scenario {scenario} does not exist"
-        )
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
 
     scenario_database_file = API_CONFIG.config["scenarios"][scenario][
         "exposure_database_filepath"
@@ -249,16 +242,12 @@ async def create_scenario(
     """
     # Create exposure model db function
     async def create_exposure_model_database(exposure_model_database_name, bbox):
-        exposure_model_db = os.path.join(
-            API_CONFIG.data_dir, exposure_model_database_name
-        )
+        exposure_model_db = os.path.join(API_CONFIG.data_dir, exposure_model_database_name)
         shutil.copyfile(GDE_DB, exposure_model_db)
 
     # Check if scenario already exists
     if API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(
-            status_code=500, detail=f"Scenario {scenario} already exists"
-        )
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} already exists")
 
     # Check if exposure model exists
     if not API_CONFIG.exposure_model_config_exists(exposure_model_config):
@@ -298,9 +287,7 @@ async def run_scenario(
         event_quakeml (Body):       QuakeML file
     """
     if not API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(
-            status_code=500, detail=f"Scenario {scenario} not yet created"
-        )
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} not yet created")
 
     scenario_config = API_CONFIG.get_scenario_config(scenario)
     shakemap_service = ShakemapiService()
@@ -389,9 +376,7 @@ async def create_and_run_scenario(
 
 
 @app.post("/update_mission_planning_status")
-async def update_mission_planning_status(
-    scenario: str, status: int, osm_ids: List[str]
-):
+async def update_mission_planning_status(scenario: str, status: int, osm_ids: List[str]):
     """
     Update status for list of building IDs in exposure model of a scenario.
 
@@ -405,9 +390,7 @@ async def update_mission_planning_status(
     """
 
     if not API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(
-            status_code=500, detail=f"Scenario {scenario} does not exist"
-        )
+        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
 
     if not API_CONFIG.exposure_database_exists(scenario):
         raise HTTPException(
@@ -500,17 +483,13 @@ async def get_quakeml_origin(event_quakeml):
         event_quakeml:    QuakeML file
     """
     catalog = QuakeMLUnpickler.loads(string=event_quakeml)
-    assert (
-        len(catalog.events) == 1
-    ), "QuakeML Example needs to have exactly one event in it"
+    assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
     event = catalog.events[0]
 
     origin = event.preferred_origin()
     if origin is None:
         if len(event.origins) > 1:
-            logger.warning(
-                "event quakeml contains more than one origin. Taking the first."
-            )
+            logger.warning("event quakeml contains more than one origin. Taking the first.")
         origin = event.origins[0]
     return origin.longitude, origin.latitude
 
@@ -538,9 +517,7 @@ async def get_quakeml_bbox(event_quakeml, margin: float = 3.0):
 def command_line_interface():
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser("Download and store ground motion fields")
-    parser.add_argument(
-        "event_quakeml", help="event as quakeml file to download shakemap for"
-    )
+    parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
     parser.add_argument(
         "--region",
         action="store_true",
