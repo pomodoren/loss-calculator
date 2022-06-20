@@ -28,28 +28,6 @@ app = FastAPI()
 
 GDE_DB = os.getenv("GDE_database")
 
-""""
-CREATE_AND_RUN:
-- Earthquake occurs
-- Get hold of QuakeML file
-- From QuakeML a BBOX can be created
-- Clip PostGIS GDE database and create a Spatialite DB with the bounding box
-- Save to scenario_name.db
-- Run the loss calculator with this scenario
-- Get database by function get_scenario_database(scenario)
-
-Campaign occurs
-- Create damage assessment report
-- Scenario name is the same, assessment source is different (manual)
-- Update scenario_name.db with the assessment report
-
-New (shifted) QuakeML (update_scenario)
-- Send QuakeML, scenario name, assessment_source (unique: scenario/assessment_source)
-(- Union of old/new boundingbox and get everything that has been changed)
-- Run loss_calculator without computing bbox and clipping on GDE
-- Get database by function get_scenario_database(scenario)
-"""
-
 
 class ApiConfig:
     def __init__(self):
@@ -163,7 +141,9 @@ class ApiConfig:
         return exposure_model_config in self.config["exposure_model_configs"]
 
     def exposure_database_exists(self, scenario) -> bool:
-        return os.path.exists(self.config["scenarios"][scenario]["exposure_database_filepath"])
+        return os.path.exists(
+            self.config["scenarios"][scenario]["exposure_database_filepath"]
+        )
 
     def add_standard_config(self):
         # This should be done in a Dockerfile but for now this will do.
@@ -202,7 +182,10 @@ class ApiConfig:
 
     @property
     def scenarios(self):
-        return [(name, data["description"]) for name, data in self.config["scenarios"].items()]
+        return [
+            (name, data["description"])
+            for name, data in self.config["scenarios"].items()
+        ]
 
     @property
     def assessment_sources(self):
@@ -235,10 +218,15 @@ async def get_assessment_sources():
 @app.get("/get_scenario_database")
 async def get_scenario_database(scenario: str):
     if not API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Scenario {scenario} does not exist"
+        )
 
-    scenario_database_file = API_CONFIG.config["scenarios"][scenario]["exposure_database_filepath"]
+    scenario_database_file = API_CONFIG.config["scenarios"][scenario][
+        "exposure_database_filepath"
+    ]
     return FileResponse(scenario_database_file)
+
 
 @app.post("/create_scenario")
 async def create_scenario(
@@ -252,16 +240,25 @@ async def create_scenario(
     and saved to the internal file system as a Spatialite DB.
 
     Args:
-        scenario (str):         Name of the scenario.
-        description (str):      Description of the scenario.
-        exposure_model_config:  Name identifier of the configuration that is used. This configuration includes a
-                                taxonomy mapping file and a fragilities file.
-        event_quakeml:          The QuakeML file of the earthquake scenario.
+        scenario (str):                 Name of the scenario.
+        description (str):              Description of the scenario.
+        exposure_model_config (str):    Name identifier of the configuration that is used.
+                                        This configuration includes a taxonomy mapping file
+                                        and a fragilities file.
+        event_quakeml:                  The QuakeML file of the earthquake scenario.
     """
+    # Create exposure model db function
+    async def create_exposure_model_database(exposure_model_database_name, bbox):
+        exposure_model_db = os.path.join(
+            API_CONFIG.data_dir, exposure_model_database_name
+        )
+        shutil.copyfile(GDE_DB, exposure_model_db)
 
     # Check if scenario already exists
     if API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(status_code=500, detail=f"Scenario {scenario} already exists")
+        raise HTTPException(
+            status_code=500, detail=f"Scenario {scenario} already exists"
+        )
 
     # Check if exposure model exists
     if not API_CONFIG.exposure_model_config_exists(exposure_model_config):
@@ -292,19 +289,33 @@ async def run_scenario(
     assessment_source: str,
     event_quakeml: str = Body(...),
 ):
+    """
+    Run loss calculator for a given scenario.
+
+    Args:
+        scenario (str):             Scenario name
+        assessment_source (str):    Assessment identifier (e.g. campaign name)
+        event_quakeml (Body):       QuakeML file
+    """
     if not API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(status_code=500, detail=f"Scenario {scenario} not yet created")
+        raise HTTPException(
+            status_code=500, detail=f"Scenario {scenario} not yet created"
+        )
 
     scenario_config = API_CONFIG.get_scenario_config(scenario)
     shakemap_service = ShakemapiService()
 
     if not os.path.exists(scenario_config["fragility_source"]):
-        raise HTTPException(status_code=500,
-                            detail=f"Fragility source {scenario_config['fragility_source']} does not exist")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Fragility source {scenario_config['fragility_source']} does not exist",
+        )
 
     if not os.path.exists(scenario_config["taxonomy_map_filepath"]):
-        raise HTTPException(status_code=500,
-                            detail=f"Taxonomy map {scenario_config['taxonomy_map_filepath']} does not exist")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Taxonomy map {scenario_config['taxonomy_map_filepath']} does not exist",
+        )
     try:
         gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     except requests.exceptions.ConnectionError:
@@ -332,9 +343,15 @@ async def create_and_run_scenario(
     assessment_source: str = "losscalculator",
 ):
     """
+    Combine methods create_scenario and run_scenario into one POST call.
+
     Args:
-        event_quakeml: Event as quakeml
-        exposure_model_name: Name of existing exposure model.
+        event_quakeml (Body): Event as quakeml
+        scenario (str):                 Scenario name
+        scenario_description (str):     Description of the scenario
+        exposure_model_config (str):    Name of the exposure configuration. Currently, only Europe is implemented
+        exposure_model_name (str):      Name of existing exposure model
+        assessment_source (str):        Assessment identifier (e.g. campaign name)
 
     Returns:
         status code
@@ -372,20 +389,40 @@ async def create_and_run_scenario(
 
 
 @app.post("/update_mission_planning_status")
-async def update_mission_planning_status(scenario: str, status: int, building_ids: List[str]):
+async def update_mission_planning_status(
+    scenario: str, status: int, osm_ids: List[str]
+):
+    """
+    Update status for list of building IDs in exposure model of a scenario.
+
+    Args:
+        scenario (str):        Name of the scenario
+        status (int):          Mission planning status code (0; 1; 2)
+        osm_ids (List[str]):   List of OSM building IDs.
+
+    Returns:
+        status code
+    """
+
     if not API_CONFIG.scenario_exists(scenario):
-        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Scenario {scenario} does not exist"
+        )
 
     if not API_CONFIG.exposure_database_exists(scenario):
-        raise HTTPException(status_code=500, detail=f"Database of scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Database of scenario {scenario} does not exist"
+        )
 
-    exposure_database_filepath = API_CONFIG.get_scenario_config(scenario)["exposure_database_filepath"]
+    exposure_database_filepath = API_CONFIG.get_scenario_config(scenario)[
+        "exposure_database_filepath"
+    ]
     db = ExposureDatabase(exposure_database_filepath, "mod_spatialite")
     db.connect(init_spatial_metadata=False)
 
     sql_statement = "UPDATE Entities"
     sql_statement += f"SET status={status}"
-    sql_statement += f"WHERE osm_id IN {building_ids}"
+    sql_statement += f"WHERE osm_id IN {osm_ids}"
 
     db.cursor.execute(sql_statement)
     db.connection.commit()
@@ -395,10 +432,13 @@ async def update_mission_planning_status(scenario: str, status: int, building_id
 
 @app.post("/create_assessment")
 async def create_damage_assessment_report(
-    scenario: str, assessment_source: str, damage_report: str
+    scenario: str, assessment_source: str, damage_report: Body(...)
 ):
     """
-    assessment_source: identifier (e.g. campaign name)
+    Args:
+        scenario (str)
+        assessment_source (str): Assssment identifier (e.g. campaign name)
+        damge_report (Body): ...
     """
     # Check if name assessment_source is unique (and get ID)
 
@@ -426,8 +466,16 @@ async def create_damage_assessment_report(
     return {"To be": "Created"}
 
 
-async def region_from_event(event_quakeml: str) -> str:
-    """Queries OSM API for country information of a given QuakeML event."""
+async def region_from_event(event_quakeml) -> str:
+    """
+    Queries OSM API for country information of a given QuakeML event.
+
+    Args:
+        event_quakeml:    QuakeML file
+
+    Returns:
+        country (str)
+    """
     event_quakeml = copy.deepcopy(event_quakeml)
     lon, lat = await get_quakeml_origin(event_quakeml.encode())
 
@@ -445,32 +493,54 @@ async def region_from_event(event_quakeml: str) -> str:
 
 
 async def get_quakeml_origin(event_quakeml):
-    """Loads a QuakeML event and extracts the info as pyrocko event."""
+    """
+    Loads a QuakeML event and extracts the info as pyrocko event.
+
+    Args:
+        event_quakeml:    QuakeML file
+    """
     catalog = QuakeMLUnpickler.loads(string=event_quakeml)
-    assert len(catalog.events) == 1, "QuakeML Example needs to have exactly one event in it"
+    assert (
+        len(catalog.events) == 1
+    ), "QuakeML Example needs to have exactly one event in it"
     event = catalog.events[0]
 
     origin = event.preferred_origin()
     if origin is None:
         if len(event.origins) > 1:
-            logger.warning("event quakeml contains more than one origin. Taking the first.")
+            logger.warning(
+                "event quakeml contains more than one origin. Taking the first."
+            )
         origin = event.origins[0]
     return origin.longitude, origin.latitude
 
 
-async def get_quakeml_bbox(event_quakeml, margin=3.0):
+async def get_quakeml_bbox(event_quakeml, margin: float = 3.0):
+    """
+    Get the bounding box based on the centroid of a QuakeML file and a margin in degrees.
+
+    args:
+        event_quakeml (str):    QuakeML file
+        margin (float):         Margin in degrees
+
+    returns:
+        {lon_min, lat_min, lon_max, lat_max}
+    """
     lon, lat = await get_quakeml_origin(event_quakeml)
-    lon_min = lon - margin
-    lat_min = lat - margin
-    lon_max = lon + margin
-    lat_max = lat + margin
-    return [lon_min, lat_min, lon_max, lat_max]
+    return {
+        "lon_min": lon - margin,
+        "lat_min": lat - margin,
+        "lon_max": lon + margin,
+        "lat_max": lat + margin,
+    }
 
 
 def command_line_interface():
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser("Download and store ground motion fields")
-    parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
+    parser.add_argument(
+        "event_quakeml", help="event as quakeml file to download shakemap for"
+    )
     parser.add_argument(
         "--region",
         action="store_true",
@@ -494,11 +564,6 @@ def command_line_interface():
     shakemap_service = ShakemapiService()
     gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     gm_field.save_to_csv(args.out_filename)
-
-
-async def create_exposure_model_database(exposure_model_database_name, bbox):
-    exposure_model_db = os.path.join(API_CONFIG.data_dir, exposure_model_database_name)
-    shutil.copyfile(GDE_DB, exposure_model_db)
 
 
 if __name__ == "__main__":
