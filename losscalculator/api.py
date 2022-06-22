@@ -32,29 +32,11 @@ GDE_DB = os.getenv("GDE_database")
 class ApiConfig:
     def __init__(self):
         self.data_dir = os.environ.get("LOSSCALCULATOR_DATA", None)
+        self.exposure_database = os.environ.get("GDE_database")
         if self.data_dir is None:
             logger.warning("Environment variable not set: LOSSCALCULATOR_DATA")
             self.data_dir = os.getcwd()
         self.config = self.load_json()
-
-    def get_exposure_model_config(self, exposure_model_name):
-        if exposure_model_name not in self.config["exposure_model_configs"]:
-            logger.debug(
-                f"Exposure model {exposure_model_name} does not exist... Returning none"
-            )
-            return None
-        return self.config["exposure_model_configs"][exposure_model_name]["config"]
-
-    def get_scenario_config(self, scenario_name):
-        if scenario_name not in self.config["scenarios"]:
-            logger.debug(f"Scenario {scenario_name} does not exist... Returning none")
-            return None
-
-        scenario = self.config["scenarios"][scenario_name]
-        exposure_model_name = scenario["exposure_model_config"]
-        exp_model = self.get_exposure_model_config(exposure_model_name).copy()
-        exp_model["exposure_database_filepath"] = scenario["exposure_database_filepath"]
-        return exp_model
 
     def add_scenario(
         self,
@@ -130,18 +112,52 @@ class ApiConfig:
 
         return config
 
+    def get_exposure_model_config(self, exposure_model_name):
+        if exposure_model_name not in self.config["exposure_model_configs"]:
+            logger.debug(
+                f"Exposure model {exposure_model_name} does not exist... Returning none"
+            )
+            return None
+        return self.config["exposure_model_configs"][exposure_model_name]["config"]
+
+    def get_scenario_config(self, scenario_name):
+        if not self.scenario_exists(scenario_name):
+            logger.debug(f"Scenario {scenario_name} does not exist... Returning none")
+            return None
+
+        scenario = self.config["scenarios"][scenario_name]
+        exposure_model_name = scenario["exposure_model_config"]
+        exp_model = self.get_exposure_model_config(exposure_model_name).copy()
+        exp_model["exposure_database_filepath"] = scenario["exposure_database_filepath"]
+        return exp_model
+
+    def get_exposure_model_database(self, scenario_name):
+        if not self.scenario_exists(scenario_name):
+            logger.debug(f"Scenario {scenario_name} does not exist... Returning none")
+            return None
+
+        exposure_database_filepath = self.get_scenario_config(scenario_name)[
+            "exposure_database_filepath"
+        ]
+        return ExposureDatabase(
+            database_filepath=exposure_database_filepath,
+            spatialite_filepath="mod_spatialite",
+        )
+
     def write_json(self, config):
         with open(self.config_file, "w") as f:
             json.dump(config, f)
 
-    def scenario_exists(self, scenario) -> bool:
-        return scenario in self.config["scenarios"]
+    def scenario_exists(self, scenario_name) -> bool:
+        return scenario_name in self.config["scenarios"]
 
     def exposure_model_config_exists(self, exposure_model_config) -> bool:
         return exposure_model_config in self.config["exposure_model_configs"]
 
-    def exposure_database_exists(self, scenario) -> bool:
-        return os.path.exists(self.config["scenarios"][scenario]["exposure_database_filepath"])
+    def exposure_database_exists(self, scenario_name) -> bool:
+        return os.path.exists(
+            self.get_scenario_config(scenario_name)["exposure_database_filepath"]
+        )
 
     def add_standard_config(self):
         # This should be done in a Dockerfile but for now this will do.
@@ -240,10 +256,26 @@ async def create_scenario(
                                         and a fragilities file.
         event_quakeml:                  The QuakeML file of the earthquake scenario.
     """
-    # Create exposure model db function
-    async def create_exposure_model_database(exposure_model_database_name, bbox):
-        exposure_model_db = os.path.join(API_CONFIG.data_dir, exposure_model_database_name)
-        shutil.copyfile(GDE_DB, exposure_model_db)
+
+    def create_clipped_exposure_database(or_exp_model_file, exposure_model_db_name, bbox):
+        # Connect to exposure db
+        or_exp_model = ExposureDatabase(
+            database_filepath=or_exp_model_file, spatialite_filepath="mod_spatialite"
+        )
+
+        # Export with bounding box
+        or_exp_model.export(export_filepath=exposure_model_db_name, bounding_box=bbox)
+
+        # Connect to clipped database
+        cl_exp_model = ExposureDatabase(
+            database_filepath=exposure_model_db_name, spatialite_filepath="mod_spatialite"
+        )
+        cl_exp_model.connect()
+
+        # Add status column to Entity for mission planning
+        sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
+        cl_exp_model.cursor.execute(sql_statement)
+        cl_exp_model.connection.commit()
 
     # Check if scenario already exists
     if API_CONFIG.scenario_exists(scenario):
@@ -257,10 +289,10 @@ async def create_scenario(
         )
 
     # Clip exposure model in the quakeml file and copy to a new exposure db
-    exposure_model_db_name = f"{scenario}Exposure.db"
+    exposure_model_db_name = os.path.join(API_CONFIG.data_dir, f"{scenario}Exposure.db")
     event_quakeml_copy = copy.deepcopy(event_quakeml)
     bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
-    await create_exposure_model_database(exposure_model_db_name, bbox)
+    create_clipped_exposure_database(API_CONFIG.exposure_database, exposure_model_db_name, bbox)
 
     # Create a new scenario in the config file
     API_CONFIG.add_scenario(
@@ -359,63 +391,50 @@ async def create_and_run_scenario(
     )
 
 
-# @app.post("/create_exposure_model_config")
-# async def create_exposure_model_config(
-#     name: str,
-#     description: str,
-#     taxonomy_mapping: Body(...),
-#     fragilities: Body(...),
-# ):
-#     # Check if exposure model preset exists
-#
-#     # Save taxonomy mapping / fragilities as name+taxonomy, name+fragilities
-#     # e.g. EuropeTaxonomy.csv & EuropeFragilities.xml
-#
-#     # Create new exposure model preset in config file
-#     return {}
-
-
 @app.post("/update_mission_planning_status")
-async def update_mission_planning_status(scenario: str, status: int, osm_ids: List[str]):
+async def update_mission_planning_status(
+    scenario: str, status: int, osm_ids: List[str] = Body(...)
+):
     """
     Update status for list of building IDs in exposure model of a scenario.
 
     Args:
         scenario (str):        Name of the scenario
         status (int):          Mission planning status code (0; 1; 2)
-        osm_ids (List[str]):   List of OSM building IDs.
+        osm_ids:               OSM ids
 
     Returns:
         status code
     """
-
     if not API_CONFIG.scenario_exists(scenario):
+        logger.debug(f"Scenario {scenario} does not exist")
         raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
 
     if not API_CONFIG.exposure_database_exists(scenario):
+        logger.debug(API_CONFIG.get_exposure_model_database(scenario))
+        logger.debug(f"Database of scenario {scenario} does not exist")
         raise HTTPException(
             status_code=500, detail=f"Database of scenario {scenario} does not exist"
         )
 
-    exposure_database_filepath = API_CONFIG.get_scenario_config(scenario)[
-        "exposure_database_filepath"
-    ]
-    db = ExposureDatabase(exposure_database_filepath, "mod_spatialite")
+    logger.info(osm_ids)
+    db = API_CONFIG.get_exposure_model_database(scenario)
+
     db.connect(init_spatial_metadata=False)
 
-    sql_statement = "UPDATE Entities"
-    sql_statement += f"SET status={status}"
-    sql_statement += f"WHERE osm_id IN {osm_ids}"
-
+    sql_statement = "UPDATE Entity "
+    sql_statement += f"SET status={status} "
+    sql_statement += f"WHERE osm_id IN ({','.join(osm_ids)})"
+    logger.info(sql_statement)
     db.cursor.execute(sql_statement)
     db.connection.commit()
     db.close()
     return {}
 
 
-@app.post("/create_assessment")
+@app.post("/create_damage_assessment_report")
 async def create_damage_assessment_report(
-    scenario: str, assessment_source: str, damage_report: Body(...)
+    scenario: str, assessment_source: str, damage_report: str = Body(...)
 ):
     """
     Args:
@@ -423,7 +442,38 @@ async def create_damage_assessment_report(
         assessment_source (str): Assssment identifier (e.g. campaign name)
         damge_report (Body): ...
     """
-    # Check if name assessment_source is unique (and get ID)
+    # Connect to scenario db
+    db = API_CONFIG.get_exposure_model_database(scenario)
+    if db is None:
+        raise HTTPException(status_code=500, detail="Scenario database does not exist.")
+
+    # Add assessment source
+    assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
+    damage_scale_name = damage_report["damage_scale"]["name"]
+    damage_scale_states = damage_report["damage_scale"]["states"]
+    damage_scale_state_ids = [
+        db.get_damage_state_id(damage_scale_name, state) for state in damage_scale_states
+    ]
+
+    # Check if all damage scale states are valid
+    if None in damage_scale_state_ids:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Any damage scale state in {damage_scale_states} does not exist in the database",
+        )
+
+    date = damage_report.get("date", None)
+    for osm_id in damage_report["osm_ids"]:
+        entity_id = db.get_entity_id(osm_id=osm_id)
+        args = {
+            "entity_id": entity_id,
+            "assessment_source_id": assessment_source_id,
+            "damage_values": damage_report[osm_id]["damage_values"],
+            "damage_ids": damage_scale_state_ids,
+            "comment": damage_report[osm_id].get("comment", ""),
+            "date": date,
+        }
+        db.insert_complete_damage_assessment(**args)
 
     # damage_report consists of:
     # Damage scale -> binary or multi --> name/identifier
