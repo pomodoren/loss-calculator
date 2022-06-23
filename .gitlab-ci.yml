@@ -15,12 +15,12 @@ before_script:
   - virtualenv venv
   - source venv/bin/activate
   - pip3 install numpy
-  - pip3 install --no-cache-dir .
-  - pip3 install --no-cache-dir .[tests]
+  - pip3 --no-cache-dir install .
+  - pip3 --no-cache-dir install .[tests]
 
 linters:
   script:
-    - pip3 install --no-cache-dir .[linters]
+    - pip3 --no-cache-dir install .[linters]
     - make check
 
 tests:
