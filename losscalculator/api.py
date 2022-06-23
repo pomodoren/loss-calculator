@@ -5,12 +5,11 @@ import json
 import logging
 import os
 import sys
-import shutil
 
 import requests
-from typing import Optional, Union, List, Dict
+from typing import Union, List
 
-from fastapi import FastAPI, Body, HTTPException, UploadFile, File
+from fastapi import FastAPI, Body, HTTPException, File
 from fastapi.responses import FileResponse
 from geopy.adapters import AioHTTPAdapter
 from geopy.geocoders import Nominatim
@@ -138,9 +137,7 @@ class ApiConfig:
             "exposure_database_filepath"
         ]
         if not os.path.exists(exposure_database_filepath):
-            logger.debug(
-                f"Database of scenario {scenario_name} does not exist... Returning none"
-            )
+            logger.debug(f"Database of scenario {scenario_name} does not exist... Returning none")
             logger.debug(exposure_database_filepath)
             return None
 
@@ -180,7 +177,7 @@ class ApiConfig:
         }
 
         config = {
-            "exposure_database": GDE_DB,  # Should eventually change to PostGIS, but is Spatialite for now.
+            "exposure_database": GDE_DB,
             "exposure_model_configs": exposure_models_config,
             "scenarios": {},
             "assessment_sources": {},
@@ -250,8 +247,8 @@ async def create_scenario(
     event_quakeml: str = Body(...),
 ):
     """
-    Create scenario for the losscalculator API. Using the bbox of the QuakeML file, the exposure database is clipped
-    and saved to the internal file system as a Spatialite DB.
+    Create scenario for the losscalculator API. Using the bbox of the QuakeML file, the exposure
+    database is clipped and saved to the internal file system as a Spatialite DB.
 
     Args:
         scenario (str):                 Name of the scenario.
@@ -297,9 +294,7 @@ async def create_scenario(
     exposure_model_db_name = os.path.join(API_CONFIG.data_dir, f"{scenario}Exposure.db")
     event_quakeml_copy = copy.deepcopy(event_quakeml)
     bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
-    await create_clipped_exposure_database(
-        API_CONFIG.exposure_database, exposure_model_db_name, bbox
-    )
+    await create_clipped_exposure_database(API_CONFIG.exposure_database, exposure_model_db_name, bbox)
 
     # Create a new scenario in the config file
     API_CONFIG.add_scenario(
@@ -375,7 +370,8 @@ async def create_and_run_scenario(
         event_quakeml (Body): Event as quakeml
         scenario (str):                 Scenario name
         scenario_description (str):     Description of the scenario
-        exposure_model_config (str):    Name of the exposure configuration. Currently, only Europe is implemented
+        exposure_model_config (str):    Name of the exposure configuration. Currently,
+                                        only Europe is implemented
         exposure_model_name (str):      Name of existing exposure model
         assessment_source (str):        Assessment identifier (e.g. campaign name)
 
@@ -460,6 +456,7 @@ async def create_damage_assessment_report(
     db = API_CONFIG.get_exposure_model_database(scenario)
     db.connect(init_spatial_metadata=False)
 
+
     # Add assessment source
     assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
     damage_scale_name = damage_report["damageScale"]["name"]
@@ -472,7 +469,8 @@ async def create_damage_assessment_report(
     if None in damage_scale_state_ids:
         raise HTTPException(
             status_code=500,
-            detail=f"Any damage scale state in {damage_scale_states} does not exist in the database",
+            detail=f"Any damage scale state in {damage_scale_states} "
+                   f"does not exist in the database",
         )
 
     date = damage_report.get("date", None)
