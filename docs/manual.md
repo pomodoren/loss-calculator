@@ -308,6 +308,7 @@ environment variables:
  * `HOSTNAME_SHAKEMAP` - URL of the [shakemap service](https://git.gfz-potsdam.de/marius/shakemapi/)
  * `LOSSCALCULATOR_DATA` - Path where losscalculator data is located. In this directory, the configuration file is located
    as well as all exposure models databases, taxonomy mappings CSV files and fragility XML files. 
+ * `GDE_DATABASE` - Location of the initial exposure database. 
 
 Start the API with:
 ```bash
@@ -316,66 +317,29 @@ uvicorn losscalculator.api:app
 
 ### API workflow
 
+All functions referenced in this section can be found in `examples/api-use/api-example.py`
+
 **Creating a first scenario**
 
-If an earthquake occurs, a QuakeML file should be created. This is used as input for the losscalculator. 
-Following code could create a new scenario for Attica, run losscalculator and save a Spatialite database of the result:
+If an earthquake occurs, a QuakeML file should be created. This is used as input for the loss-calculator. 
+To run the loss-calculator, a scenario needs to be created with the post request `create_scenario`. 
+Afterwards the scenario can be run in loss-calculator using `run_scenario`. They can also be combined using the
+function `create_and_run_scenario`. To retrieve the Spatialite DB, `get_scenario_database` can be used. 
 
-```python
-import requests
-
-quakeml = open("tests/data/test_exposuremodel/attica.quakeml", 'rb')
-scenario = "attica"
-base_url = "http://127.0.0.1:8000"  # This should be changed to the running API endpoint. 
-requests.post(url=base_url + "/create_and_run_scenario",
-                  headers={"Content-Type": "application/text"},
-                  data=quakeml,
-                  params= {"scenario": scenario,
-                          "description": "Test model of attica",
-                          "assessment_source": f"losscalculator_run_1"})
-
-output = requests.get(
-        url=base_url + "/get_scenario_database",
-        params={"scenario": "attica"})
-
-with open('output.sqlite', 'wb') as f:
-    f.write(output.content)
-```
 **Updating a scenario**
 
 If the earthquake turned out to be of a different size, a new QuakeML can be uploaded with a new assessment_source,
 in the same scenario. This time, the scenario is not created but only run using `run_scenario`. For example:
 
-```python
-quakeml = open("tests/data/test_exposuremodel/attica_v2.quakeml", 'rb')
-requests.post(url=base_url + "/run_scenario",
-                  headers={"Content-Type": "application/text"},
-                  data=quakeml,
-                  params= {"scenario": scenario,
-                           "assessment_source": f"losscalculator_run_2"})
-```
 **Assessment reports**
 
-A manual assessment can be uploaded using the `create_damage_assessment_report` endpoint. For example:
-```python
-report_json = open("tests/data/test_exposuremodel/attica.json", 'rb')
-requests.post(url=base_url + "/create_damage_assessment_report",
-                  headers={"Content-Type": "application/text"},
-                  data=report_json,
-                  params= {"scenario": scenario,
-                           "assessment_source": f"manual_assessment_2022_20_06"})
-```
+A manual assessment can be uploaded using the `create_damage_assessment_report` endpoint. The input is a scenario, an assessment source
+(e.g. '_damage assessment 23-06-2022_') and the damage assessment in JSON format. 
+
 **Mission planning**
 
 The API can also be used for mission planning. To update the mission planning of OSM buildings, 
-`update_mission_planning_status` should be used. An example:
-```python
-requests.post(url=base_url + "/update_mission_planning_status",
-                  headers={"Content-Type": "application/text"},
-                  params= {"scenario": scenario,
-                           "status": 1,
-                           "osm_ids": [1230123, 1230432, 1230432]})
-```
+`update_mission_planning_status` should be used. The input is a status ID (0; 1; 2) and a list of OSM IDs. 
 
 
 ### Running the API in a docker container

@@ -8,7 +8,7 @@ import sys
 import shutil
 
 import requests
-from typing import Optional, Union, List
+from typing import Optional, Union, List, Dict
 
 from fastapi import FastAPI, Body, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
@@ -26,13 +26,13 @@ QuakeMLUnpickler = Unpickler()
 
 app = FastAPI()
 
-GDE_DB = os.getenv("GDE_database")
+GDE_DB = os.getenv("GDE_DATABASE")
 
 
 class ApiConfig:
     def __init__(self):
         self.data_dir = os.environ.get("LOSSCALCULATOR_DATA", None)
-        self.exposure_database = os.environ.get("GDE_database")
+        self.exposure_database = GDE_DB
         if self.data_dir is None:
             logger.warning("Environment variable not set: LOSSCALCULATOR_DATA")
             self.data_dir = os.getcwd()
@@ -57,9 +57,7 @@ class ApiConfig:
 
         self.config["scenarios"][name] = {
             "description": description,
-            "exposure_database_filepath": os.path.join(
-                API_CONFIG.data_dir, exposure_model_database
-            ),
+            "exposure_database_filepath": exposure_model_database,
             "exposure_model_config": exposure_model_config,
         }
         self.write_json(self.config)
@@ -139,6 +137,11 @@ class ApiConfig:
         exposure_database_filepath = self.get_scenario_config(scenario_name)[
             "exposure_database_filepath"
         ]
+        if not os.path.exists(exposure_database_filepath):
+            logger.debug(f"Database of scenario {scenario_name} does not exist... Returning none")
+            logger.debug(exposure_database_filepath)
+            return None
+
         return ExposureDatabase(
             database_filepath=exposure_database_filepath,
             spatialite_filepath="mod_spatialite",
@@ -257,7 +260,7 @@ async def create_scenario(
         event_quakeml:                  The QuakeML file of the earthquake scenario.
     """
 
-    def create_clipped_exposure_database(or_exp_model_file, exposure_model_db_name, bbox):
+    async def create_clipped_exposure_database(or_exp_model_file, exposure_model_db_name, bbox):
         # Connect to exposure db
         or_exp_model = ExposureDatabase(
             database_filepath=or_exp_model_file, spatialite_filepath="mod_spatialite"
@@ -292,7 +295,7 @@ async def create_scenario(
     exposure_model_db_name = os.path.join(API_CONFIG.data_dir, f"{scenario}Exposure.db")
     event_quakeml_copy = copy.deepcopy(event_quakeml)
     bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
-    create_clipped_exposure_database(API_CONFIG.exposure_database, exposure_model_db_name, bbox)
+    await create_clipped_exposure_database(API_CONFIG.exposure_database, exposure_model_db_name, bbox)
 
     # Create a new scenario in the config file
     API_CONFIG.add_scenario(
@@ -419,7 +422,6 @@ async def update_mission_planning_status(
 
     logger.info(osm_ids)
     db = API_CONFIG.get_exposure_model_database(scenario)
-
     db.connect(init_spatial_metadata=False)
 
     sql_statement = "UPDATE Entity "
@@ -434,23 +436,31 @@ async def update_mission_planning_status(
 
 @app.post("/create_damage_assessment_report")
 async def create_damage_assessment_report(
-    scenario: str, assessment_source: str, damage_report: str = Body(...)
+    scenario: str, assessment_source: str, damage_report: bytes = File(...)
 ):
     """
     Args:
         scenario (str)
         assessment_source (str): Assssment identifier (e.g. campaign name)
-        damge_report (Body): ...
+        damage_report (bytes): ...
     """
+    if not API_CONFIG.exposure_database_exists(scenario):
+        logger.debug(API_CONFIG.get_exposure_model_database(scenario))
+        logger.debug(f"Database of scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Database of scenario {scenario} does not exist"
+        )
+    damage_report = json.loads(damage_report)
+
     # Connect to scenario db
     db = API_CONFIG.get_exposure_model_database(scenario)
-    if db is None:
-        raise HTTPException(status_code=500, detail="Scenario database does not exist.")
+    db.connect(init_spatial_metadata=False)
+
 
     # Add assessment source
     assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
-    damage_scale_name = damage_report["damage_scale"]["name"]
-    damage_scale_states = damage_report["damage_scale"]["states"]
+    damage_scale_name = damage_report["damageScale"]["name"]
+    damage_scale_states = damage_report["damageScale"]["states"]
     damage_scale_state_ids = [
         db.get_damage_state_id(damage_scale_name, state) for state in damage_scale_states
     ]
@@ -463,40 +473,19 @@ async def create_damage_assessment_report(
         )
 
     date = damage_report.get("date", None)
-    for osm_id in damage_report["osm_ids"]:
-        entity_id = db.get_entity_id(osm_id=osm_id)
+    for osm_id, vals in damage_report["osmBuildingIds"].items():
+        entity_id = db.get_entity_id(osm_id=int(osm_id))
         args = {
             "entity_id": entity_id,
             "assessment_source_id": assessment_source_id,
-            "damage_values": damage_report[osm_id]["damage_values"],
+            "damage_values": vals["damageValues"],
             "damage_ids": damage_scale_state_ids,
-            "comment": damage_report[osm_id].get("comment", ""),
+            "comment": vals.get("comment", ""),
             "date": date,
         }
         db.insert_complete_damage_assessment(**args)
-
-    # damage_report consists of:
-    # Damage scale -> binary or multi --> name/identifier
-    # OSM Buildings with:
-    # # OSM ID / entity ID
-    # # # Damage state / grade
-    # # # Probability
-    # # Date
-    # # Comment
-
-    # SEE FUNCTION: insert_complete_damage_assessment
-    # Check if damage scale exists in Spatialite DB
-
-    # Otherwise add in Spatialite DB damage_state: ID, damage_scale_name, damage_state_name.
-    # Unique constraint is on last 2
-
-    # For each OSM Building we create damage assessment with:
-    # magic_function(assessment_source, List of OSM_ID, List of damage_scale_name, List of damage_state_name, date, comment)
-
-    # Dictionary [Key: OSM_ID, values: {assessment_source: .., damage_scale_name: ..,
-    # damage_state_name: .., date: .., comment: ..}]
-    # e.g.: da[12039123]["assessment_source"]
-    return {"To be": "Created"}
+    db.close()
+    return {}
 
 
 async def region_from_event(event_quakeml) -> str:
