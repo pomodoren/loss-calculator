@@ -138,7 +138,9 @@ class ApiConfig:
             "exposure_database_filepath"
         ]
         if not os.path.exists(exposure_database_filepath):
-            logger.debug(f"Database of scenario {scenario_name} does not exist... Returning none")
+            logger.debug(
+                f"Database of scenario {scenario_name} does not exist... Returning none"
+            )
             logger.debug(exposure_database_filepath)
             return None
 
@@ -295,7 +297,9 @@ async def create_scenario(
     exposure_model_db_name = os.path.join(API_CONFIG.data_dir, f"{scenario}Exposure.db")
     event_quakeml_copy = copy.deepcopy(event_quakeml)
     bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
-    await create_clipped_exposure_database(API_CONFIG.exposure_database, exposure_model_db_name, bbox)
+    await create_clipped_exposure_database(
+        API_CONFIG.exposure_database, exposure_model_db_name, bbox
+    )
 
     # Create a new scenario in the config file
     API_CONFIG.add_scenario(
@@ -455,7 +459,6 @@ async def create_damage_assessment_report(
     # Connect to scenario db
     db = API_CONFIG.get_exposure_model_database(scenario)
     db.connect(init_spatial_metadata=False)
-
 
     # Add assessment source
     assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
