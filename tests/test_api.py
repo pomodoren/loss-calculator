@@ -24,6 +24,3 @@ def test_endpoint(quakeml_example):
 
     assert "Loss calculator failed to connect to shakemap service" in response.text
 
-
-def test_api(quakeml_file):
-    pass
