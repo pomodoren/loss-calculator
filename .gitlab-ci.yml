@@ -15,7 +15,7 @@ before_script:
   - virtualenv venv
   - source venv/bin/activate
   - pip3 install numpy
-  - pip3 install .
+  - pip3 install . --no-cache
   - pip3 install .[tests]
 
 linters:
