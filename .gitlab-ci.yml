@@ -16,11 +16,11 @@ before_script:
   - source venv/bin/activate
   - pip3 install numpy
   - pip3 install --no-cache-dir .
-  - pip3 install .[tests]
+  - pip3 install --no-cache-dir .[tests]
 
 linters:
   script:
-    - pip3 install .[linters]
+    - pip3 install --no-cache-dir .[linters]
     - make check
 
 tests:
