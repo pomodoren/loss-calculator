@@ -203,13 +203,20 @@ class LosscalculatorApi(FastAPI):
             spatialite_filepath="mod_spatialite",
         )
 
-    def write_json(self):
+    def write_json(self, config = None):
         """
         Write the configuration to a JSON file
+
+        Args:
+            config (optional):
+                Config file that needs to be saved
         """
 
+        if config is None:
+            config = self.config
+
         with open(self.config_file, "w") as f:
-            json.dump(self.config, f)
+            json.dump(config, f)
 
     def scenario_exists(self, name) -> bool:
         """
@@ -279,7 +286,7 @@ class LosscalculatorApi(FastAPI):
             "scenarios": {},
         }
 
-        self.write_json()
+        self.write_json(config)
         return config
 
     @property
