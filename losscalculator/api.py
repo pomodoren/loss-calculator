@@ -164,7 +164,7 @@ class ApiConfig:
         )
 
     def add_standard_config(self):
-        # This should be done in a Dockerfile but for now this will do.
+        # TODO: This should be done in a Dockerfile but for now this will do.
         exposure_model_config = {
             "fragility_source": os.path.join(self.data_dir, "EuropeFragilities.xml"),
             "taxonomy_map_filepath": os.path.join(self.data_dir, "EuropeTaxonomy.csv"),
@@ -210,7 +210,7 @@ class ApiConfig:
         ]
 
 
-# We need to decide if we want to instance API_CONFIG for every function call or as a global
+# TODO: We need to decide if we want to instance API_CONFIG for every function call or as a global
 # parameter like here.
 API_CONFIG = ApiConfig()
 
@@ -253,12 +253,16 @@ async def create_scenario(
     database is clipped and saved to the internal file system as a Spatialite DB.
 
     Args:
-        scenario (str):                 Name of the scenario.
-        description (str):              Description of the scenario.
-        exposure_model_config (str):    Name identifier of the configuration that is used.
-                                        This configuration includes a taxonomy mapping file
-                                        and a fragilities file.
-        event_quakeml:                  The QuakeML file of the earthquake scenario.
+        scenario (str):
+            Name of the scenario.
+        description (str):
+            Description of the scenario.
+        exposure_model_config (str):
+            Name identifier of the configuration that is used.
+            This configuration includes a taxonomy mapping file
+            and a fragilities file.
+        event_quakeml:
+            The QuakeML file of the earthquake scenario.
     """
 
     async def create_clipped_exposure_database(or_exp_model_file, exposure_model_db_name, bbox):
@@ -276,7 +280,7 @@ async def create_scenario(
         )
         cl_exp_model.connect()
 
-        # Add status column to Entity for mission planning
+        # Add status column to table Entity for mission planning
         sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
         cl_exp_model.cursor.execute(sql_statement)
         cl_exp_model.connection.commit()
@@ -292,7 +296,7 @@ async def create_scenario(
             detail=f"Exposure model preset {exposure_model_config} does not exist",
         )
 
-    # Clip exposure model in the quakeml file and copy to a new exposure db
+    # Clip exposure model in the QuakeML file and copy to a new exposure database
     exposure_model_db_name = os.path.join(API_CONFIG.data_dir, f"{scenario}Exposure.db")
     event_quakeml_copy = copy.deepcopy(event_quakeml)
     bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
@@ -456,7 +460,7 @@ async def create_damage_assessment_report(
         )
     damage_report = json.loads(damage_report)
 
-    # Connect to scenario db
+    # Connect to scenario database
     db = API_CONFIG.get_exposure_model_database(scenario)
     db.connect(init_spatial_metadata=False)
 

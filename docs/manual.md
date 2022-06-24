@@ -328,12 +328,12 @@ function `create_and_run_scenario`. To retrieve the Spatialite DB, `get_scenario
 
 **Updating a scenario**
 
-If the earthquake turned out to be of a different size, a new QuakeML can be uploaded with a new assessment_source,
+If the earthquake turned out to have different parameters, a new QuakeML can be uploaded with a new assessment_source,
 in the same scenario. This time, the scenario is not created but only run using `run_scenario`. For example:
 
 **Assessment reports**
 
-A manual assessment can be uploaded using the `create_damage_assessment_report` endpoint. The input is a scenario, an assessment source
+A damage assessment can be uploaded using the `create_damage_assessment_report` endpoint. The input is a scenario, an assessment source
 (e.g. '_damage assessment 23-06-2022_') and the damage assessment in JSON format. 
 
 **Mission planning**
