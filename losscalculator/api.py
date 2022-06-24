@@ -82,7 +82,7 @@ class LosscalculatorApi(FastAPI):
             "exposure_database_filepath": exposure_model_database,
             "exposure_model_config": exposure_model_config,
         }
-        self.write_json(self.config)
+        self.write_json()
 
     def add_exposure_model_to_config(
         self,
@@ -125,7 +125,7 @@ class LosscalculatorApi(FastAPI):
             "config": exposure_model_config,
         }
 
-        self.write_json(self.config)
+        self.write_json()
 
     def load_json(self):
         """
