@@ -329,7 +329,7 @@ function `create_and_run_scenario`. To retrieve the Spatialite DB, `get_scenario
 **Updating a scenario**
 
 If the earthquake turned out to have different parameters, a new QuakeML can be uploaded with a new assessment_source,
-in the same scenario. This time, the scenario is not created but only run using `run_scenario`. For example:
+in the same scenario. This time, the scenario is not created but only run using `run_scenario`.
 
 **Assessment reports**
 
