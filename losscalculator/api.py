@@ -203,7 +203,7 @@ class LosscalculatorApi(FastAPI):
             spatialite_filepath="mod_spatialite",
         )
 
-    def write_json(self, config = None):
+    def write_json(self, config=None):
         """
         Write the configuration to a JSON file
 
