@@ -62,7 +62,8 @@ class LosscalculatorApi(FastAPI):
             exposure_model_database (str):
                 File name of the scenario exposure model database
             exposure_model_config (str):
-                The name of the exposure model configuration that defines the taxonomy mapping and fragility curves
+                The name of the exposure model configuration that defines the taxonomy
+                mapping and fragility curves
             overwrite (bool):
                 Defines if a scenario can be overwritten.
         """
