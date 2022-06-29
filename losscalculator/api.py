@@ -687,12 +687,13 @@ async def get_quakeml_bbox(event_quakeml, margin: float = 3.0):
 
 def command_line_interface():
     logging.basicConfig(level=logging.INFO)
-    parser = argparse.ArgumentParser("Download and store ground motion fields")
+    parser = argparse.ArgumentParser("Download and store ground-motion fields")
     parser.add_argument("event_quakeml", help="event as quakeml file to download shakemap for")
     parser.add_argument(
         "--region",
+        "-r",
         action="store_true",
-        help="print region",
+        help="Print region",
     )
     parser.add_argument(
         "--out-filename",

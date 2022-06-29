@@ -33,7 +33,7 @@ class ShakemapiService:
             assert lats == responses[imt]["lats"]
             assert lons == responses[imt]["lons"]
 
-        # Merge data into one csv file
+        # Merge data into one CSV file
         # Not sure why there is one additional value in there.
         data = num.asarray([responses[imt]["values"][1:] for imt in self._im_types])
         data = num.vstack([num.asarray(lons), num.asarray(lats), data])
