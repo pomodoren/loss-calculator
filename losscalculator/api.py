@@ -255,7 +255,10 @@ class LosscalculatorApi(FastAPI):
                 Name of exposure database
         """
         if os.path.exists(self.get_scenario_config(name)["exposure_database_filepath"]):
-            logger.debug(f"Exposure database of scenario {name} does not exists. ")
+            logger.debug(
+                f"Exposure database of scenario {name} does not exists. \
+                Filepath is {self.get_scenario_config(name)['exposure_database_filepath']}"
+            )
             return False
 
         return True
