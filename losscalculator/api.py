@@ -188,18 +188,13 @@ class LosscalculatorApi(FastAPI):
         if not self.scenario_exists(scenario_name):
             return None
 
-        exposure_database_filepath = self.get_scenario_config(scenario_name)[
-            "exposure_database_filepath"
-        ]
-        if not os.path.exists(exposure_database_filepath):
-            logger.debug(
-                f"Database of scenario {scenario_name} does not exist... " f"Returning none"
-            )
-            logger.debug(exposure_database_filepath)
+        if not self.exposure_database_exists(scenario_name):
             return None
 
         return ExposureDatabase(
-            database_filepath=exposure_database_filepath,
+            database_filepath=self.get_scenario_config(scenario_name)[
+                "exposure_database_filepath"
+            ],
             spatialite_filepath="mod_spatialite",
         )
 
@@ -254,10 +249,13 @@ class LosscalculatorApi(FastAPI):
             name (str):
                 Name of exposure database
         """
-        if os.path.exists(self.get_scenario_config(name)["exposure_database_filepath"]):
+        exposure_database_filepath = self.get_scenario_config(name)[
+            "exposure_database_filepath"
+        ]
+        if not os.path.exists(exposure_database_filepath):
             logger.debug(
                 f"Exposure database of scenario {name} does not exists. \
-                Filepath is {self.get_scenario_config(name)['exposure_database_filepath']}"
+                Filepath is {exposure_database_filepath}."
             )
             return False
 
@@ -571,16 +569,17 @@ async def create_damage_assessment_report(
             Damage report in JSON file
     """
 
-    if not app.exposure_database_exists(scenario):
-        logger.debug(app.get_exposure_model_database(scenario))
-        logger.debug(f"Database of scenario {scenario} does not exist")
-        raise HTTPException(
-            status_code=500, detail=f"Database of scenario {scenario} does not exist"
-        )
     damage_report = json.loads(damage_report)
 
     # Connect to scenario database
     db = app.get_exposure_model_database(scenario)
+
+    if db is None:
+        logger.debug(f"Database of scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Database of scenario {scenario} does not exist"
+        )
+
     db.connect(init_spatial_metadata=False)
 
     # Add assessment source
