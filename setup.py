@@ -35,5 +35,5 @@ setup(
             "losscalculator = losscalculator.damage_calculator:command_line_interface"
         ]
     },
-    python_requires="<3.10,>=3.6",
+    python_requires="<=3.10,>=3.6",
 )
