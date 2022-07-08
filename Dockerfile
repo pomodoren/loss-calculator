@@ -4,7 +4,8 @@ LABEL maintainer="marius.kriegerowski@gfz-potsdam.de"
 
 WORKDIR /usr/src/loss-calculator
 
-RUN apt-get clean && apt-get -y update && apt-get install -y libgdal-dev sqlite3=3.39.0-r0 libsqlite3-mod-spatialite
+RUN apt-get clean && apt-get -y update && apt-get install -y libgdal-dev sqlite3 libsqlite3-mod-spatialite
+RUN apt list -a sqlite3
 
 # Install dependencies first to improve layer cacheing
 COPY setup.py .
