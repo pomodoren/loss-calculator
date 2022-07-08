@@ -1,4 +1,4 @@
-FROM python:3.9-Alpine
+FROM python:3.9-alpine
 
 LABEL maintainer="marius.kriegerowski@gfz-potsdam.de"
 
