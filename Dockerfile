@@ -1,11 +1,10 @@
-FROM python:3.9-alpine
+FROM python:3.9
 
 LABEL maintainer="marius.kriegerowski@gfz-potsdam.de"
 
 WORKDIR /usr/src/loss-calculator
 
-# RUN apt-get clean && apt-get -y update && apt-get install -y libgdal-dev sqlite3=3.38 libsqlite3-mod-spatialite
-RUN apk update && apk add gdal-dev sqlite libspatialite
+RUN apt-get clean && apt-get -y update && apt-get install -y libgdal-dev sqlite3=3.38 libsqlite3-mod-spatialite
 
 # Install dependencies first to improve layer cacheing
 COPY setup.py .
