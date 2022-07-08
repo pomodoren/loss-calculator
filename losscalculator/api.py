@@ -254,7 +254,7 @@ class LosscalculatorApi(FastAPI):
         ]
         if not os.path.exists(exposure_database_filepath):
             logger.debug(
-                f"Exposure database of scenario {name} does not exists. \
+                f"Exposure database of scenario {name} does not exists.\n \
                 Filepath is {exposure_database_filepath}."
             )
             return False
@@ -532,24 +532,25 @@ async def update_mission_planning_status(
         logger.debug(f"Scenario {scenario} does not exist")
         raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
 
-    if not app.exposure_database_exists(scenario):
-        logger.debug(app.get_exposure_model_database(scenario))
-        logger.debug(f"Database of scenario {scenario} does not exist")
+    logger.info(osm_ids)
+    db = app.get_exposure_model_database(scenario)
+    if db is None:
         raise HTTPException(
             status_code=500, detail=f"Database of scenario {scenario} does not exist"
         )
 
-    logger.info(osm_ids)
-    db = app.get_exposure_model_database(scenario)
+    logger.debug("Connecting to database...")
     db.connect(init_spatial_metadata=False)
 
     sql_statement = "UPDATE Entity "
     sql_statement += f"SET status={status} "
     sql_statement += f"WHERE osm_id IN ({','.join(osm_ids)})"
-    logger.info(sql_statement)
+
+    logger.debug(sql_statement)
     db.cursor.execute(sql_statement)
     db.connection.commit()
     db.close()
+    logger.debug("Entities updated.")
     return {}
 
 
