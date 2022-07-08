@@ -26,7 +26,7 @@ setup(
         "geopy~=2.2.0",
         "aiohttp~=3.8.1",
         "python-multipart~=0.0.5",
-        "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/master/exposure-lib-master.zip",  # noqa: E501
+        "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/feature/sqlite_support/exposure-lib-feature-sqlite_support.zip",  # noqa: E501
     ],
     extras_require={"tests": tests_require, "linters": linters_require},
     packages=find_packages(),
@@ -35,5 +35,5 @@ setup(
             "losscalculator = losscalculator.damage_calculator:command_line_interface"
         ]
     },
-    python_requires="<=3.10,>=3.6",
+    python_requires="<3.10,>=3.6",
 )
