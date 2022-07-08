@@ -581,10 +581,13 @@ async def create_damage_assessment_report(
             status_code=500, detail=f"Database of scenario {scenario} does not exist"
         )
 
+    logger.debug("Connecting to database...")
     db.connect(init_spatial_metadata=False)
 
     # Add assessment source
+    logger.debug(f"Adding assessment source {assessment_source}")
     assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
+    logger.debug(f"Current assessment source ID: {assessment_source_id}")
     damage_scale_name = damage_report["damageScale"]["name"]
     damage_scale_states = damage_report["damageScale"]["states"]
     damage_scale_state_ids = [
@@ -610,6 +613,7 @@ async def create_damage_assessment_report(
             "comment": vals.get("comment", ""),
             "date": date,
         }
+        logger.debug(f"Inserting in database for OSM building {osm_id}: \n {args}")
         db.insert_complete_damage_assessment(**args)
     db.close()
     return {}
