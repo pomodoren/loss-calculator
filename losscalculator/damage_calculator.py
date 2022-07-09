@@ -20,7 +20,6 @@
 import logging
 import argparse
 import datetime
-import os
 import sys
 
 import numpy as np
@@ -233,7 +232,7 @@ def command_line_interface():
         "--assessment-source",
         type=str,
         default="Default",
-        help="Unique identifier of the damage assessment run.",
+        help="Unique identifier of the damage assessment run",
     )
     parser.add_argument(
         "-f",
@@ -282,42 +281,6 @@ def command_line_interface():
         help="File path of the spatialite extension (default: mod_spatialite)",
     )
     parser.add_argument(
-        "-r",
-        "--results",
-        required=False,
-        type=str,
-        default="damage_result.gpkg",
-        help="path to the file to write the results to (default: damage_result.gpkg) ",
-    )
-    parser.add_argument(
-        "-o",
-        "--output-format",
-        required=False,
-        type=str,
-        default="gpkg",
-        choices=["gpkg", "csv"],
-        help="format of the result output, either Geopackage ('gpkg') or comma-separated "
-        + "values file ('csv'). Output to Geopackage only works without option '-a'."
-        + "Options: ['gpkg', 'csv'] (default: 'gpkg')",
-    )
-    parser.add_argument(
-        "-w",
-        "--overwrite",
-        required=False,
-        action="store_true",
-        help="overwrite result file if it already exists",
-    )
-    parser.add_argument(
-        "-a",
-        "--aggregation",
-        required=False,
-        type=str,
-        default="building",
-        choices=["no", "building", "tile"],
-        help="type of result aggregation. 'no' provides detailed results for debugging "
-        + "and does not work with output to Geopackage files ('-o gpkg).",
-    )
-    parser.add_argument(
         "-t",
         "--taxonomy-map",
         required=False,
@@ -339,10 +302,6 @@ def command_line_interface():
     gm_field_filepath = args.ground_motion_field
     exposure_database_filepath = args.exposure
     spatialite_extension_filepath = args.spatialite_extension
-    result_filepath = args.results
-    output_format = args.output_format
-    overwrite_result_file = args.overwrite
-    aggregation_type = args.aggregation
     taxonomy_map_filepath = args.taxonomy_map
 
     if command == "version":
@@ -377,21 +336,9 @@ def command_line_interface():
                     + "fragility functions as CSV files."
                 )
                 exit()
-        if output_format == "gpkg" and aggregation_type == "no":
-            print("Error: Cannot output to Geopackage file without aggregation (-a option). ")
-            exit()
-        if os.path.exists(result_filepath):
-            if not overwrite_result_file:
-                print(
-                    "Error: The result file exists. Please choose another file name or set "
-                    + "--overwrite to overwrite the existing result file."
-                )
-                exit()
-            else:
-                os.remove(result_filepath)
 
         start_time = datetime.datetime.now()
-        print(start_time)
+        logger.info("Start time: %s" % start_time)
 
         gm_field = GMField.load_from_csv(gm_field_filepath)
 
@@ -406,7 +353,7 @@ def command_line_interface():
             use_xml_fragilities,
             spatialite_extension_filepath,
         )
-        print("Execution time of the script", (datetime.datetime.now() - start_time))
+        logger.info("Execution time: %s" % (datetime.datetime.now() - start_time))
     else:
         print("Command unknown. Exiting.")
 
