@@ -6,21 +6,22 @@ import json
 
 def main():
     # Option to combine scenario creation/run
-    combine_create_and_run = True
+    combine_create_and_run = False
 
     # General params
-    base_url = "http://127.0.0.1:8000/"
+    base_url = "http://losscalculator.openbuildingmap.org/"
     headers = {"Content-Type": "application/text"}
 
     # QuakeML input file
-    QuakeML = open("tests/data/test_exposuremodel/attica.quakeml", "rb")
+    QuakeML = open("attica.quakeml", "rb")
 
     # Scenario name that is referenced throughout the process
+    # This scenario is only added once. (in create_scenario)
     scenario = "attica"
 
     # Assessment source names that should be different for each request
-    loss_assessment_source = "loss-calculator run 1"
-    manual_assessment_source = "damage report 1"
+    loss_assessment_source = "loss-calculator_7_9_2022"
+    manual_assessment_source = "damage_report_7_9_2022"
 
     # Spatialite output file
     db_output_file = "attica.db"
@@ -55,7 +56,7 @@ def main():
         )
 
     # Update mission planning
-    updated_osm_ids = [45404497, 45404498, 751883199, 751865286]
+    updated_osm_ids = [655774755, 574890904, 574890960, 655831669]
     updated_status = 1
     requests.post(
         url=base_url + "update_mission_planning_status",
@@ -67,7 +68,7 @@ def main():
     r = requests.post(
         url=base_url + "create_damage_assessment_report",
         params={"scenario": scenario, "assessment_source": manual_assessment_source},
-        files={"damage_report": open("same_damage_report.json", "rb")},
+        files={"damage_report": open("damage_report.json", "rb")},
     )
 
     # Get Spatialite (Sqlite) database output

@@ -591,7 +591,7 @@ async def create_damage_assessment_report(
     damage_scale_name = damage_report["damageScale"]["name"]
     damage_scale_states = damage_report["damageScale"]["states"]
     damage_scale_state_ids = [
-        db.get_damage_state_id(damage_scale_name, state) for state in damage_scale_states
+        db.insert_damage_state(damage_scale_name, state) for state in damage_scale_states
     ]
 
     # Check if all damage scale states are valid
