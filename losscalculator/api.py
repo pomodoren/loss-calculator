@@ -548,7 +548,8 @@ async def update_mission_planning_status(
 
     logger.debug(sql_statement)
     db.cursor.execute(sql_statement)
-    db.commit_and_close()
+    db.connection.commit()
+    db.close()
     logger.debug("Entities updated.")
     return {}
 
@@ -615,7 +616,8 @@ async def create_damage_assessment_report(
         logger.debug(f"Inserting in database for OSM building {osm_id}: \n {args}")
         db.insert_complete_damage_assessment(**args)
 
-    db.commit_and_close()
+    db.connection.commit()
+    db.close()
     return {}
 
 
