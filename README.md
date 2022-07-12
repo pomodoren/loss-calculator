@@ -1,9 +1,9 @@
 # losscalculator
 
 This program computes the probabilities of occurrence of damage states for scenario
-earthquakes, given a ground-motion field, an exposure model representing the assets in the
+earthquakes, given a ground-motion field, a database exposure model representing the assets in the
 region of interest and fragility functions that model the probability of exceeding different damage states given an intensity measure level.
-For more information and input examples, please read the [manual](docs/manual.md).
+For more information and input examples, please read the [manual](docs/manual.md).  
 
 ## Prerequisites
 
@@ -30,49 +30,44 @@ Install the loss calculator:
 
 To run the program please call:
 
-`losscalculator damage [OPTIONS] -e filepath -f pathname -g filepath -t filepath -w`
+`losscalculator damage [OPTIONS] -e filepath -f pathname (or -c pathname/searchpattern) -g filepath -t filepath -S string`
 
 or
 
-`python3 main.py damage [OPTIONS] -e filepath -f pathname -g filepath -t filepath -w`
+`python3 main.py damage [OPTIONS] -e filepath -f pathname (or -c pathname/searchpattern) -g filepath -t filepath -S string`
 
 The execution command above is an example and could be changed to fit other available inputs and needs.  
-Please note that as of now this program only computes damage. Thus it can only be used with the command `damage` as shown above.  
+Please note that as of now this program only computes damages, therefore it can only be used with the command `damage` as shown above.  
 
 To check the version please execute: `losscalculator version`
 
 ### Required Parameters
 
-`-c`, `--csv-directory=pathname`
+`-c`, `--csv-directory=pathname/search-pattern`
 
-Defines the file search pattern for fragility functions as CSV files (e.g. `pathname/*.csv`).
+Defines the file search pattern for CSV format fragility function files (e.g. `pathname/*.csv`). Please note that the fragility functions should be given in either XML (through `-f` option) or CSV (through `-c` option) format.
 
 `-e`, `--exposure=filepath`
 
-Defines the file path to the exposure model (only CSV or Spatialite database are allowed).  
+Defines the path to the exposure database file. Please use the [preprocessor.py](utils/preprocessor.py) to import CSV exposure models into the database with correct structure.  
 
 `-f`, `--fragility-file=filepath`
 
-Defines the filepath to the XML fragility-function file.   
+Defines the filepath to the XML fragility-function file. Please note that the fragility functions should be given either in XML (through `-f` option) or CSV (through `-c` option) format. 
 
 `-g`, `--ground-motion-field=filepath`
 
-Defines the file path of the ground-motion field file.  
+Defines the filepath of the ground-motion field file.  
+
+`-S`, `--assessment-source=string`
+
+Defines the source of the damage assessment (e.g. `loss-calculator` or `crowd-sourcing_13-08-2020_2389745`). Please note that the `assessment_source` needs to be unique for every single execution of the damage assessment, even if the source remains the same. The preferred format is Source_Date_Time_FurtherNote such as `crowdsourcing_22052022_0835_EMS98`.
 
 `-t`, `--taxonomy-map=filepath`
 
-File path of the file containing the mapping from complex taxonomy strings to the simpler taxonomy string as provided by the fragility functions. If not provided, taxonomy strings will be used as is requiring matching fragility functions.
+Filepath of the file containing the mapping from complex taxonomy strings to the simpler taxonomy string as provided by the fragility functions. If not provided, taxonomy strings will be used as they appear in the exposure model file.
 
 ### Optional Parameters
-
-`-a`, `--aggregation`
-
-Defines the type of the result aggregation. Options: [`no`, `building`, `tile`]. Default is `building`.
-`no` provides detailed results, best used for debugging, and does not work with the output in Geopackage format. Options `building`/`tile` result in aggregation of the results per `building`/`tile`.
-
-`-E`, `--exposure-format`
-
-Defines format of the exposure model file. Options: [`spatialite`, `csv`]. Default is `csv`. 
 
 `-h`, `--help`
 
@@ -95,26 +90,14 @@ The default set is defined as follows:
     "MMI": "gmv_MMI",  
 }`
 
-`-o`, `--output-format`
-
-Defines format of the result output, either Geopackage or CSV. Options: [`gpkg`, `csv`]. Default is `gpkg`.
-Output to Geopackage only works WITHOUT option `-a`.
-
-`-r`, `--results=filepath`
-
-Defines the result file path. Default is `damage_result.gpkg`. 
-
 `-s`, `--spatialite-extension=filepath`
 
 Defines the file path of the Spatialite extension. Default is `mod_spatialite`. 
 
-`-w`, `--overwrite`
-
-If set, an existing result file will be overwritten, otherwise the program will terminate.
 
 ## Copyright and copyleft
 
-Copyright (C) 2020
+Copyright (C) 2020-2022
 
 * Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 

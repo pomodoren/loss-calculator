@@ -246,7 +246,7 @@ def command_line_interface():
         "--csv-directory",
         required=False,
         type=str,
-        help="path name of the directory containing fragility functions as CSV files (*.csv)",
+        help="file search pattern for selecting fragility-function CSV files (eg. " + "*.csv)",
     )
     parser.add_argument(
         "-m",
