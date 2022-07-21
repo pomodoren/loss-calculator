@@ -1,0 +1,3584 @@
+<?xml version="1.0" ?>
+<nrml xmlns="http://openquake.org/xmlns/nrml/0.5">
+<fragilityModel assetCategory="buildings" id="fragility_model" lossCategory="structural">
+<description>SERA fragility models for Europe in terms of various SA</description>
+<limitStates>slight moderate extensive complete</limitStates>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.692" stddev="1.179"/>
+<params ls="moderate" mean="2.697" stddev="1.88"/>
+<params ls="extensive" mean="3.333" stddev="2.323"/>
+<params ls="complete" mean="3.806" stddev="2.652"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.728" stddev="1.311"/>
+<params ls="moderate" mean="2.492" stddev="1.89"/>
+<params ls="extensive" mean="3.288" stddev="2.494"/>
+<params ls="complete" mean="4.037" stddev="3.062"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.028" stddev="1.513"/>
+<params ls="moderate" mean="2.686" stddev="2.004"/>
+<params ls="extensive" mean="3.373" stddev="2.516"/>
+<params ls="complete" mean="4.014" stddev="2.994"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.09" stddev="1.567"/>
+<params ls="moderate" mean="2.774" stddev="2.08"/>
+<params ls="extensive" mean="3.491" stddev="2.617"/>
+<params ls="complete" mean="4.161" stddev="3.119"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.904" stddev="0.662"/>
+<params ls="moderate" mean="1.742" stddev="1.275"/>
+<params ls="extensive" mean="2.301" stddev="1.685"/>
+<params ls="complete" mean="2.732" stddev="2.0"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.801" stddev="0.657"/>
+<params ls="moderate" mean="1.626" stddev="1.334"/>
+<params ls="extensive" mean="2.259" stddev="1.853"/>
+<params ls="complete" mean="2.778" stddev="2.279"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H4" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.808" stddev="0.734"/>
+<params ls="moderate" mean="1.631" stddev="1.482"/>
+<params ls="extensive" mean="2.315" stddev="2.104"/>
+<params ls="complete" mean="2.896" stddev="2.632"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H5" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.622" stddev="1.756"/>
+<params ls="moderate" mean="3.817" stddev="4.131"/>
+<params ls="extensive" mean="5.985" stddev="6.477"/>
+<params ls="complete" mean="8.016" stddev="8.674"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.863" stddev="0.871"/>
+<params ls="moderate" mean="2.005" stddev="2.024"/>
+<params ls="extensive" mean="3.236" stddev="3.267"/>
+<params ls="complete" mean="4.45" stddev="4.493"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.021" stddev="0.923"/>
+<params ls="moderate" mean="2.075" stddev="1.876"/>
+<params ls="extensive" mean="3.195" stddev="2.887"/>
+<params ls="complete" mean="4.285" stddev="3.872"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.207" stddev="0.985"/>
+<params ls="moderate" mean="2.133" stddev="1.74"/>
+<params ls="extensive" mean="3.098" stddev="2.528"/>
+<params ls="complete" mean="4.022" stddev="3.282"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUH_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.45" stddev="1.139"/>
+<params ls="moderate" mean="2.304" stddev="1.811"/>
+<params ls="extensive" mean="3.195" stddev="2.511"/>
+<params ls="complete" mean="4.043" stddev="3.178"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.82" stddev="0.597"/>
+<params ls="moderate" mean="1.373" stddev="1.001"/>
+<params ls="extensive" mean="1.693" stddev="1.233"/>
+<params ls="complete" mean="1.923" stddev="1.401"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.994" stddev="0.782"/>
+<params ls="moderate" mean="1.5" stddev="1.18"/>
+<params ls="extensive" mean="2.015" stddev="1.585"/>
+<params ls="complete" mean="2.497" stddev="1.964"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.2" stddev="0.967"/>
+<params ls="moderate" mean="1.683" stddev="1.355"/>
+<params ls="extensive" mean="2.178" stddev="1.755"/>
+<params ls="complete" mean="2.64" stddev="2.127"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.612" stddev="0.472"/>
+<params ls="moderate" mean="0.894" stddev="0.69"/>
+<params ls="extensive" mean="1.194" stddev="0.921"/>
+<params ls="complete" mean="1.481" stddev="1.143"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.461" stddev="0.405"/>
+<params ls="moderate" mean="1.052" stddev="0.925"/>
+<params ls="extensive" mean="1.452" stddev="1.275"/>
+<params ls="complete" mean="1.765" stddev="1.551"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.444" stddev="0.464"/>
+<params ls="moderate" mean="1.103" stddev="1.154"/>
+<params ls="extensive" mean="1.617" stddev="1.691"/>
+<params ls="complete" mean="2.046" stddev="2.14"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.319" stddev="0.33"/>
+<params ls="moderate" mean="0.947" stddev="0.982"/>
+<params ls="extensive" mean="1.558" stddev="1.614"/>
+<params ls="complete" mean="2.127" stddev="2.204"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.349" stddev="0.31"/>
+<params ls="moderate" mean="0.906" stddev="0.804"/>
+<params ls="extensive" mean="1.452" stddev="1.288"/>
+<params ls="complete" mean="1.961" stddev="1.74"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.424" stddev="0.359"/>
+<params ls="moderate" mean="0.966" stddev="0.817"/>
+<params ls="extensive" mean="1.497" stddev="1.267"/>
+<params ls="complete" mean="1.993" stddev="1.687"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.52" stddev="0.425"/>
+<params ls="moderate" mean="1.061" stddev="0.868"/>
+<params ls="extensive" mean="1.605" stddev="1.314"/>
+<params ls="complete" mean="2.118" stddev="1.734"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.643" stddev="0.514"/>
+<params ls="moderate" mean="1.183" stddev="0.944"/>
+<params ls="extensive" mean="1.728" stddev="1.38"/>
+<params ls="complete" mean="2.241" stddev="1.789"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUL_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.799" stddev="0.623"/>
+<params ls="moderate" mean="1.314" stddev="1.025"/>
+<params ls="extensive" mean="1.832" stddev="1.429"/>
+<params ls="complete" mean="2.315" stddev="1.805"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.203" stddev="0.845"/>
+<params ls="moderate" mean="1.966" stddev="1.381"/>
+<params ls="extensive" mean="2.432" stddev="1.708"/>
+<params ls="complete" mean="2.775" stddev="1.949"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.289" stddev="1.004"/>
+<params ls="moderate" mean="1.955" stddev="1.523"/>
+<params ls="extensive" mean="2.634" stddev="2.052"/>
+<params ls="complete" mean="3.268" stddev="2.546"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.547" stddev="1.188"/>
+<params ls="moderate" mean="2.159" stddev="1.657"/>
+<params ls="extensive" mean="2.786" stddev="2.138"/>
+<params ls="complete" mean="3.369" stddev="2.586"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.603" stddev="1.242"/>
+<params ls="moderate" mean="2.24" stddev="1.736"/>
+<params ls="extensive" mean="2.894" stddev="2.243"/>
+<params ls="complete" mean="3.503" stddev="2.715"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.654" stddev="0.514"/>
+<params ls="moderate" mean="1.364" stddev="1.072"/>
+<params ls="extensive" mean="1.835" stddev="1.443"/>
+<params ls="complete" mean="2.2" stddev="1.73"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.613" stddev="0.547"/>
+<params ls="moderate" mean="1.346" stddev="1.201"/>
+<params ls="extensive" mean="1.902" stddev="1.697"/>
+<params ls="complete" mean="2.358" stddev="2.103"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H4" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.661" stddev="0.749"/>
+<params ls="moderate" mean="1.52" stddev="1.722"/>
+<params ls="extensive" mean="2.249" stddev="2.548"/>
+<params ls="complete" mean="2.879" stddev="3.263"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.525" stddev="0.544"/>
+<params ls="moderate" mean="1.429" stddev="1.48"/>
+<params ls="extensive" mean="2.357" stddev="2.441"/>
+<params ls="complete" mean="3.248" stddev="3.365"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.601" stddev="0.561"/>
+<params ls="moderate" mean="1.446" stddev="1.351"/>
+<params ls="extensive" mean="2.316" stddev="2.164"/>
+<params ls="complete" mean="3.151" stddev="2.943"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.721" stddev="0.633"/>
+<params ls="moderate" mean="1.528" stddev="1.342"/>
+<params ls="extensive" mean="2.356" stddev="2.068"/>
+<params ls="complete" mean="3.146" stddev="2.762"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.881" stddev="0.73"/>
+<params ls="moderate" mean="1.638" stddev="1.356"/>
+<params ls="extensive" mean="2.405" stddev="1.991"/>
+<params ls="complete" mean="3.129" stddev="2.59"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LDUAL-DUM_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.065" stddev="0.852"/>
+<params ls="moderate" mean="1.784" stddev="1.427"/>
+<params ls="extensive" mean="2.517" stddev="2.013"/>
+<params ls="complete" mean="3.207" stddev="2.564"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-0_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.774" stddev="1.526"/>
+<params ls="moderate" mean="4.244" stddev="3.649"/>
+<params ls="extensive" mean="6.634" stddev="5.703"/>
+<params ls="complete" mean="8.847" stddev="7.606"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-0_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.863" stddev="0.93"/>
+<params ls="moderate" mean="1.971" stddev="2.124"/>
+<params ls="extensive" mean="3.121" stddev="3.364"/>
+<params ls="complete" mean="4.229" stddev="4.558"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-0_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.771" stddev="0.621"/>
+<params ls="moderate" mean="1.507" stddev="1.213"/>
+<params ls="extensive" mean="2.23" stddev="1.795"/>
+<params ls="complete" mean="2.902" stddev="2.335"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.395" stddev="0.316"/>
+<params ls="moderate" mean="0.779" stddev="0.622"/>
+<params ls="extensive" mean="1.174" stddev="0.939"/>
+<params ls="complete" mean="1.552" stddev="1.241"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.417" stddev="0.311"/>
+<params ls="moderate" mean="0.783" stddev="0.584"/>
+<params ls="extensive" mean="1.155" stddev="0.861"/>
+<params ls="complete" mean="1.507" stddev="1.123"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.526" stddev="0.435"/>
+<params ls="moderate" mean="0.938" stddev="0.775"/>
+<params ls="extensive" mean="1.36" stddev="1.124"/>
+<params ls="complete" mean="1.76" stddev="1.454"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-10_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.774" stddev="1.526"/>
+<params ls="moderate" mean="4.244" stddev="3.649"/>
+<params ls="extensive" mean="6.634" stddev="5.703"/>
+<params ls="complete" mean="8.847" stddev="7.606"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-10_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.859" stddev="0.936"/>
+<params ls="moderate" mean="2.007" stddev="2.187"/>
+<params ls="extensive" mean="3.205" stddev="3.492"/>
+<params ls="complete" mean="4.362" stddev="4.753"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-10_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.797" stddev="0.646"/>
+<params ls="moderate" mean="1.614" stddev="1.308"/>
+<params ls="extensive" mean="2.413" stddev="1.955"/>
+<params ls="complete" mean="3.153" stddev="2.555"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-10_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.428" stddev="0.347"/>
+<params ls="moderate" mean="0.928" stddev="0.752"/>
+<params ls="extensive" mean="1.452" stddev="1.177"/>
+<params ls="complete" mean="1.959" stddev="1.589"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-10_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.504" stddev="0.392"/>
+<params ls="moderate" mean="1.046" stddev="0.813"/>
+<params ls="extensive" mean="1.597" stddev="1.242"/>
+<params ls="complete" mean="2.121" stddev="1.649"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-10_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.61" stddev="0.48"/>
+<params ls="moderate" mean="1.261" stddev="0.992"/>
+<params ls="extensive" mean="1.919" stddev="1.51"/>
+<params ls="complete" mean="2.542" stddev="2.0"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-15_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.776" stddev="1.527"/>
+<params ls="moderate" mean="4.248" stddev="3.652"/>
+<params ls="extensive" mean="6.64" stddev="5.708"/>
+<params ls="complete" mean="8.856" stddev="7.613"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-15_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.87" stddev="0.935"/>
+<params ls="moderate" mean="2.112" stddev="2.271"/>
+<params ls="extensive" mean="3.416" stddev="3.673"/>
+<params ls="complete" mean="4.681" stddev="5.034"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-15_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.851" stddev="0.696"/>
+<params ls="moderate" mean="1.847" stddev="1.512"/>
+<params ls="extensive" mean="2.81" stddev="2.3"/>
+<params ls="complete" mean="3.699" stddev="3.027"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-15_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.509" stddev="0.435"/>
+<params ls="moderate" mean="1.283" stddev="1.096"/>
+<params ls="extensive" mean="2.107" stddev="1.799"/>
+<params ls="complete" mean="2.913" stddev="2.489"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-15_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.607" stddev="0.494"/>
+<params ls="moderate" mean="1.474" stddev="1.2"/>
+<params ls="extensive" mean="2.391" stddev="1.946"/>
+<params ls="complete" mean="3.285" stddev="2.674"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-15_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.678" stddev="0.519"/>
+<params ls="moderate" mean="1.579" stddev="1.209"/>
+<params ls="extensive" mean="2.514" stddev="1.925"/>
+<params ls="complete" mean="3.415" stddev="2.614"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-20_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.796" stddev="1.553"/>
+<params ls="moderate" mean="4.328" stddev="3.743"/>
+<params ls="extensive" mean="6.798" stddev="5.878"/>
+<params ls="complete" mean="9.097" stddev="7.866"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-20_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.93" stddev="1.008"/>
+<params ls="moderate" mean="2.472" stddev="2.68"/>
+<params ls="extensive" mean="4.123" stddev="4.47"/>
+<params ls="complete" mean="5.746" stddev="6.228"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-20_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.95" stddev="0.748"/>
+<params ls="moderate" mean="2.176" stddev="1.713"/>
+<params ls="extensive" mean="3.388" stddev="2.667"/>
+<params ls="complete" mean="4.524" stddev="3.561"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-20_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.118" stddev="0.851"/>
+<params ls="moderate" mean="2.462" stddev="1.875"/>
+<params ls="extensive" mean="3.787" stddev="2.885"/>
+<params ls="complete" mean="5.026" stddev="3.829"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-20_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.303" stddev="1.058"/>
+<params ls="moderate" mean="2.877" stddev="2.336"/>
+<params ls="extensive" mean="4.443" stddev="3.608"/>
+<params ls="complete" mean="5.914" stddev="4.802"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-20_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.696" stddev="0.539"/>
+<params ls="moderate" mean="1.77" stddev="1.371"/>
+<params ls="extensive" mean="2.937" stddev="2.276"/>
+<params ls="complete" mean="4.095" stddev="3.173"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-25_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.809" stddev="1.564"/>
+<params ls="moderate" mean="4.39" stddev="3.797"/>
+<params ls="extensive" mean="6.921" stddev="5.985"/>
+<params ls="complete" mean="9.284" stddev="8.029"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-25_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="2.136" stddev="2.29"/>
+<params ls="moderate" mean="4.978" stddev="5.337"/>
+<params ls="extensive" mean="7.769" stddev="8.329"/>
+<params ls="complete" mean="10.376" stddev="11.123"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-25_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.056" stddev="0.86"/>
+<params ls="moderate" mean="2.515" stddev="2.048"/>
+<params ls="extensive" mean="4.014" stddev="3.269"/>
+<params ls="complete" mean="5.45" stddev="4.438"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-25_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.157" stddev="0.848"/>
+<params ls="moderate" mean="2.63" stddev="1.926"/>
+<params ls="extensive" mean="4.113" stddev="3.012"/>
+<params ls="complete" mean="5.515" stddev="4.039"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-25_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.301" stddev="0.981"/>
+<params ls="moderate" mean="2.93" stddev="2.208"/>
+<params ls="extensive" mean="4.561" stddev="3.437"/>
+<params ls="complete" mean="6.099" stddev="4.596"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-25_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.705" stddev="0.551"/>
+<params ls="moderate" mean="1.859" stddev="1.453"/>
+<params ls="extensive" mean="3.136" stddev="2.451"/>
+<params ls="complete" mean="4.415" stddev="3.45"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-30_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.799" stddev="1.531"/>
+<params ls="moderate" mean="4.389" stddev="3.734"/>
+<params ls="extensive" mean="6.929" stddev="5.896"/>
+<params ls="complete" mean="9.302" stddev="7.915"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-30_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="2.188" stddev="2.203"/>
+<params ls="moderate" mean="5.075" stddev="5.111"/>
+<params ls="extensive" mean="7.912" stddev="7.967"/>
+<params ls="complete" mean="10.561" stddev="10.635"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-30_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.131" stddev="0.958"/>
+<params ls="moderate" mean="2.811" stddev="2.38"/>
+<params ls="extensive" mean="4.585" stddev="3.882"/>
+<params ls="complete" mean="6.314" stddev="5.346"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-30_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.217" stddev="0.867"/>
+<params ls="moderate" mean="2.794" stddev="1.991"/>
+<params ls="extensive" mean="4.402" stddev="3.137"/>
+<params ls="complete" mean="5.935" stddev="4.229"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-30_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.327" stddev="0.958"/>
+<params ls="moderate" mean="3.029" stddev="2.185"/>
+<params ls="extensive" mean="4.752" stddev="3.428"/>
+<params ls="complete" mean="6.389" stddev="4.609"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-30_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.445" stddev="1.104"/>
+<params ls="moderate" mean="3.303" stddev="2.524"/>
+<params ls="extensive" mean="5.186" stddev="3.963"/>
+<params ls="complete" mean="6.974" stddev="5.33"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-5_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.774" stddev="1.526"/>
+<params ls="moderate" mean="4.244" stddev="3.649"/>
+<params ls="extensive" mean="6.634" stddev="5.703"/>
+<params ls="complete" mean="8.847" stddev="7.606"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-5_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.863" stddev="0.93"/>
+<params ls="moderate" mean="1.971" stddev="2.124"/>
+<params ls="extensive" mean="3.121" stddev="3.364"/>
+<params ls="complete" mean="4.229" stddev="4.558"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-5_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.772" stddev="0.621"/>
+<params ls="moderate" mean="1.511" stddev="1.216"/>
+<params ls="extensive" mean="2.237" stddev="1.801"/>
+<params ls="complete" mean="2.912" stddev="2.345"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-5_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.395" stddev="0.314"/>
+<params ls="moderate" mean="0.782" stddev="0.621"/>
+<params ls="extensive" mean="1.184" stddev="0.94"/>
+<params ls="complete" mean="1.568" stddev="1.245"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-5_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.433" stddev="0.322"/>
+<params ls="moderate" mean="0.803" stddev="0.597"/>
+<params ls="extensive" mean="1.181" stddev="0.877"/>
+<params ls="complete" mean="1.539" stddev="1.143"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDH-5_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.524" stddev="0.419"/>
+<params ls="moderate" mean="0.926" stddev="0.74"/>
+<params ls="extensive" mean="1.339" stddev="1.071"/>
+<params ls="complete" mean="1.731" stddev="1.384"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-0_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.714" stddev="0.671"/>
+<params ls="moderate" mean="0.946" stddev="0.89"/>
+<params ls="extensive" mean="1.185" stddev="1.114"/>
+<params ls="complete" mean="1.405" stddev="1.321"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-0_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.504" stddev="0.381"/>
+<params ls="moderate" mean="0.664" stddev="0.501"/>
+<params ls="extensive" mean="0.826" stddev="0.624"/>
+<params ls="complete" mean="0.975" stddev="0.736"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.22" stddev="0.164"/>
+<params ls="moderate" mean="0.294" stddev="0.219"/>
+<params ls="extensive" mean="0.371" stddev="0.277"/>
+<params ls="complete" mean="0.443" stddev="0.331"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.256" stddev="0.21"/>
+<params ls="moderate" mean="0.33" stddev="0.27"/>
+<params ls="extensive" mean="0.407" stddev="0.333"/>
+<params ls="complete" mean="0.479" stddev="0.392"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.297" stddev="0.269"/>
+<params ls="moderate" mean="0.377" stddev="0.342"/>
+<params ls="extensive" mean="0.462" stddev="0.418"/>
+<params ls="complete" mean="0.54" stddev="0.489"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.343" stddev="0.352"/>
+<params ls="moderate" mean="0.455" stddev="0.467"/>
+<params ls="extensive" mean="0.573" stddev="0.588"/>
+<params ls="complete" mean="0.683" stddev="0.702"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-10_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.749" stddev="0.705"/>
+<params ls="moderate" mean="0.969" stddev="0.913"/>
+<params ls="extensive" mean="1.196" stddev="1.126"/>
+<params ls="complete" mean="1.405" stddev="1.323"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-10_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.533" stddev="0.411"/>
+<params ls="moderate" mean="0.691" stddev="0.533"/>
+<params ls="extensive" mean="0.853" stddev="0.658"/>
+<params ls="complete" mean="1.0" stddev="0.771"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-10_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.219" stddev="0.165"/>
+<params ls="moderate" mean="0.299" stddev="0.224"/>
+<params ls="extensive" mean="0.382" stddev="0.287"/>
+<params ls="complete" mean="0.46" stddev="0.346"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-10_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.235" stddev="0.179"/>
+<params ls="moderate" mean="0.303" stddev="0.231"/>
+<params ls="extensive" mean="0.375" stddev="0.286"/>
+<params ls="complete" mean="0.443" stddev="0.338"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-10_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.222" stddev="0.174"/>
+<params ls="moderate" mean="0.287" stddev="0.225"/>
+<params ls="extensive" mean="0.356" stddev="0.279"/>
+<params ls="complete" mean="0.42" stddev="0.329"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-10_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.255" stddev="0.22"/>
+<params ls="moderate" mean="0.322" stddev="0.278"/>
+<params ls="extensive" mean="0.393" stddev="0.34"/>
+<params ls="complete" mean="0.459" stddev="0.397"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-15_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.726" stddev="0.71"/>
+<params ls="moderate" mean="0.98" stddev="0.958"/>
+<params ls="extensive" mean="1.242" stddev="1.213"/>
+<params ls="complete" mean="1.485" stddev="1.451"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-15_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.497" stddev="0.375"/>
+<params ls="moderate" mean="0.678" stddev="0.512"/>
+<params ls="extensive" mean="0.861" stddev="0.649"/>
+<params ls="complete" mean="1.028" stddev="0.776"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-15_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.205" stddev="0.154"/>
+<params ls="moderate" mean="0.292" stddev="0.219"/>
+<params ls="extensive" mean="0.383" stddev="0.287"/>
+<params ls="complete" mean="0.468" stddev="0.351"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-15_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.212" stddev="0.159"/>
+<params ls="moderate" mean="0.287" stddev="0.215"/>
+<params ls="extensive" mean="0.366" stddev="0.274"/>
+<params ls="complete" mean="0.44" stddev="0.33"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-15_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.218" stddev="0.16"/>
+<params ls="moderate" mean="0.287" stddev="0.212"/>
+<params ls="extensive" mean="0.36" stddev="0.265"/>
+<params ls="complete" mean="0.427" stddev="0.315"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-15_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.241" stddev="0.191"/>
+<params ls="moderate" mean="0.308" stddev="0.244"/>
+<params ls="extensive" mean="0.38" stddev="0.301"/>
+<params ls="complete" mean="0.446" stddev="0.354"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-20_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.719" stddev="0.678"/>
+<params ls="moderate" mean="0.977" stddev="0.921"/>
+<params ls="extensive" mean="1.24" stddev="1.169"/>
+<params ls="complete" mean="1.484" stddev="1.399"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-20_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.503" stddev="0.377"/>
+<params ls="moderate" mean="0.709" stddev="0.531"/>
+<params ls="extensive" mean="0.919" stddev="0.688"/>
+<params ls="complete" mean="1.114" stddev="0.834"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-20_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.481" stddev="0.368"/>
+<params ls="moderate" mean="0.667" stddev="0.51"/>
+<params ls="extensive" mean="0.852" stddev="0.651"/>
+<params ls="complete" mean="1.021" stddev="0.78"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-20_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.213" stddev="0.159"/>
+<params ls="moderate" mean="0.287" stddev="0.215"/>
+<params ls="extensive" mean="0.363" stddev="0.272"/>
+<params ls="complete" mean="0.433" stddev="0.325"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-20_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.228" stddev="0.168"/>
+<params ls="moderate" mean="0.302" stddev="0.223"/>
+<params ls="extensive" mean="0.379" stddev="0.28"/>
+<params ls="complete" mean="0.451" stddev="0.333"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-20_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.228" stddev="0.171"/>
+<params ls="moderate" mean="0.297" stddev="0.223"/>
+<params ls="extensive" mean="0.37" stddev="0.278"/>
+<params ls="complete" mean="0.437" stddev="0.328"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-25_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.706" stddev="0.669"/>
+<params ls="moderate" mean="0.978" stddev="0.927"/>
+<params ls="extensive" mean="1.256" stddev="1.19"/>
+<params ls="complete" mean="1.514" stddev="1.435"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-25_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.503" stddev="0.384"/>
+<params ls="moderate" mean="0.742" stddev="0.566"/>
+<params ls="extensive" mean="0.985" stddev="0.751"/>
+<params ls="complete" mean="1.211" stddev="0.923"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-25_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.495" stddev="0.379"/>
+<params ls="moderate" mean="0.72" stddev="0.551"/>
+<params ls="extensive" mean="0.946" stddev="0.724"/>
+<params ls="complete" mean="1.154" stddev="0.884"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-25_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.497" stddev="0.38"/>
+<params ls="moderate" mean="0.664" stddev="0.508"/>
+<params ls="extensive" mean="0.832" stddev="0.637"/>
+<params ls="complete" mean="0.986" stddev="0.754"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-25_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.226" stddev="0.17"/>
+<params ls="moderate" mean="0.304" stddev="0.229"/>
+<params ls="extensive" mean="0.384" stddev="0.29"/>
+<params ls="complete" mean="0.459" stddev="0.346"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-25_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.236" stddev="0.172"/>
+<params ls="moderate" mean="0.309" stddev="0.225"/>
+<params ls="extensive" mean="0.384" stddev="0.28"/>
+<params ls="complete" mean="0.454" stddev="0.332"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-30_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.755" stddev="0.738"/>
+<params ls="moderate" mean="1.046" stddev="1.023"/>
+<params ls="extensive" mean="1.345" stddev="1.316"/>
+<params ls="complete" mean="1.623" stddev="1.588"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-30_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.496" stddev="0.386"/>
+<params ls="moderate" mean="0.758" stddev="0.59"/>
+<params ls="extensive" mean="1.022" stddev="0.796"/>
+<params ls="complete" mean="1.269" stddev="0.988"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-30_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.536" stddev="0.399"/>
+<params ls="moderate" mean="0.782" stddev="0.582"/>
+<params ls="extensive" mean="1.031" stddev="0.767"/>
+<params ls="complete" mean="1.261" stddev="0.938"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-30_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.535" stddev="0.406"/>
+<params ls="moderate" mean="0.706" stddev="0.534"/>
+<params ls="extensive" mean="0.876" stddev="0.664"/>
+<params ls="complete" mean="1.032" stddev="0.781"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-30_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.558" stddev="0.442"/>
+<params ls="moderate" mean="0.734" stddev="0.581"/>
+<params ls="extensive" mean="0.912" stddev="0.722"/>
+<params ls="complete" mean="1.076" stddev="0.851"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-30_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.247" stddev="0.189"/>
+<params ls="moderate" mean="0.324" stddev="0.248"/>
+<params ls="extensive" mean="0.404" stddev="0.309"/>
+<params ls="complete" mean="0.478" stddev="0.365"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-5_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.715" stddev="0.674"/>
+<params ls="moderate" mean="0.945" stddev="0.89"/>
+<params ls="extensive" mean="1.182" stddev="1.113"/>
+<params ls="complete" mean="1.401" stddev="1.319"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-5_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.511" stddev="0.39"/>
+<params ls="moderate" mean="0.665" stddev="0.507"/>
+<params ls="extensive" mean="0.821" stddev="0.627"/>
+<params ls="complete" mean="0.965" stddev="0.736"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-5_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.21" stddev="0.158"/>
+<params ls="moderate" mean="0.285" stddev="0.216"/>
+<params ls="extensive" mean="0.365" stddev="0.276"/>
+<params ls="complete" mean="0.441" stddev="0.333"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-5_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.226" stddev="0.176"/>
+<params ls="moderate" mean="0.291" stddev="0.227"/>
+<params ls="extensive" mean="0.361" stddev="0.281"/>
+<params ls="complete" mean="0.426" stddev="0.332"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-5_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.229" stddev="0.192"/>
+<params ls="moderate" mean="0.289" stddev="0.242"/>
+<params ls="extensive" mean="0.352" stddev="0.295"/>
+<params ls="complete" mean="0.41" stddev="0.344"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDL-5_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.248" stddev="0.215"/>
+<params ls="moderate" mean="0.313" stddev="0.271"/>
+<params ls="extensive" mean="0.382" stddev="0.331"/>
+<params ls="complete" mean="0.446" stddev="0.387"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-0_H1" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.682" stddev="1.9"/>
+<params ls="moderate" mean="2.469" stddev="2.789"/>
+<params ls="extensive" mean="3.237" stddev="3.656"/>
+<params ls="complete" mean="3.934" stddev="4.443"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-0_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.533" stddev="0.404"/>
+<params ls="moderate" mean="0.722" stddev="0.547"/>
+<params ls="extensive" mean="0.916" stddev="0.695"/>
+<params ls="complete" mean="1.098" stddev="0.832"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.235" stddev="0.176"/>
+<params ls="moderate" mean="0.306" stddev="0.23"/>
+<params ls="extensive" mean="0.382" stddev="0.287"/>
+<params ls="complete" mean="0.452" stddev="0.339"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.273" stddev="0.204"/>
+<params ls="moderate" mean="0.354" stddev="0.265"/>
+<params ls="extensive" mean="0.441" stddev="0.329"/>
+<params ls="complete" mean="0.521" stddev="0.389"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.3" stddev="0.258"/>
+<params ls="moderate" mean="0.394" stddev="0.338"/>
+<params ls="extensive" mean="0.491" stddev="0.422"/>
+<params ls="complete" mean="0.582" stddev="0.5"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.345" stddev="0.333"/>
+<params ls="moderate" mean="0.472" stddev="0.455"/>
+<params ls="extensive" mean="0.604" stddev="0.582"/>
+<params ls="complete" mean="0.728" stddev="0.702"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-10_H1" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.696" stddev="1.88"/>
+<params ls="moderate" mean="2.489" stddev="2.758"/>
+<params ls="extensive" mean="3.264" stddev="3.618"/>
+<params ls="complete" mean="3.969" stddev="4.4"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-10_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.523" stddev="0.397"/>
+<params ls="moderate" mean="0.717" stddev="0.544"/>
+<params ls="extensive" mean="0.918" stddev="0.696"/>
+<params ls="complete" mean="1.105" stddev="0.838"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-10_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.225" stddev="0.174"/>
+<params ls="moderate" mean="0.313" stddev="0.242"/>
+<params ls="extensive" mean="0.405" stddev="0.313"/>
+<params ls="complete" mean="0.492" stddev="0.38"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-10_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.286" stddev="0.204"/>
+<params ls="moderate" mean="0.385" stddev="0.274"/>
+<params ls="extensive" mean="0.488" stddev="0.348"/>
+<params ls="complete" mean="0.585" stddev="0.417"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-10_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.305" stddev="0.219"/>
+<params ls="moderate" mean="0.412" stddev="0.295"/>
+<params ls="extensive" mean="0.523" stddev="0.374"/>
+<params ls="complete" mean="0.626" stddev="0.448"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-10_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.362" stddev="0.272"/>
+<params ls="moderate" mean="0.484" stddev="0.365"/>
+<params ls="extensive" mean="0.613" stddev="0.461"/>
+<params ls="complete" mean="0.733" stddev="0.552"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-15_H1" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.686" stddev="1.883"/>
+<params ls="moderate" mean="2.537" stddev="2.832"/>
+<params ls="extensive" mean="3.372" stddev="3.765"/>
+<params ls="complete" mean="4.135" stddev="4.617"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-15_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.528" stddev="0.403"/>
+<params ls="moderate" mean="0.731" stddev="0.557"/>
+<params ls="extensive" mean="0.94" stddev="0.716"/>
+<params ls="complete" mean="1.134" stddev="0.865"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-15_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.579" stddev="0.444"/>
+<params ls="moderate" mean="0.837" stddev="0.642"/>
+<params ls="extensive" mean="1.102" stddev="0.846"/>
+<params ls="complete" mean="1.35" stddev="1.036"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-15_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.328" stddev="0.25"/>
+<params ls="moderate" mean="0.491" stddev="0.374"/>
+<params ls="extensive" mean="0.663" stddev="0.505"/>
+<params ls="complete" mean="0.827" stddev="0.63"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-15_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.353" stddev="0.253"/>
+<params ls="moderate" mean="0.512" stddev="0.366"/>
+<params ls="extensive" mean="0.679" stddev="0.485"/>
+<params ls="complete" mean="0.837" stddev="0.598"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-15_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.395" stddev="0.277"/>
+<params ls="moderate" mean="0.551" stddev="0.387"/>
+<params ls="extensive" mean="0.716" stddev="0.503"/>
+<params ls="complete" mean="0.872" stddev="0.612"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-20_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.733" stddev="0.816"/>
+<params ls="moderate" mean="1.177" stddev="1.311"/>
+<params ls="extensive" mean="1.641" stddev="1.827"/>
+<params ls="complete" mean="2.083" stddev="2.319"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-20_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.556" stddev="0.438"/>
+<params ls="moderate" mean="0.797" stddev="0.628"/>
+<params ls="extensive" mean="1.043" stddev="0.822"/>
+<params ls="complete" mean="1.274" stddev="1.004"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-20_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.638" stddev="0.473"/>
+<params ls="moderate" mean="0.971" stddev="0.721"/>
+<params ls="extensive" mean="1.311" stddev="0.973"/>
+<params ls="complete" mean="1.628" stddev="1.209"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-20_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.729" stddev="0.562"/>
+<params ls="moderate" mean="1.094" stddev="0.844"/>
+<params ls="extensive" mean="1.469" stddev="1.133"/>
+<params ls="complete" mean="1.821" stddev="1.404"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-20_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.354" stddev="0.268"/>
+<params ls="moderate" mean="0.52" stddev="0.395"/>
+<params ls="extensive" mean="0.696" stddev="0.528"/>
+<params ls="complete" mean="0.863" stddev="0.655"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-20_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.386" stddev="0.279"/>
+<params ls="moderate" mean="0.536" stddev="0.387"/>
+<params ls="extensive" mean="0.693" stddev="0.5"/>
+<params ls="complete" mean="0.841" stddev="0.607"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-25_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.741" stddev="0.813"/>
+<params ls="moderate" mean="1.196" stddev="1.311"/>
+<params ls="extensive" mean="1.672" stddev="1.832"/>
+<params ls="complete" mean="2.125" stddev="2.329"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-25_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.582" stddev="0.506"/>
+<params ls="moderate" mean="0.882" stddev="0.766"/>
+<params ls="extensive" mean="1.188" stddev="1.032"/>
+<params ls="complete" mean="1.476" stddev="1.282"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-25_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.662" stddev="0.497"/>
+<params ls="moderate" mean="0.999" stddev="0.75"/>
+<params ls="extensive" mean="1.342" stddev="1.007"/>
+<params ls="complete" mean="1.661" stddev="1.247"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-25_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.738" stddev="0.542"/>
+<params ls="moderate" mean="1.108" stddev="0.814"/>
+<params ls="extensive" mean="1.485" stddev="1.091"/>
+<params ls="complete" mean="1.837" stddev="1.349"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-25_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.734" stddev="0.558"/>
+<params ls="moderate" mean="1.06" stddev="0.805"/>
+<params ls="extensive" mean="1.392" stddev="1.058"/>
+<params ls="complete" mean="1.702" stddev="1.293"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-25_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.323" stddev="0.243"/>
+<params ls="moderate" mean="0.445" stddev="0.334"/>
+<params ls="extensive" mean="0.573" stddev="0.43"/>
+<params ls="complete" mean="0.695" stddev="0.521"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-30_H1" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.746" stddev="1.836"/>
+<params ls="moderate" mean="2.575" stddev="2.707"/>
+<params ls="extensive" mean="3.388" stddev="3.563"/>
+<params ls="complete" mean="4.13" stddev="4.343"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-30_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.68" stddev="0.67"/>
+<params ls="moderate" mean="1.079" stddev="1.063"/>
+<params ls="extensive" mean="1.492" stddev="1.47"/>
+<params ls="complete" mean="1.884" stddev="1.856"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-30_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.632" stddev="0.494"/>
+<params ls="moderate" mean="0.988" stddev="0.772"/>
+<params ls="extensive" mean="1.353" stddev="1.058"/>
+<params ls="complete" mean="1.698" stddev="1.328"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-30_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.744" stddev="0.544"/>
+<params ls="moderate" mean="1.159" stddev="0.847"/>
+<params ls="extensive" mean="1.582" stddev="1.157"/>
+<params ls="complete" mean="1.978" stddev="1.447"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-30_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.722" stddev="0.539"/>
+<params ls="moderate" mean="1.034" stddev="0.771"/>
+<params ls="extensive" mean="1.352" stddev="1.009"/>
+<params ls="complete" mean="1.648" stddev="1.23"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-30_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.628" stddev="0.479"/>
+<params ls="moderate" mean="0.812" stddev="0.62"/>
+<params ls="extensive" mean="1.001" stddev="0.764"/>
+<params ls="complete" mean="1.175" stddev="0.897"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-5_H1" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.682" stddev="1.9"/>
+<params ls="moderate" mean="2.469" stddev="2.789"/>
+<params ls="extensive" mean="3.237" stddev="3.656"/>
+<params ls="complete" mean="3.934" stddev="4.443"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-5_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.532" stddev="0.404"/>
+<params ls="moderate" mean="0.719" stddev="0.545"/>
+<params ls="extensive" mean="0.913" stddev="0.692"/>
+<params ls="complete" mean="1.093" stddev="0.829"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-5_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.229" stddev="0.171"/>
+<params ls="moderate" mean="0.301" stddev="0.226"/>
+<params ls="extensive" mean="0.377" stddev="0.282"/>
+<params ls="complete" mean="0.448" stddev="0.335"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-5_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.255" stddev="0.187"/>
+<params ls="moderate" mean="0.334" stddev="0.245"/>
+<params ls="extensive" mean="0.416" stddev="0.305"/>
+<params ls="complete" mean="0.493" stddev="0.362"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-5_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.277" stddev="0.224"/>
+<params ls="moderate" mean="0.357" stddev="0.289"/>
+<params ls="extensive" mean="0.44" stddev="0.357"/>
+<params ls="complete" mean="0.518" stddev="0.42"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDM-5_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.337" stddev="0.304"/>
+<params ls="moderate" mean="0.44" stddev="0.397"/>
+<params ls="extensive" mean="0.55" stddev="0.496"/>
+<params ls="complete" mean="0.652" stddev="0.588"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDN-0_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.76" stddev="0.671"/>
+<params ls="moderate" mean="0.94" stddev="0.83"/>
+<params ls="extensive" mean="1.129" stddev="0.997"/>
+<params ls="complete" mean="1.303" stddev="1.15"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDN-0_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.522" stddev="0.405"/>
+<params ls="moderate" mean="0.694" stddev="0.538"/>
+<params ls="extensive" mean="0.869" stddev="0.674"/>
+<params ls="complete" mean="1.03" stddev="0.799"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDN-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.246" stddev="0.188"/>
+<params ls="moderate" mean="0.323" stddev="0.247"/>
+<params ls="extensive" mean="0.404" stddev="0.31"/>
+<params ls="complete" mean="0.48" stddev="0.368"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDN-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.297" stddev="0.261"/>
+<params ls="moderate" mean="0.38" stddev="0.334"/>
+<params ls="extensive" mean="0.467" stddev="0.41"/>
+<params ls="complete" mean="0.548" stddev="0.481"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDN-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.311" stddev="0.301"/>
+<params ls="moderate" mean="0.401" stddev="0.388"/>
+<params ls="extensive" mean="0.495" stddev="0.479"/>
+<params ls="complete" mean="0.583" stddev="0.563"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFINF-CDN-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.368" stddev="0.378"/>
+<params ls="moderate" mean="0.485" stddev="0.499"/>
+<params ls="extensive" mean="0.609" stddev="0.627"/>
+<params ls="complete" mean="0.726" stddev="0.746"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-0_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.0" stddev="1.649"/>
+<params ls="moderate" mean="3.137" stddev="2.585"/>
+<params ls="extensive" mean="4.249" stddev="3.502"/>
+<params ls="complete" mean="5.266" stddev="4.34"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-0_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.246" stddev="0.986"/>
+<params ls="moderate" mean="2.017" stddev="1.597"/>
+<params ls="extensive" mean="2.79" stddev="2.209"/>
+<params ls="complete" mean="3.508" stddev="2.778"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.62" stddev="0.482"/>
+<params ls="moderate" mean="1.066" stddev="0.829"/>
+<params ls="extensive" mean="1.522" stddev="1.184"/>
+<params ls="complete" mean="1.954" stddev="1.52"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.661" stddev="0.613"/>
+<params ls="moderate" mean="1.173" stddev="1.089"/>
+<params ls="extensive" mean="1.706" stddev="1.583"/>
+<params ls="complete" mean="2.215" stddev="2.056"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.788" stddev="0.917"/>
+<params ls="moderate" mean="1.408" stddev="1.639"/>
+<params ls="extensive" mean="2.064" stddev="2.402"/>
+<params ls="complete" mean="2.697" stddev="3.14"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.977" stddev="1.375"/>
+<params ls="moderate" mean="1.786" stddev="2.513"/>
+<params ls="extensive" mean="2.652" stddev="3.732"/>
+<params ls="complete" mean="3.497" stddev="4.921"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-10_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.0" stddev="1.649"/>
+<params ls="moderate" mean="3.137" stddev="2.585"/>
+<params ls="extensive" mean="4.249" stddev="3.502"/>
+<params ls="complete" mean="5.266" stddev="4.34"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-10_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.241" stddev="0.984"/>
+<params ls="moderate" mean="2.009" stddev="1.594"/>
+<params ls="extensive" mean="2.778" stddev="2.204"/>
+<params ls="complete" mean="3.492" stddev="2.77"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-10_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.608" stddev="0.466"/>
+<params ls="moderate" mean="1.083" stddev="0.831"/>
+<params ls="extensive" mean="1.571" stddev="1.205"/>
+<params ls="complete" mean="2.034" stddev="1.559"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-10_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.666" stddev="0.541"/>
+<params ls="moderate" mean="1.22" stddev="0.991"/>
+<params ls="extensive" mean="1.791" stddev="1.454"/>
+<params ls="complete" mean="2.335" stddev="1.896"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-10_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.826" stddev="0.742"/>
+<params ls="moderate" mean="1.485" stddev="1.333"/>
+<params ls="extensive" mean="2.169" stddev="1.947"/>
+<params ls="complete" mean="2.823" stddev="2.534"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-10_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.006" stddev="0.953"/>
+<params ls="moderate" mean="1.755" stddev="1.663"/>
+<params ls="extensive" mean="2.537" stddev="2.405"/>
+<params ls="complete" mean="3.288" stddev="3.116"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-15_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.0" stddev="1.649"/>
+<params ls="moderate" mean="3.137" stddev="2.586"/>
+<params ls="extensive" mean="4.249" stddev="3.503"/>
+<params ls="complete" mean="5.267" stddev="4.342"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-15_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.229" stddev="0.98"/>
+<params ls="moderate" mean="2.012" stddev="1.605"/>
+<params ls="extensive" mean="2.792" stddev="2.226"/>
+<params ls="complete" mean="3.514" stddev="2.802"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-15_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.663" stddev="0.544"/>
+<params ls="moderate" mean="1.248" stddev="1.025"/>
+<params ls="extensive" mean="1.866" stddev="1.533"/>
+<params ls="complete" mean="2.466" stddev="2.025"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-15_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.804" stddev="0.619"/>
+<params ls="moderate" mean="1.439" stddev="1.107"/>
+<params ls="extensive" mean="2.094" stddev="1.612"/>
+<params ls="complete" mean="2.718" stddev="2.092"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-15_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.94" stddev="0.736"/>
+<params ls="moderate" mean="1.641" stddev="1.285"/>
+<params ls="extensive" mean="2.361" stddev="1.849"/>
+<params ls="complete" mean="3.044" stddev="2.383"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-15_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.102" stddev="0.897"/>
+<params ls="moderate" mean="1.922" stddev="1.565"/>
+<params ls="extensive" mean="2.776" stddev="2.26"/>
+<params ls="complete" mean="3.593" stddev="2.925"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-20_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.003" stddev="1.651"/>
+<params ls="moderate" mean="3.142" stddev="2.59"/>
+<params ls="extensive" mean="4.257" stddev="3.509"/>
+<params ls="complete" mean="5.277" stddev="4.35"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-20_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.228" stddev="0.973"/>
+<params ls="moderate" mean="2.096" stddev="1.66"/>
+<params ls="extensive" mean="2.964" stddev="2.348"/>
+<params ls="complete" mean="3.773" stddev="2.988"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-20_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.434" stddev="1.179"/>
+<params ls="moderate" mean="2.459" stddev="2.022"/>
+<params ls="extensive" mean="3.48" stddev="2.861"/>
+<params ls="complete" mean="4.428" stddev="3.641"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-20_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.911" stddev="0.72"/>
+<params ls="moderate" mean="1.673" stddev="1.321"/>
+<params ls="extensive" mean="2.49" stddev="1.967"/>
+<params ls="complete" mean="3.289" stddev="2.597"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-20_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.045" stddev="0.777"/>
+<params ls="moderate" mean="1.863" stddev="1.385"/>
+<params ls="extensive" mean="2.723" stddev="2.024"/>
+<params ls="complete" mean="3.552" stddev="2.641"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-20_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.195" stddev="0.858"/>
+<params ls="moderate" mean="2.056" stddev="1.476"/>
+<params ls="extensive" mean="2.956" stddev="2.121"/>
+<params ls="complete" mean="3.818" stddev="2.74"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-25_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.002" stddev="1.651"/>
+<params ls="moderate" mean="3.145" stddev="2.593"/>
+<params ls="extensive" mean="4.265" stddev="3.516"/>
+<params ls="complete" mean="5.289" stddev="4.361"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-25_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.326" stddev="1.081"/>
+<params ls="moderate" mean="2.373" stddev="1.935"/>
+<params ls="extensive" mean="3.448" stddev="2.812"/>
+<params ls="complete" mean="4.468" stddev="3.644"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-25_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.544" stddev="1.154"/>
+<params ls="moderate" mean="2.624" stddev="1.962"/>
+<params ls="extensive" mean="3.711" stddev="2.774"/>
+<params ls="complete" mean="4.727" stddev="3.534"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-25_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.877" stddev="1.47"/>
+<params ls="moderate" mean="3.181" stddev="2.49"/>
+<params ls="extensive" mean="4.508" stddev="3.529"/>
+<params ls="complete" mean="5.758" stddev="4.507"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-25_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.16" stddev="0.861"/>
+<params ls="moderate" mean="2.145" stddev="1.593"/>
+<params ls="extensive" mean="3.23" stddev="2.399"/>
+<params ls="complete" mean="4.31" stddev="3.201"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-25_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.334" stddev="0.937"/>
+<params ls="moderate" mean="2.305" stddev="1.618"/>
+<params ls="extensive" mean="3.338" stddev="2.344"/>
+<params ls="complete" mean="4.34" stddev="3.047"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-30_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.027" stddev="1.67"/>
+<params ls="moderate" mean="3.185" stddev="2.624"/>
+<params ls="extensive" mean="4.319" stddev="3.558"/>
+<params ls="complete" mean="5.356" stddev="4.412"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-30_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.466" stddev="1.253"/>
+<params ls="moderate" mean="2.681" stddev="2.292"/>
+<params ls="extensive" mean="3.955" stddev="3.381"/>
+<params ls="complete" mean="5.18" stddev="4.428"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-30_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.691" stddev="1.237"/>
+<params ls="moderate" mean="2.892" stddev="2.116"/>
+<params ls="extensive" mean="4.119" stddev="3.014"/>
+<params ls="complete" mean="5.278" stddev="3.862"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-30_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.021" stddev="1.469"/>
+<params ls="moderate" mean="3.428" stddev="2.492"/>
+<params ls="extensive" mean="4.875" stddev="3.544"/>
+<params ls="complete" mean="6.246" stddev="4.54"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-30_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.324" stddev="1.007"/>
+<params ls="moderate" mean="2.503" stddev="1.904"/>
+<params ls="extensive" mean="3.854" stddev="2.932"/>
+<params ls="complete" mean="5.233" stddev="3.981"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-30_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.424" stddev="1.015"/>
+<params ls="moderate" mean="2.426" stddev="1.73"/>
+<params ls="extensive" mean="3.508" stddev="2.502"/>
+<params ls="complete" mean="4.568" stddev="3.258"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-5_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.0" stddev="1.649"/>
+<params ls="moderate" mean="3.137" stddev="2.585"/>
+<params ls="extensive" mean="4.249" stddev="3.502"/>
+<params ls="complete" mean="5.266" stddev="4.34"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-5_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.246" stddev="0.986"/>
+<params ls="moderate" mean="2.017" stddev="1.597"/>
+<params ls="extensive" mean="2.79" stddev="2.209"/>
+<params ls="complete" mean="3.508" stddev="2.778"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-5_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.62" stddev="0.482"/>
+<params ls="moderate" mean="1.066" stddev="0.829"/>
+<params ls="extensive" mean="1.521" stddev="1.183"/>
+<params ls="complete" mean="1.952" stddev="1.518"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-5_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.651" stddev="0.592"/>
+<params ls="moderate" mean="1.165" stddev="1.058"/>
+<params ls="extensive" mean="1.699" stddev="1.543"/>
+<params ls="complete" mean="2.21" stddev="2.007"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-5_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.737" stddev="0.796"/>
+<params ls="moderate" mean="1.339" stddev="1.445"/>
+<params ls="extensive" mean="1.972" stddev="2.129"/>
+<params ls="complete" mean="2.584" stddev="2.789"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDH-5_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.87" stddev="1.052"/>
+<params ls="moderate" mean="1.587" stddev="1.92"/>
+<params ls="extensive" mean="2.347" stddev="2.839"/>
+<params ls="complete" mean="3.083" stddev="3.728"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-0_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.913" stddev="0.733"/>
+<params ls="moderate" mean="1.319" stddev="1.059"/>
+<params ls="extensive" mean="1.73" stddev="1.39"/>
+<params ls="complete" mean="2.112" stddev="1.697"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-0_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.307" stddev="0.226"/>
+<params ls="moderate" mean="0.426" stddev="0.313"/>
+<params ls="extensive" mean="0.548" stddev="0.403"/>
+<params ls="complete" mean="0.662" stddev="0.487"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.334" stddev="0.287"/>
+<params ls="moderate" mean="0.467" stddev="0.402"/>
+<params ls="extensive" mean="0.605" stddev="0.521"/>
+<params ls="complete" mean="0.735" stddev="0.632"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.419" stddev="0.416"/>
+<params ls="moderate" mean="0.567" stddev="0.563"/>
+<params ls="extensive" mean="0.722" stddev="0.717"/>
+<params ls="complete" mean="0.867" stddev="0.861"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.49" stddev="0.516"/>
+<params ls="moderate" mean="0.663" stddev="0.7"/>
+<params ls="extensive" mean="0.845" stddev="0.891"/>
+<params ls="complete" mean="1.014" stddev="1.07"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.639" stddev="0.76"/>
+<params ls="moderate" mean="0.877" stddev="1.041"/>
+<params ls="extensive" mean="1.124" stddev="1.335"/>
+<params ls="complete" mean="1.356" stddev="1.611"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-10_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.941" stddev="0.757"/>
+<params ls="moderate" mean="1.347" stddev="1.082"/>
+<params ls="extensive" mean="1.758" stddev="1.413"/>
+<params ls="complete" mean="2.139" stddev="1.719"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-10_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.308" stddev="0.229"/>
+<params ls="moderate" mean="0.423" stddev="0.314"/>
+<params ls="extensive" mean="0.541" stddev="0.401"/>
+<params ls="complete" mean="0.651" stddev="0.483"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-10_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.265" stddev="0.198"/>
+<params ls="moderate" mean="0.377" stddev="0.282"/>
+<params ls="extensive" mean="0.493" stddev="0.369"/>
+<params ls="complete" mean="0.601" stddev="0.45"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-10_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.324" stddev="0.257"/>
+<params ls="moderate" mean="0.415" stddev="0.33"/>
+<params ls="extensive" mean="0.51" stddev="0.405"/>
+<params ls="complete" mean="0.598" stddev="0.476"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-10_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.289" stddev="0.243"/>
+<params ls="moderate" mean="0.362" stddev="0.304"/>
+<params ls="extensive" mean="0.437" stddev="0.368"/>
+<params ls="complete" mean="0.507" stddev="0.426"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-10_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.384" stddev="0.338"/>
+<params ls="moderate" mean="0.477" stddev="0.421"/>
+<params ls="extensive" mean="0.575" stddev="0.507"/>
+<params ls="complete" mean="0.665" stddev="0.586"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-15_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.925" stddev="0.741"/>
+<params ls="moderate" mean="1.335" stddev="1.07"/>
+<params ls="extensive" mean="1.75" stddev="1.403"/>
+<params ls="complete" mean="2.136" stddev="1.712"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-15_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.256" stddev="0.2"/>
+<params ls="moderate" mean="0.373" stddev="0.291"/>
+<params ls="extensive" mean="0.492" stddev="0.385"/>
+<params ls="complete" mean="0.604" stddev="0.472"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-15_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.219" stddev="0.164"/>
+<params ls="moderate" mean="0.332" stddev="0.248"/>
+<params ls="extensive" mean="0.447" stddev="0.334"/>
+<params ls="complete" mean="0.556" stddev="0.415"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-15_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.247" stddev="0.181"/>
+<params ls="moderate" mean="0.325" stddev="0.238"/>
+<params ls="extensive" mean="0.407" stddev="0.298"/>
+<params ls="complete" mean="0.483" stddev="0.353"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-15_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.23" stddev="0.17"/>
+<params ls="moderate" mean="0.314" stddev="0.232"/>
+<params ls="extensive" mean="0.401" stddev="0.296"/>
+<params ls="complete" mean="0.483" stddev="0.357"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-15_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.3" stddev="0.24"/>
+<params ls="moderate" mean="0.38" stddev="0.304"/>
+<params ls="extensive" mean="0.464" stddev="0.371"/>
+<params ls="complete" mean="0.542" stddev="0.433"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-20_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.896" stddev="0.717"/>
+<params ls="moderate" mean="1.314" stddev="1.052"/>
+<params ls="extensive" mean="1.738" stddev="1.391"/>
+<params ls="complete" mean="2.131" stddev="1.706"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-20_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.465" stddev="0.353"/>
+<params ls="moderate" mean="0.74" stddev="0.562"/>
+<params ls="extensive" mean="1.012" stddev="0.769"/>
+<params ls="complete" mean="1.262" stddev="0.959"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-20_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.21" stddev="0.165"/>
+<params ls="moderate" mean="0.338" stddev="0.265"/>
+<params ls="extensive" mean="0.468" stddev="0.367"/>
+<params ls="complete" mean="0.59" stddev="0.463"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-20_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.229" stddev="0.168"/>
+<params ls="moderate" mean="0.325" stddev="0.237"/>
+<params ls="extensive" mean="0.423" stddev="0.309"/>
+<params ls="complete" mean="0.515" stddev="0.377"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-20_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.215" stddev="0.155"/>
+<params ls="moderate" mean="0.304" stddev="0.219"/>
+<params ls="extensive" mean="0.396" stddev="0.285"/>
+<params ls="complete" mean="0.482" stddev="0.347"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-20_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.274" stddev="0.2"/>
+<params ls="moderate" mean="0.35" stddev="0.256"/>
+<params ls="extensive" mean="0.43" stddev="0.315"/>
+<params ls="complete" mean="0.505" stddev="0.369"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-25_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.873" stddev="0.703"/>
+<params ls="moderate" mean="1.288" stddev="1.038"/>
+<params ls="extensive" mean="1.708" stddev="1.376"/>
+<params ls="complete" mean="2.097" stddev="1.689"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-25_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.416" stddev="0.311"/>
+<params ls="moderate" mean="0.728" stddev="0.545"/>
+<params ls="extensive" mean="1.037" stddev="0.776"/>
+<params ls="complete" mean="1.325" stddev="0.991"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-25_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.486" stddev="0.386"/>
+<params ls="moderate" mean="0.795" stddev="0.632"/>
+<params ls="extensive" mean="1.101" stddev="0.875"/>
+<params ls="complete" mean="1.384" stddev="1.1"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-25_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.24" stddev="0.182"/>
+<params ls="moderate" mean="0.34" stddev="0.257"/>
+<params ls="extensive" mean="0.443" stddev="0.335"/>
+<params ls="complete" mean="0.539" stddev="0.407"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-25_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.213" stddev="0.157"/>
+<params ls="moderate" mean="0.313" stddev="0.23"/>
+<params ls="extensive" mean="0.415" stddev="0.305"/>
+<params ls="complete" mean="0.509" stddev="0.374"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-25_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.278" stddev="0.202"/>
+<params ls="moderate" mean="0.363" stddev="0.265"/>
+<params ls="extensive" mean="0.452" stddev="0.329"/>
+<params ls="complete" mean="0.535" stddev="0.39"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-30_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.82" stddev="0.67"/>
+<params ls="moderate" mean="1.256" stddev="1.026"/>
+<params ls="extensive" mean="1.692" stddev="1.383"/>
+<params ls="complete" mean="2.096" stddev="1.713"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-30_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.373" stddev="0.291"/>
+<params ls="moderate" mean="0.726" stddev="0.568"/>
+<params ls="extensive" mean="1.077" stddev="0.842"/>
+<params ls="complete" mean="1.404" stddev="1.098"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-30_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.515" stddev="0.395"/>
+<params ls="moderate" mean="0.859" stddev="0.658"/>
+<params ls="extensive" mean="1.203" stddev="0.922"/>
+<params ls="complete" mean="1.523" stddev="1.167"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-30_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.259" stddev="0.202"/>
+<params ls="moderate" mean="0.376" stddev="0.293"/>
+<params ls="extensive" mean="0.496" stddev="0.387"/>
+<params ls="complete" mean="0.609" stddev="0.474"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-30_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.229" stddev="0.174"/>
+<params ls="moderate" mean="0.342" stddev="0.26"/>
+<params ls="extensive" mean="0.457" stddev="0.347"/>
+<params ls="complete" mean="0.564" stddev="0.429"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-30_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.304" stddev="0.227"/>
+<params ls="moderate" mean="0.406" stddev="0.303"/>
+<params ls="extensive" mean="0.513" stddev="0.382"/>
+<params ls="complete" mean="0.612" stddev="0.456"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-5_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.91" stddev="0.729"/>
+<params ls="moderate" mean="1.314" stddev="1.053"/>
+<params ls="extensive" mean="1.722" stddev="1.38"/>
+<params ls="complete" mean="2.099" stddev="1.682"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-5_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.299" stddev="0.222"/>
+<params ls="moderate" mean="0.417" stddev="0.309"/>
+<params ls="extensive" mean="0.538" stddev="0.399"/>
+<params ls="complete" mean="0.652" stddev="0.484"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-5_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.31" stddev="0.246"/>
+<params ls="moderate" mean="0.409" stddev="0.325"/>
+<params ls="extensive" mean="0.514" stddev="0.409"/>
+<params ls="complete" mean="0.612" stddev="0.487"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-5_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.321" stddev="0.271"/>
+<params ls="moderate" mean="0.401" stddev="0.338"/>
+<params ls="extensive" mean="0.485" stddev="0.409"/>
+<params ls="complete" mean="0.563" stddev="0.474"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-5_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.33" stddev="0.288"/>
+<params ls="moderate" mean="0.394" stddev="0.344"/>
+<params ls="extensive" mean="0.462" stddev="0.404"/>
+<params ls="complete" mean="0.525" stddev="0.458"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDL-5_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.429" stddev="0.425"/>
+<params ls="moderate" mean="0.518" stddev="0.512"/>
+<params ls="extensive" mean="0.613" stddev="0.606"/>
+<params ls="complete" mean="0.7" stddev="0.693"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-0_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.941" stddev="0.841"/>
+<params ls="moderate" mean="1.42" stddev="1.269"/>
+<params ls="extensive" mean="1.914" stddev="1.711"/>
+<params ls="complete" mean="2.381" stddev="2.128"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-0_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.328" stddev="0.255"/>
+<params ls="moderate" mean="0.482" stddev="0.374"/>
+<params ls="extensive" mean="0.644" stddev="0.5"/>
+<params ls="complete" mean="0.798" stddev="0.619"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.339" stddev="0.255"/>
+<params ls="moderate" mean="0.509" stddev="0.382"/>
+<params ls="extensive" mean="0.686" stddev="0.515"/>
+<params ls="complete" mean="0.853" stddev="0.641"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.399" stddev="0.358"/>
+<params ls="moderate" mean="0.616" stddev="0.553"/>
+<params ls="extensive" mean="0.841" stddev="0.756"/>
+<params ls="complete" mean="1.056" stddev="0.948"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.475" stddev="0.493"/>
+<params ls="moderate" mean="0.751" stddev="0.78"/>
+<params ls="extensive" mean="1.04" stddev="1.08"/>
+<params ls="complete" mean="1.315" stddev="1.366"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.581" stddev="0.693"/>
+<params ls="moderate" mean="0.91" stddev="1.084"/>
+<params ls="extensive" mean="1.255" stddev="1.496"/>
+<params ls="complete" mean="1.585" stddev="1.89"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-10_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.938" stddev="0.837"/>
+<params ls="moderate" mean="1.415" stddev="1.263"/>
+<params ls="extensive" mean="1.908" stddev="1.703"/>
+<params ls="complete" mean="2.374" stddev="2.118"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-10_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.324" stddev="0.252"/>
+<params ls="moderate" mean="0.476" stddev="0.37"/>
+<params ls="extensive" mean="0.636" stddev="0.495"/>
+<params ls="complete" mean="0.79" stddev="0.614"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-10_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.323" stddev="0.233"/>
+<params ls="moderate" mean="0.479" stddev="0.345"/>
+<params ls="extensive" mean="0.641" stddev="0.462"/>
+<params ls="complete" mean="0.793" stddev="0.572"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-10_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.394" stddev="0.291"/>
+<params ls="moderate" mean="0.593" stddev="0.437"/>
+<params ls="extensive" mean="0.798" stddev="0.588"/>
+<params ls="complete" mean="0.991" stddev="0.731"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-10_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.481" stddev="0.373"/>
+<params ls="moderate" mean="0.726" stddev="0.564"/>
+<params ls="extensive" mean="0.983" stddev="0.763"/>
+<params ls="complete" mean="1.228" stddev="0.953"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-10_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.553" stddev="0.448"/>
+<params ls="moderate" mean="0.796" stddev="0.645"/>
+<params ls="extensive" mean="1.051" stddev="0.852"/>
+<params ls="complete" mean="1.294" stddev="1.049"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-15_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.939" stddev="0.838"/>
+<params ls="moderate" mean="1.415" stddev="1.264"/>
+<params ls="extensive" mean="1.909" stddev="1.705"/>
+<params ls="complete" mean="2.375" stddev="2.121"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-15_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.691" stddev="0.54"/>
+<params ls="moderate" mean="1.005" stddev="0.785"/>
+<params ls="extensive" mean="1.329" stddev="1.039"/>
+<params ls="complete" mean="1.634" stddev="1.277"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-15_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.326" stddev="0.245"/>
+<params ls="moderate" mean="0.536" stddev="0.403"/>
+<params ls="extensive" mean="0.757" stddev="0.568"/>
+<params ls="complete" mean="0.968" stddev="0.727"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-15_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.435" stddev="0.315"/>
+<params ls="moderate" mean="0.694" stddev="0.503"/>
+<params ls="extensive" mean="0.964" stddev="0.698"/>
+<params ls="complete" mean="1.222" stddev="0.885"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-15_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.496" stddev="0.356"/>
+<params ls="moderate" mean="0.747" stddev="0.537"/>
+<params ls="extensive" mean="1.01" stddev="0.726"/>
+<params ls="complete" mean="1.26" stddev="0.906"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-15_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.514" stddev="0.373"/>
+<params ls="moderate" mean="0.705" stddev="0.512"/>
+<params ls="extensive" mean="0.906" stddev="0.658"/>
+<params ls="complete" mean="1.096" stddev="0.796"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-20_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.929" stddev="0.841"/>
+<params ls="moderate" mean="1.409" stddev="1.276"/>
+<params ls="extensive" mean="1.904" stddev="1.724"/>
+<params ls="complete" mean="2.37" stddev="2.146"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-20_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.545" stddev="0.415"/>
+<params ls="moderate" mean="0.932" stddev="0.709"/>
+<params ls="extensive" mean="1.323" stddev="1.006"/>
+<params ls="complete" mean="1.689" stddev="1.285"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-20_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.794" stddev="0.615"/>
+<params ls="moderate" mean="1.313" stddev="1.017"/>
+<params ls="extensive" mean="1.837" stddev="1.423"/>
+<params ls="complete" mean="2.328" stddev="1.803"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-20_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.463" stddev="0.355"/>
+<params ls="moderate" mean="0.765" stddev="0.586"/>
+<params ls="extensive" mean="1.086" stddev="0.833"/>
+<params ls="complete" mean="1.397" stddev="1.071"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-20_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.476" stddev="0.347"/>
+<params ls="moderate" mean="0.723" stddev="0.527"/>
+<params ls="extensive" mean="0.985" stddev="0.718"/>
+<params ls="complete" mean="1.236" stddev="0.901"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-20_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.492" stddev="0.346"/>
+<params ls="moderate" mean="0.678" stddev="0.477"/>
+<params ls="extensive" mean="0.874" stddev="0.616"/>
+<params ls="complete" mean="1.06" stddev="0.747"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-25_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.916" stddev="0.857"/>
+<params ls="moderate" mean="1.433" stddev="1.342"/>
+<params ls="extensive" mean="1.969" stddev="1.844"/>
+<params ls="complete" mean="2.477" stddev="2.319"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-25_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.555" stddev="0.443"/>
+<params ls="moderate" mean="1.039" stddev="0.83"/>
+<params ls="extensive" mean="1.53" stddev="1.222"/>
+<params ls="complete" mean="1.994" stddev="1.593"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-25_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.791" stddev="0.597"/>
+<params ls="moderate" mean="1.339" stddev="1.011"/>
+<params ls="extensive" mean="1.897" stddev="1.432"/>
+<params ls="complete" mean="2.421" stddev="1.827"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-25_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.957" stddev="0.737"/>
+<params ls="moderate" mean="1.489" stddev="1.147"/>
+<params ls="extensive" mean="2.028" stddev="1.563"/>
+<params ls="complete" mean="2.533" stddev="1.952"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-25_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.446" stddev="0.341"/>
+<params ls="moderate" mean="0.673" stddev="0.515"/>
+<params ls="extensive" mean="0.916" stddev="0.701"/>
+<params ls="complete" mean="1.15" stddev="0.881"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-25_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.407" stddev="0.295"/>
+<params ls="moderate" mean="0.576" stddev="0.418"/>
+<params ls="extensive" mean="0.756" stddev="0.548"/>
+<params ls="complete" mean="0.928" stddev="0.673"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-30_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.864" stddev="0.871"/>
+<params ls="moderate" mean="1.454" stddev="1.466"/>
+<params ls="extensive" mean="2.073" stddev="2.09"/>
+<params ls="complete" mean="2.668" stddev="2.69"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-30_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.656" stddev="0.553"/>
+<params ls="moderate" mean="1.266" stddev="1.068"/>
+<params ls="extensive" mean="1.894" stddev="1.597"/>
+<params ls="complete" mean="2.491" stddev="2.1"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-30_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.744" stddev="0.572"/>
+<params ls="moderate" mean="1.296" stddev="0.996"/>
+<params ls="extensive" mean="1.85" stddev="1.422"/>
+<params ls="complete" mean="2.369" stddev="1.82"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-30_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.951" stddev="0.711"/>
+<params ls="moderate" mean="1.492" stddev="1.116"/>
+<params ls="extensive" mean="2.04" stddev="1.525"/>
+<params ls="complete" mean="2.551" stddev="1.907"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-30_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.903" stddev="0.693"/>
+<params ls="moderate" mean="1.301" stddev="0.999"/>
+<params ls="extensive" mean="1.707" stddev="1.311"/>
+<params ls="complete" mean="2.086" stddev="1.602"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-30_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.709" stddev="0.544"/>
+<params ls="moderate" mean="0.976" stddev="0.749"/>
+<params ls="extensive" mean="1.248" stddev="0.958"/>
+<params ls="complete" mean="1.5" stddev="1.151"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-5_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.939" stddev="0.838"/>
+<params ls="moderate" mean="1.417" stddev="1.265"/>
+<params ls="extensive" mean="1.91" stddev="1.705"/>
+<params ls="complete" mean="2.376" stddev="2.121"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-5_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.328" stddev="0.255"/>
+<params ls="moderate" mean="0.482" stddev="0.374"/>
+<params ls="extensive" mean="0.644" stddev="0.5"/>
+<params ls="complete" mean="0.799" stddev="0.62"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-5_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.336" stddev="0.25"/>
+<params ls="moderate" mean="0.504" stddev="0.374"/>
+<params ls="extensive" mean="0.678" stddev="0.504"/>
+<params ls="complete" mean="0.842" stddev="0.626"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-5_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.381" stddev="0.327"/>
+<params ls="moderate" mean="0.579" stddev="0.497"/>
+<params ls="extensive" mean="0.787" stddev="0.676"/>
+<params ls="complete" mean="0.984" stddev="0.845"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-5_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.442" stddev="0.419"/>
+<params ls="moderate" mean="0.663" stddev="0.628"/>
+<params ls="extensive" mean="0.894" stddev="0.846"/>
+<params ls="complete" mean="1.112" stddev="1.052"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDM-5_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.529" stddev="0.554"/>
+<params ls="moderate" mean="0.798" stddev="0.835"/>
+<params ls="extensive" mean="1.078" stddev="1.128"/>
+<params ls="complete" mean="1.344" stddev="1.407"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDN-0_H1" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.859" stddev="0.674"/>
+<params ls="moderate" mean="1.225" stddev="0.961"/>
+<params ls="extensive" mean="1.597" stddev="1.253"/>
+<params ls="complete" mean="1.942" stddev="1.524"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDN-0_H2" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.304" stddev="0.226"/>
+<params ls="moderate" mean="0.43" stddev="0.32"/>
+<params ls="extensive" mean="0.56" stddev="0.416"/>
+<params ls="complete" mean="0.681" stddev="0.506"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDN-0_H3" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.335" stddev="0.303"/>
+<params ls="moderate" mean="0.485" stddev="0.438"/>
+<params ls="extensive" mean="0.64" stddev="0.578"/>
+<params ls="complete" mean="0.785" stddev="0.709"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDN-0_H4" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.435" stddev="0.438"/>
+<params ls="moderate" mean="0.613" stddev="0.618"/>
+<params ls="extensive" mean="0.8" stddev="0.806"/>
+<params ls="complete" mean="0.976" stddev="0.983"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDN-0_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.525" stddev="0.608"/>
+<params ls="moderate" mean="0.739" stddev="0.856"/>
+<params ls="extensive" mean="0.962" stddev="1.113"/>
+<params ls="complete" mean="1.17" stddev="1.355"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LFM-CDN-0_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.679" stddev="0.86"/>
+<params ls="moderate" mean="0.971" stddev="1.23"/>
+<params ls="extensive" mean="1.278" stddev="1.619"/>
+<params ls="complete" mean="1.568" stddev="1.986"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.894" stddev="1.418"/>
+<params ls="moderate" mean="3.66" stddev="2.74"/>
+<params ls="extensive" mean="4.958" stddev="3.711"/>
+<params ls="complete" mean="5.999" stddev="4.491"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.91" stddev="1.438"/>
+<params ls="moderate" mean="2.615" stddev="1.969"/>
+<params ls="extensive" mean="3.36" stddev="2.531"/>
+<params ls="complete" mean="4.065" stddev="3.062"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.231" stddev="1.596"/>
+<params ls="moderate" mean="2.824" stddev="2.02"/>
+<params ls="extensive" mean="3.456" stddev="2.473"/>
+<params ls="complete" mean="4.047" stddev="2.896"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.585" stddev="1.821"/>
+<params ls="moderate" mean="3.05" stddev="2.148"/>
+<params ls="extensive" mean="3.552" stddev="2.502"/>
+<params ls="complete" mean="4.014" stddev="2.828"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.927" stddev="0.705"/>
+<params ls="moderate" mean="2.059" stddev="1.565"/>
+<params ls="extensive" mean="2.86" stddev="2.174"/>
+<params ls="complete" mean="3.498" stddev="2.659"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.888" stddev="0.684"/>
+<params ls="moderate" mean="1.854" stddev="1.429"/>
+<params ls="extensive" mean="2.634" stddev="2.031"/>
+<params ls="complete" mean="3.29" stddev="2.536"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H4" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.896" stddev="0.736"/>
+<params ls="moderate" mean="1.82" stddev="1.495"/>
+<params ls="extensive" mean="2.634" stddev="2.163"/>
+<params ls="complete" mean="3.347" stddev="2.749"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H5" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.764" stddev="1.613"/>
+<params ls="moderate" mean="3.806" stddev="3.48"/>
+<params ls="extensive" mean="5.835" stddev="5.335"/>
+<params ls="complete" mean="7.737" stddev="7.073"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H6" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="2.106" stddev="2.075"/>
+<params ls="moderate" mean="4.13" stddev="4.069"/>
+<params ls="extensive" mean="6.17" stddev="6.078"/>
+<params ls="complete" mean="8.093" stddev="7.972"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.17" stddev="1.101"/>
+<params ls="moderate" mean="2.28" stddev="2.144"/>
+<params ls="extensive" mean="3.496" stddev="3.288"/>
+<params ls="complete" mean="4.704" stddev="4.424"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.383" stddev="1.166"/>
+<params ls="moderate" mean="2.34" stddev="1.972"/>
+<params ls="extensive" mean="3.365" stddev="2.837"/>
+<params ls="complete" mean="4.363" stddev="3.678"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUH_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.632" stddev="1.285"/>
+<params ls="moderate" mean="2.476" stddev="1.949"/>
+<params ls="extensive" mean="3.375" stddev="2.657"/>
+<params ls="complete" mean="4.24" stddev="3.337"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.759" stddev="0.575"/>
+<params ls="moderate" mean="1.557" stddev="1.179"/>
+<params ls="extensive" mean="2.003" stddev="1.517"/>
+<params ls="complete" mean="2.328" stddev="1.763"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.008" stddev="0.768"/>
+<params ls="moderate" mean="1.489" stddev="1.135"/>
+<params ls="extensive" mean="1.979" stddev="1.508"/>
+<params ls="complete" mean="2.434" stddev="1.855"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.216" stddev="0.934"/>
+<params ls="moderate" mean="1.665" stddev="1.278"/>
+<params ls="extensive" mean="2.125" stddev="1.631"/>
+<params ls="complete" mean="2.551" stddev="1.958"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.746" stddev="0.573"/>
+<params ls="moderate" mean="0.995" stddev="0.764"/>
+<params ls="extensive" mean="1.262" stddev="0.969"/>
+<params ls="complete" mean="1.516" stddev="1.164"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.431" stddev="0.37"/>
+<params ls="moderate" mean="1.081" stddev="0.927"/>
+<params ls="extensive" mean="1.506" stddev="1.292"/>
+<params ls="complete" mean="1.837" stddev="1.576"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.514" stddev="0.498"/>
+<params ls="moderate" mean="1.148" stddev="1.114"/>
+<params ls="extensive" mean="1.633" stddev="1.584"/>
+<params ls="complete" mean="2.033" stddev="1.972"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H4" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.824" stddev="0.871"/>
+<params ls="moderate" mean="2.175" stddev="2.299"/>
+<params ls="extensive" mean="3.423" stddev="3.619"/>
+<params ls="complete" mean="4.556" stddev="4.817"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.393" stddev="0.373"/>
+<params ls="moderate" mean="1.014" stddev="0.961"/>
+<params ls="extensive" mean="1.632" stddev="1.548"/>
+<params ls="complete" mean="2.215" stddev="2.101"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.456" stddev="0.395"/>
+<params ls="moderate" mean="1.048" stddev="0.908"/>
+<params ls="extensive" mean="1.648" stddev="1.429"/>
+<params ls="complete" mean="2.218" stddev="1.923"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.548" stddev="0.442"/>
+<params ls="moderate" mean="1.103" stddev="0.889"/>
+<params ls="extensive" mean="1.664" stddev="1.341"/>
+<params ls="complete" mean="2.194" stddev="1.768"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.67" stddev="0.52"/>
+<params ls="moderate" mean="1.197" stddev="0.929"/>
+<params ls="extensive" mean="1.73" stddev="1.342"/>
+<params ls="complete" mean="2.231" stddev="1.731"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUL_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.826" stddev="0.633"/>
+<params ls="moderate" mean="1.329" stddev="1.019"/>
+<params ls="extensive" mean="1.837" stddev="1.408"/>
+<params ls="complete" mean="2.312" stddev="1.772"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.247" stddev="0.909"/>
+<params ls="moderate" mean="2.338" stddev="1.703"/>
+<params ls="extensive" mean="3.029" stddev="2.207"/>
+<params ls="complete" mean="3.55" stddev="2.587"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.417" stddev="1.039"/>
+<params ls="moderate" mean="2.066" stddev="1.515"/>
+<params ls="extensive" mean="2.74" stddev="2.009"/>
+<params ls="complete" mean="3.375" stddev="2.474"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.685" stddev="1.204"/>
+<params ls="moderate" mean="2.271" stddev="1.623"/>
+<params ls="extensive" mean="2.886" stddev="2.062"/>
+<params ls="complete" mean="3.463" stddev="2.474"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.963" stddev="1.395"/>
+<params ls="moderate" mean="2.451" stddev="1.741"/>
+<params ls="extensive" mean="2.965" stddev="2.107"/>
+<params ls="complete" mean="3.442" stddev="2.446"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.635" stddev="0.5"/>
+<params ls="moderate" mean="1.528" stddev="1.204"/>
+<params ls="extensive" mean="2.128" stddev="1.677"/>
+<params ls="complete" mean="2.599" stddev="2.048"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.671" stddev="0.557"/>
+<params ls="moderate" mean="1.454" stddev="1.207"/>
+<params ls="extensive" mean="2.055" stddev="1.706"/>
+<params ls="complete" mean="2.549" stddev="2.117"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H4" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.718" stddev="0.703"/>
+<params ls="moderate" mean="1.564" stddev="1.531"/>
+<params ls="extensive" mean="2.296" stddev="2.248"/>
+<params ls="complete" mean="2.934" stddev="2.873"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H5" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.371" stddev="1.402"/>
+<params ls="moderate" mean="3.193" stddev="3.264"/>
+<params ls="extensive" mean="4.965" stddev="5.076"/>
+<params ls="complete" mean="6.611" stddev="6.759"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.7" stddev="0.689"/>
+<params ls="moderate" mean="1.672" stddev="1.645"/>
+<params ls="extensive" mean="2.726" stddev="2.683"/>
+<params ls="complete" mean="3.77" stddev="3.71"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.841" stddev="0.738"/>
+<params ls="moderate" mean="1.738" stddev="1.525"/>
+<params ls="extensive" mean="2.69" stddev="2.361"/>
+<params ls="complete" mean="3.619" stddev="3.175"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.006" stddev="0.799"/>
+<params ls="moderate" mean="1.797" stddev="1.426"/>
+<params ls="extensive" mean="2.622" stddev="2.081"/>
+<params ls="complete" mean="3.412" stddev="2.708"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="CR_LWAL-DUM_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.19" stddev="0.904"/>
+<params ls="moderate" mean="1.917" stddev="1.457"/>
+<params ls="extensive" mean="2.675" stddev="2.034"/>
+<params ls="complete" mean="3.397" stddev="2.582"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.369" stddev="0.937"/>
+<params ls="moderate" mean="1.943" stddev="1.33"/>
+<params ls="extensive" mean="2.345" stddev="1.605"/>
+<params ls="complete" mean="2.651" stddev="1.815"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUH_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.818" stddev="0.632"/>
+<params ls="moderate" mean="1.493" stddev="1.154"/>
+<params ls="extensive" mean="2.004" stddev="1.55"/>
+<params ls="complete" mean="2.418" stddev="1.87"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUH_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.691" stddev="0.634"/>
+<params ls="moderate" mean="1.391" stddev="1.276"/>
+<params ls="extensive" mean="1.969" stddev="1.808"/>
+<params ls="complete" mean="2.461" stddev="2.259"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUH_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.548" stddev="0.59"/>
+<params ls="moderate" mean="1.389" stddev="1.497"/>
+<params ls="extensive" mean="2.28" stddev="2.456"/>
+<params ls="complete" mean="3.15" stddev="3.393"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.619" stddev="0.605"/>
+<params ls="moderate" mean="1.404" stddev="1.371"/>
+<params ls="extensive" mean="2.226" stddev="2.174"/>
+<params ls="complete" mean="3.022" stddev="2.951"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUH_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.72" stddev="0.639"/>
+<params ls="moderate" mean="1.452" stddev="1.288"/>
+<params ls="extensive" mean="2.216" stddev="1.966"/>
+<params ls="complete" mean="2.952" stddev="2.62"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUL_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.664" stddev="0.493"/>
+<params ls="moderate" mean="1.047" stddev="0.777"/>
+<params ls="extensive" mean="1.3" stddev="0.965"/>
+<params ls="complete" mean="1.492" stddev="1.107"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUL_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.447" stddev="0.408"/>
+<params ls="moderate" mean="0.975" stddev="0.891"/>
+<params ls="extensive" mean="1.376" stddev="1.258"/>
+<params ls="complete" mean="1.706" stddev="1.559"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUL_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.699" stddev="0.747"/>
+<params ls="moderate" mean="1.766" stddev="1.886"/>
+<params ls="extensive" mean="2.726" stddev="2.913"/>
+<params ls="complete" mean="3.586" stddev="3.831"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUL_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.291" stddev="0.252"/>
+<params ls="moderate" mean="0.748" stddev="0.646"/>
+<params ls="extensive" mean="1.205" stddev="1.041"/>
+<params ls="complete" mean="1.637" stddev="1.414"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUL_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.343" stddev="0.28"/>
+<params ls="moderate" mean="0.777" stddev="0.634"/>
+<params ls="extensive" mean="1.21" stddev="0.987"/>
+<params ls="complete" mean="1.617" stddev="1.319"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUL_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.431" stddev="0.347"/>
+<params ls="moderate" mean="0.862" stddev="0.693"/>
+<params ls="extensive" mean="1.299" stddev="1.045"/>
+<params ls="complete" mean="1.712" stddev="1.377"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.031" stddev="0.723"/>
+<params ls="moderate" mean="1.537" stddev="1.077"/>
+<params ls="extensive" mean="1.884" stddev="1.321"/>
+<params ls="complete" mean="2.149" stddev="1.506"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUM_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.646" stddev="0.533"/>
+<params ls="moderate" mean="1.232" stddev="1.016"/>
+<params ls="extensive" mean="1.668" stddev="1.376"/>
+<params ls="complete" mean="2.019" stddev="1.666"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUM_H3" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.583" stddev="0.6"/>
+<params ls="moderate" mean="1.228" stddev="1.262"/>
+<params ls="extensive" mean="1.768" stddev="1.817"/>
+<params ls="complete" mean="2.23" stddev="2.292"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUM_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.432" stddev="0.435"/>
+<params ls="moderate" mean="1.113" stddev="1.119"/>
+<params ls="extensive" mean="1.809" stddev="1.818"/>
+<params ls="complete" mean="2.474" stddev="2.487"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.477" stddev="0.42"/>
+<params ls="moderate" mean="1.101" stddev="0.968"/>
+<params ls="extensive" mean="1.74" stddev="1.531"/>
+<params ls="complete" mean="2.351" stddev="2.069"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MCF_LWAL-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.558" stddev="0.462"/>
+<params ls="moderate" mean="1.171" stddev="0.968"/>
+<params ls="extensive" mean="1.803" stddev="1.491"/>
+<params ls="complete" mean="2.409" stddev="1.992"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.749" stddev="0.539"/>
+<params ls="moderate" mean="1.328" stddev="0.955"/>
+<params ls="extensive" mean="1.708" stddev="1.229"/>
+<params ls="complete" mean="1.997" stddev="1.437"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUH_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.576" stddev="0.501"/>
+<params ls="moderate" mean="1.212" stddev="1.055"/>
+<params ls="extensive" mean="1.708" stddev="1.486"/>
+<params ls="complete" mean="2.118" stddev="1.844"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUH_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.938" stddev="1.002"/>
+<params ls="moderate" mean="2.425" stddev="2.59"/>
+<params ls="extensive" mean="3.821" stddev="4.08"/>
+<params ls="complete" mean="5.096" stddev="5.442"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUH_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.42" stddev="0.413"/>
+<params ls="moderate" mean="1.169" stddev="1.151"/>
+<params ls="extensive" mean="1.935" stddev="1.904"/>
+<params ls="complete" mean="2.668" stddev="2.625"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.491" stddev="0.439"/>
+<params ls="moderate" mean="1.216" stddev="1.086"/>
+<params ls="extensive" mean="1.964" stddev="1.754"/>
+<params ls="complete" mean="2.682" stddev="2.396"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUL_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.466" stddev="0.366"/>
+<params ls="moderate" mean="0.911" stddev="0.715"/>
+<params ls="extensive" mean="1.212" stddev="0.951"/>
+<params ls="complete" mean="1.447" stddev="1.136"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUL_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.405" stddev="0.397"/>
+<params ls="moderate" mean="0.907" stddev="0.889"/>
+<params ls="extensive" mean="1.309" stddev="1.283"/>
+<params ls="complete" mean="1.646" stddev="1.613"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUL_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.258" stddev="0.247"/>
+<params ls="moderate" mean="0.731" stddev="0.699"/>
+<params ls="extensive" mean="1.208" stddev="1.155"/>
+<params ls="complete" mean="1.661" stddev="1.588"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUL_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.279" stddev="0.235"/>
+<params ls="moderate" mean="0.722" stddev="0.608"/>
+<params ls="extensive" mean="1.17" stddev="0.984"/>
+<params ls="complete" mean="1.595" stddev="1.342"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUL_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.344" stddev="0.285"/>
+<params ls="moderate" mean="0.783" stddev="0.648"/>
+<params ls="extensive" mean="1.227" stddev="1.015"/>
+<params ls="complete" mean="1.648" stddev="1.364"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.647" stddev="0.486"/>
+<params ls="moderate" mean="1.151" stddev="0.866"/>
+<params ls="extensive" mean="1.496" stddev="1.125"/>
+<params ls="complete" mean="1.763" stddev="1.326"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUM_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.497" stddev="0.456"/>
+<params ls="moderate" mean="1.074" stddev="0.985"/>
+<params ls="extensive" mean="1.529" stddev="1.403"/>
+<params ls="complete" mean="1.909" stddev="1.751"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUM_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.8" stddev="0.851"/>
+<params ls="moderate" mean="2.122" stddev="2.259"/>
+<params ls="extensive" mean="3.35" stddev="3.566"/>
+<params ls="complete" mean="4.467" stddev="4.755"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUM_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.347" stddev="0.316"/>
+<params ls="moderate" mean="0.974" stddev="0.887"/>
+<params ls="extensive" mean="1.618" stddev="1.474"/>
+<params ls="complete" mean="2.238" stddev="2.038"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MR_LWAL-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.41" stddev="0.344"/>
+<params ls="moderate" mean="1.028" stddev="0.861"/>
+<params ls="extensive" mean="1.666" stddev="1.396"/>
+<params ls="complete" mean="2.28" stddev="1.91"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-ADO_LWAL-DNO_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.283" stddev="0.241"/>
+<params ls="moderate" mean="0.586" stddev="0.498"/>
+<params ls="extensive" mean="0.799" stddev="0.679"/>
+<params ls="complete" mean="0.968" stddev="0.822"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-ADO_LWAL-DNO_H2" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.15" stddev="0.154"/>
+<params ls="moderate" mean="0.415" stddev="0.424"/>
+<params ls="extensive" mean="0.662" stddev="0.676"/>
+<params ls="complete" mean="0.887" stddev="0.907"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-ADO_LWAL-DNO_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.144" stddev="0.126"/>
+<params ls="moderate" mean="0.407" stddev="0.354"/>
+<params ls="extensive" mean="0.66" stddev="0.575"/>
+<params ls="complete" mean="0.896" stddev="0.781"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CB99_LWAL-DNO_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.407" stddev="0.327"/>
+<params ls="moderate" mean="0.789" stddev="0.634"/>
+<params ls="extensive" mean="1.059" stddev="0.851"/>
+<params ls="complete" mean="1.272" stddev="1.023"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CB99_LWAL-DNO_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.588" stddev="0.617"/>
+<params ls="moderate" mean="1.447" stddev="1.517"/>
+<params ls="extensive" mean="2.205" stddev="2.312"/>
+<params ls="complete" mean="2.876" stddev="3.016"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CB99_LWAL-DNO_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.233" stddev="0.208"/>
+<params ls="moderate" mean="0.61" stddev="0.545"/>
+<params ls="extensive" mean="0.985" stddev="0.879"/>
+<params ls="complete" mean="1.338" stddev="1.194"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CB99_LWAL-DNO_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.261" stddev="0.213"/>
+<params ls="moderate" mean="0.633" stddev="0.517"/>
+<params ls="extensive" mean="1.007" stddev="0.821"/>
+<params ls="complete" mean="1.36" stddev="1.11"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CB99_LWAL-DNO_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.325" stddev="0.263"/>
+<params ls="moderate" mean="0.705" stddev="0.57"/>
+<params ls="extensive" mean="1.091" stddev="0.882"/>
+<params ls="complete" mean="1.457" stddev="1.178"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CL99_LWAL-DNO_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.364" stddev="0.31"/>
+<params ls="moderate" mean="0.677" stddev="0.576"/>
+<params ls="extensive" mean="0.91" stddev="0.774"/>
+<params ls="complete" mean="1.098" stddev="0.933"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CL99_LWAL-DNO_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.49" stddev="0.524"/>
+<params ls="moderate" mean="1.19" stddev="1.273"/>
+<params ls="extensive" mean="1.816" stddev="1.944"/>
+<params ls="complete" mean="2.374" stddev="2.541"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CL99_LWAL-DNO_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.194" stddev="0.172"/>
+<params ls="moderate" mean="0.496" stddev="0.44"/>
+<params ls="extensive" mean="0.792" stddev="0.703"/>
+<params ls="complete" mean="1.069" stddev="0.948"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CL99_LWAL-DNO_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.228" stddev="0.189"/>
+<params ls="moderate" mean="0.53" stddev="0.44"/>
+<params ls="extensive" mean="0.831" stddev="0.69"/>
+<params ls="complete" mean="1.114" stddev="0.926"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-CL99_LWAL-DNO_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.282" stddev="0.23"/>
+<params ls="moderate" mean="0.587" stddev="0.478"/>
+<params ls="extensive" mean="0.893" stddev="0.727"/>
+<params ls="complete" mean="1.181" stddev="0.961"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STDRE_LWAL-DNO_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.375" stddev="0.318"/>
+<params ls="moderate" mean="0.678" stddev="0.573"/>
+<params ls="extensive" mean="0.905" stddev="0.766"/>
+<params ls="complete" mean="1.089" stddev="0.921"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STDRE_LWAL-DNO_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.438" stddev="0.469"/>
+<params ls="moderate" mean="1.144" stddev="1.224"/>
+<params ls="extensive" mean="1.77" stddev="1.894"/>
+<params ls="complete" mean="2.327" stddev="2.489"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STDRE_LWAL-DNO_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.182" stddev="0.167"/>
+<params ls="moderate" mean="0.483" stddev="0.442"/>
+<params ls="extensive" mean="0.775" stddev="0.709"/>
+<params ls="complete" mean="1.046" stddev="0.957"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STDRE_LWAL-DNO_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.218" stddev="0.182"/>
+<params ls="moderate" mean="0.513" stddev="0.429"/>
+<params ls="extensive" mean="0.805" stddev="0.673"/>
+<params ls="complete" mean="1.08" stddev="0.903"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STDRE_LWAL-DNO_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.27" stddev="0.219"/>
+<params ls="moderate" mean="0.568" stddev="0.46"/>
+<params ls="extensive" mean="0.868" stddev="0.703"/>
+<params ls="complete" mean="1.151" stddev="0.933"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STRUB_LWAL-DNO_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.309" stddev="0.256"/>
+<params ls="moderate" mean="0.632" stddev="0.524"/>
+<params ls="extensive" mean="0.859" stddev="0.711"/>
+<params ls="complete" mean="1.038" stddev="0.859"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STRUB_LWAL-DNO_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.432" stddev="0.47"/>
+<params ls="moderate" mean="1.107" stddev="1.205"/>
+<params ls="extensive" mean="1.709" stddev="1.859"/>
+<params ls="complete" mean="2.243" stddev="2.44"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STRUB_LWAL-DNO_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.18" stddev="0.165"/>
+<params ls="moderate" mean="0.459" stddev="0.419"/>
+<params ls="extensive" mean="0.729" stddev="0.666"/>
+<params ls="complete" mean="0.98" stddev="0.895"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STRUB_LWAL-DNO_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.199" stddev="0.166"/>
+<params ls="moderate" mean="0.476" stddev="0.398"/>
+<params ls="extensive" mean="0.751" stddev="0.629"/>
+<params ls="complete" mean="1.009" stddev="0.845"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR-STRUB_LWAL-DNO_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.253" stddev="0.205"/>
+<params ls="moderate" mean="0.527" stddev="0.427"/>
+<params ls="extensive" mean="0.804" stddev="0.65"/>
+<params ls="complete" mean="1.064" stddev="0.861"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR_LWAL-DNO_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.404" stddev="0.326"/>
+<params ls="moderate" mean="0.754" stddev="0.608"/>
+<params ls="extensive" mean="1.007" stddev="0.813"/>
+<params ls="complete" mean="1.208" stddev="0.975"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR_LWAL-DNO_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.527" stddev="0.559"/>
+<params ls="moderate" mean="1.316" stddev="1.395"/>
+<params ls="extensive" mean="2.015" stddev="2.135"/>
+<params ls="complete" mean="2.633" stddev="2.79"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR_LWAL-DNO_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.209" stddev="0.194"/>
+<params ls="moderate" mean="0.556" stddev="0.518"/>
+<params ls="extensive" mean="0.895" stddev="0.833"/>
+<params ls="complete" mean="1.211" stddev="1.128"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR_LWAL-DNO_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.239" stddev="0.2"/>
+<params ls="moderate" mean="0.573" stddev="0.48"/>
+<params ls="extensive" mean="0.904" stddev="0.757"/>
+<params ls="complete" mean="1.214" stddev="1.016"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="MUR_LWAL-DNO_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.302" stddev="0.244"/>
+<params ls="moderate" mean="0.63" stddev="0.509"/>
+<params ls="extensive" mean="0.961" stddev="0.775"/>
+<params ls="complete" mean="1.273" stddev="1.027"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.912" stddev="0.812"/>
+<params ls="moderate" mean="2.719" stddev="2.42"/>
+<params ls="extensive" mean="4.577" stddev="4.073"/>
+<params ls="complete" mean="6.364" stddev="5.662"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H10" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.529" stddev="0.365"/>
+<params ls="moderate" mean="1.368" stddev="0.942"/>
+<params ls="extensive" mean="2.246" stddev="1.547"/>
+<params ls="complete" mean="3.098" stddev="2.133"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H11" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.561" stddev="0.411"/>
+<params ls="moderate" mean="1.464" stddev="1.072"/>
+<params ls="extensive" mean="2.418" stddev="1.771"/>
+<params ls="complete" mean="3.348" stddev="2.452"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.614" stddev="0.486"/>
+<params ls="moderate" mean="1.617" stddev="1.279"/>
+<params ls="extensive" mean="2.681" stddev="2.121"/>
+<params ls="complete" mean="3.722" stddev="2.944"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.242" stddev="0.894"/>
+<params ls="moderate" mean="3.766" stddev="2.711"/>
+<params ls="extensive" mean="6.39" stddev="4.6"/>
+<params ls="complete" mean="8.93" stddev="6.428"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.66" stddev="0.637"/>
+<params ls="moderate" mean="2.304" stddev="2.225"/>
+<params ls="extensive" mean="4.242" stddev="4.096"/>
+<params ls="complete" mean="6.257" stddev="6.043"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.689" stddev="0.517"/>
+<params ls="moderate" mean="1.962" stddev="1.472"/>
+<params ls="extensive" mean="3.308" stddev="2.481"/>
+<params ls="complete" mean="4.62" stddev="3.466"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.724" stddev="0.493"/>
+<params ls="moderate" mean="1.942" stddev="1.324"/>
+<params ls="extensive" mean="3.204" stddev="2.184"/>
+<params ls="complete" mean="4.421" stddev="3.013"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.804" stddev="0.6"/>
+<params ls="moderate" mean="2.03" stddev="1.514"/>
+<params ls="extensive" mean="3.264" stddev="2.435"/>
+<params ls="complete" mean="4.435" stddev="3.309"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H7" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.416" stddev="0.318"/>
+<params ls="moderate" mean="1.176" stddev="0.9"/>
+<params ls="extensive" mean="2.015" stddev="1.541"/>
+<params ls="complete" mean="2.854" stddev="2.183"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H8" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.455" stddev="0.32"/>
+<params ls="moderate" mean="1.218" stddev="0.857"/>
+<params ls="extensive" mean="2.032" stddev="1.43"/>
+<params ls="complete" mean="2.83" stddev="1.993"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUH_H9" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.497" stddev="0.344"/>
+<params ls="moderate" mean="1.291" stddev="0.893"/>
+<params ls="extensive" mean="2.125" stddev="1.47"/>
+<params ls="complete" mean="2.935" stddev="2.031"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.75" stddev="0.67"/>
+<params ls="moderate" mean="1.855" stddev="1.657"/>
+<params ls="extensive" mean="2.95" stddev="2.636"/>
+<params ls="complete" mean="3.979" stddev="3.555"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H10" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.438" stddev="0.305"/>
+<params ls="moderate" mean="0.977" stddev="0.681"/>
+<params ls="extensive" mean="1.534" stddev="1.07"/>
+<params ls="complete" mean="2.069" stddev="1.443"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H11" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.46" stddev="0.343"/>
+<params ls="moderate" mean="1.017" stddev="0.76"/>
+<params ls="extensive" mean="1.59" stddev="1.187"/>
+<params ls="complete" mean="2.138" stddev="1.596"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.504" stddev="0.403"/>
+<params ls="moderate" mean="1.124" stddev="0.9"/>
+<params ls="extensive" mean="1.765" stddev="1.413"/>
+<params ls="complete" mean="2.381" stddev="1.905"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.043" stddev="0.803"/>
+<params ls="moderate" mean="2.72" stddev="2.094"/>
+<params ls="extensive" mean="4.445" stddev="3.421"/>
+<params ls="complete" mean="6.102" stddev="4.696"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.518" stddev="0.487"/>
+<params ls="moderate" mean="1.439" stddev="1.354"/>
+<params ls="extensive" mean="2.461" stddev="2.316"/>
+<params ls="complete" mean="3.486" stddev="3.281"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.571" stddev="0.43"/>
+<params ls="moderate" mean="1.414" stddev="1.065"/>
+<params ls="extensive" mean="2.301" stddev="1.733"/>
+<params ls="complete" mean="3.163" stddev="2.382"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.599" stddev="0.418"/>
+<params ls="moderate" mean="1.38" stddev="0.962"/>
+<params ls="extensive" mean="2.176" stddev="1.517"/>
+<params ls="complete" mean="2.934" stddev="2.046"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.679" stddev="0.514"/>
+<params ls="moderate" mean="1.487" stddev="1.126"/>
+<params ls="extensive" mean="2.293" stddev="1.736"/>
+<params ls="complete" mean="3.05" stddev="2.309"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H7" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.343" stddev="0.262"/>
+<params ls="moderate" mean="0.806" stddev="0.616"/>
+<params ls="extensive" mean="1.297" stddev="0.992"/>
+<params ls="complete" mean="1.777" stddev="1.36"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H8" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.375" stddev="0.265"/>
+<params ls="moderate" mean="0.848" stddev="0.599"/>
+<params ls="extensive" mean="1.339" stddev="0.946"/>
+<params ls="complete" mean="1.812" stddev="1.28"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFBR-DUM_H9" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.408" stddev="0.28"/>
+<params ls="moderate" mean="0.912" stddev="0.625"/>
+<params ls="extensive" mean="1.433" stddev="0.983"/>
+<params ls="complete" mean="1.934" stddev="1.326"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.173" stddev="1.075"/>
+<params ls="moderate" mean="2.529" stddev="2.317"/>
+<params ls="extensive" mean="3.594" stddev="3.293"/>
+<params ls="complete" mean="4.479" stddev="4.104"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.853" stddev="0.712"/>
+<params ls="moderate" mean="2.033" stddev="1.697"/>
+<params ls="extensive" mean="3.131" stddev="2.613"/>
+<params ls="complete" mean="4.127" stddev="3.443"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.907" stddev="0.778"/>
+<params ls="moderate" mean="2.155" stddev="1.85"/>
+<params ls="extensive" mean="3.315" stddev="2.845"/>
+<params ls="complete" mean="4.367" stddev="3.748"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.975" stddev="0.854"/>
+<params ls="moderate" mean="2.258" stddev="1.976"/>
+<params ls="extensive" mean="3.429" stddev="3.002"/>
+<params ls="complete" mean="4.48" stddev="3.922"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.801" stddev="0.762"/>
+<params ls="moderate" mean="1.761" stddev="1.675"/>
+<params ls="extensive" mean="2.524" stddev="2.401"/>
+<params ls="complete" mean="3.164" stddev="3.009"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.311" stddev="1.294"/>
+<params ls="moderate" mean="3.453" stddev="3.41"/>
+<params ls="extensive" mean="5.403" stddev="5.334"/>
+<params ls="complete" mean="7.157" stddev="7.067"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H4" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.422" stddev="1.515"/>
+<params ls="moderate" mean="3.555" stddev="3.786"/>
+<params ls="extensive" mean="5.487" stddev="5.844"/>
+<params ls="complete" mean="7.219" stddev="7.689"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.671" stddev="0.737"/>
+<params ls="moderate" mean="1.89" stddev="2.076"/>
+<params ls="extensive" mean="3.114" stddev="3.421"/>
+<params ls="complete" mean="4.276" stddev="4.697"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.731" stddev="0.711"/>
+<params ls="moderate" mean="1.88" stddev="1.83"/>
+<params ls="extensive" mean="2.984" stddev="2.905"/>
+<params ls="complete" mean="4.005" stddev="3.898"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.761" stddev="0.66"/>
+<params ls="moderate" mean="1.86" stddev="1.612"/>
+<params ls="extensive" mean="2.89" stddev="2.505"/>
+<params ls="complete" mean="3.83" stddev="3.32"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.797" stddev="0.667"/>
+<params ls="moderate" mean="1.941" stddev="1.624"/>
+<params ls="extensive" mean="3.02" stddev="2.527"/>
+<params ls="complete" mean="4.007" stddev="3.352"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUH_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.805" stddev="0.649"/>
+<params ls="moderate" mean="1.923" stddev="1.551"/>
+<params ls="extensive" mean="2.96" stddev="2.387"/>
+<params ls="complete" mean="3.9" stddev="3.144"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.884" stddev="0.868"/>
+<params ls="moderate" mean="1.565" stddev="1.538"/>
+<params ls="extensive" mean="2.083" stddev="2.047"/>
+<params ls="complete" mean="2.502" stddev="2.458"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.71" stddev="0.561"/>
+<params ls="moderate" mean="1.446" stddev="1.143"/>
+<params ls="extensive" mean="2.141" stddev="1.693"/>
+<params ls="complete" mean="2.773" stddev="2.193"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.753" stddev="0.614"/>
+<params ls="moderate" mean="1.554" stddev="1.266"/>
+<params ls="extensive" mean="2.317" stddev="1.888"/>
+<params ls="complete" mean="3.015" stddev="2.457"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.821" stddev="0.691"/>
+<params ls="moderate" mean="1.704" stddev="1.434"/>
+<params ls="extensive" mean="2.551" stddev="2.146"/>
+<params ls="complete" mean="3.327" stddev="2.799"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.641" stddev="0.61"/>
+<params ls="moderate" mean="1.223" stddev="1.164"/>
+<params ls="extensive" mean="1.688" stddev="1.608"/>
+<params ls="complete" mean="2.076" stddev="1.978"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.069" stddev="1.098"/>
+<params ls="moderate" mean="2.402" stddev="2.468"/>
+<params ls="extensive" mean="3.64" stddev="3.74"/>
+<params ls="complete" mean="4.76" stddev="4.89"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H4" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.111" stddev="1.103"/>
+<params ls="moderate" mean="2.357" stddev="2.342"/>
+<params ls="extensive" mean="3.495" stddev="3.472"/>
+<params ls="complete" mean="4.514" stddev="4.484"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.524" stddev="0.532"/>
+<params ls="moderate" mean="1.212" stddev="1.231"/>
+<params ls="extensive" mean="1.895" stddev="1.926"/>
+<params ls="complete" mean="2.537" stddev="2.578"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.579" stddev="0.552"/>
+<params ls="moderate" mean="1.308" stddev="1.247"/>
+<params ls="extensive" mean="2.031" stddev="1.935"/>
+<params ls="complete" mean="2.709" stddev="2.581"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.615" stddev="0.531"/>
+<params ls="moderate" mean="1.343" stddev="1.158"/>
+<params ls="extensive" mean="2.053" stddev="1.771"/>
+<params ls="complete" mean="2.713" stddev="2.34"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.653" stddev="0.549"/>
+<params ls="moderate" mean="1.349" stddev="1.133"/>
+<params ls="extensive" mean="2.01" stddev="1.689"/>
+<params ls="complete" mean="2.615" stddev="2.197"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFINF-DUM_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.672" stddev="0.53"/>
+<params ls="moderate" mean="1.355" stddev="1.068"/>
+<params ls="extensive" mean="1.995" stddev="1.572"/>
+<params ls="complete" mean="2.575" stddev="2.028"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.711" stddev="0.627"/>
+<params ls="moderate" mean="2.089" stddev="1.844"/>
+<params ls="extensive" mean="3.464" stddev="3.058"/>
+<params ls="complete" mean="4.765" stddev="4.206"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H10" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.605" stddev="0.512"/>
+<params ls="moderate" mean="1.629" stddev="1.38"/>
+<params ls="extensive" mean="2.71" stddev="2.296"/>
+<params ls="complete" mean="3.763" stddev="3.188"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H11" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.642" stddev="0.573"/>
+<params ls="moderate" mean="1.772" stddev="1.582"/>
+<params ls="extensive" mean="2.986" stddev="2.665"/>
+<params ls="complete" mean="4.182" stddev="3.732"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.693" stddev="0.675"/>
+<params ls="moderate" mean="1.936" stddev="1.888"/>
+<params ls="extensive" mean="3.284" stddev="3.202"/>
+<params ls="complete" mean="4.619" stddev="4.503"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.238" stddev="1.171"/>
+<params ls="moderate" mean="3.941" stddev="3.726"/>
+<params ls="extensive" mean="6.78" stddev="6.411"/>
+<params ls="complete" mean="9.547" stddev="9.027"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.623" stddev="0.48"/>
+<params ls="moderate" mean="1.882" stddev="1.448"/>
+<params ls="extensive" mean="3.2" stddev="2.462"/>
+<params ls="complete" mean="4.481" stddev="3.448"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.671" stddev="0.473"/>
+<params ls="moderate" mean="1.868" stddev="1.315"/>
+<params ls="extensive" mean="3.086" stddev="2.173"/>
+<params ls="complete" mean="4.25" stddev="2.993"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.772" stddev="0.597"/>
+<params ls="moderate" mean="2.045" stddev="1.58"/>
+<params ls="extensive" mean="3.322" stddev="2.567"/>
+<params ls="complete" mean="4.533" stddev="3.502"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.414" stddev="0.295"/>
+<params ls="moderate" mean="1.158" stddev="0.826"/>
+<params ls="extensive" mean="1.946" stddev="1.388"/>
+<params ls="complete" mean="2.717" stddev="1.937"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H7" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.456" stddev="0.316"/>
+<params ls="moderate" mean="1.224" stddev="0.848"/>
+<params ls="extensive" mean="2.021" stddev="1.401"/>
+<params ls="complete" mean="2.793" stddev="1.936"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H8" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.497" stddev="0.353"/>
+<params ls="moderate" mean="1.337" stddev="0.951"/>
+<params ls="extensive" mean="2.219" stddev="1.578"/>
+<params ls="complete" mean="3.075" stddev="2.187"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUH_H9" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.549" stddev="0.435"/>
+<params ls="moderate" mean="1.463" stddev="1.159"/>
+<params ls="extensive" mean="2.419" stddev="1.917"/>
+<params ls="complete" mean="3.347" stddev="2.651"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.585" stddev="0.52"/>
+<params ls="moderate" mean="1.447" stddev="1.289"/>
+<params ls="extensive" mean="2.285" stddev="2.035"/>
+<params ls="complete" mean="3.063" stddev="2.728"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H10" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.502" stddev="0.43"/>
+<params ls="moderate" mean="1.16" stddev="0.992"/>
+<params ls="extensive" mean="1.841" stddev="1.575"/>
+<params ls="complete" mean="2.497" stddev="2.136"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H11" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.535" stddev="0.482"/>
+<params ls="moderate" mean="1.241" stddev="1.117"/>
+<params ls="extensive" mean="1.975" stddev="1.778"/>
+<params ls="complete" mean="2.684" stddev="2.415"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.589" stddev="0.58"/>
+<params ls="moderate" mean="1.379" stddev="1.359"/>
+<params ls="extensive" mean="2.207" stddev="2.175"/>
+<params ls="complete" mean="3.01" stddev="2.966"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.012" stddev="0.96"/>
+<params ls="moderate" mean="2.725" stddev="2.583"/>
+<params ls="extensive" mean="4.487" stddev="4.254"/>
+<params ls="complete" mean="6.18" stddev="5.859"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.52" stddev="0.398"/>
+<params ls="moderate" mean="1.375" stddev="1.053"/>
+<params ls="extensive" mean="2.271" stddev="1.739"/>
+<params ls="complete" mean="3.141" stddev="2.404"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.56" stddev="0.4"/>
+<params ls="moderate" mean="1.346" stddev="0.962"/>
+<params ls="extensive" mean="2.138" stddev="1.528"/>
+<params ls="complete" mean="2.889" stddev="2.064"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H5" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.301" stddev="0.234"/>
+<params ls="moderate" mean="0.767" stddev="0.596"/>
+<params ls="extensive" mean="1.266" stddev="0.985"/>
+<params ls="complete" mean="1.757" stddev="1.367"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H6" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.341" stddev="0.244"/>
+<params ls="moderate" mean="0.813" stddev="0.581"/>
+<params ls="extensive" mean="1.303" stddev="0.932"/>
+<params ls="complete" mean="1.776" stddev="1.269"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H7" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.378" stddev="0.263"/>
+<params ls="moderate" mean="0.877" stddev="0.61"/>
+<params ls="extensive" mean="1.391" stddev="0.968"/>
+<params ls="complete" mean="1.884" stddev="1.31"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H8" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.405" stddev="0.297"/>
+<params ls="moderate" mean="0.923" stddev="0.675"/>
+<params ls="extensive" mean="1.451" stddev="1.062"/>
+<params ls="complete" mean="1.955" stddev="1.431"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LFM-DUM_H9" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.451" stddev="0.36"/>
+<params ls="moderate" mean="1.032" stddev="0.825"/>
+<params ls="extensive" mean="1.629" stddev="1.302"/>
+<params ls="complete" mean="2.201" stddev="1.759"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.807" stddev="0.725"/>
+<params ls="moderate" mean="2.654" stddev="2.385"/>
+<params ls="extensive" mean="4.379" stddev="3.935"/>
+<params ls="complete" mean="5.96" stddev="5.356"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.579" stddev="0.423"/>
+<params ls="moderate" mean="1.893" stddev="1.382"/>
+<params ls="extensive" mean="3.215" stddev="2.347"/>
+<params ls="complete" mean="4.474" stddev="3.266"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.63" stddev="0.481"/>
+<params ls="moderate" mean="1.991" stddev="1.521"/>
+<params ls="extensive" mean="3.337" stddev="2.55"/>
+<params ls="complete" mean="4.608" stddev="3.521"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H12" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.651" stddev="0.511"/>
+<params ls="moderate" mean="2.065" stddev="1.623"/>
+<params ls="extensive" mean="3.463" stddev="2.721"/>
+<params ls="complete" mean="4.78" stddev="3.757"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.541" stddev="0.478"/>
+<params ls="moderate" mean="1.859" stddev="1.642"/>
+<params ls="extensive" mean="3.083" stddev="2.723"/>
+<params ls="complete" mean="4.204" stddev="3.713"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.874" stddev="0.742"/>
+<params ls="moderate" mean="3.292" stddev="2.796"/>
+<params ls="extensive" mean="5.772" stddev="4.903"/>
+<params ls="complete" mean="8.161" stddev="6.932"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H4" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.907" stddev="0.812"/>
+<params ls="moderate" mean="3.321" stddev="2.976"/>
+<params ls="extensive" mean="5.79" stddev="5.189"/>
+<params ls="complete" mean="8.164" stddev="7.316"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.441" stddev="0.42"/>
+<params ls="moderate" mean="1.756" stddev="1.673"/>
+<params ls="extensive" mean="3.217" stddev="3.064"/>
+<params ls="complete" mean="4.684" stddev="4.462"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.469" stddev="0.403"/>
+<params ls="moderate" mean="1.75" stddev="1.503"/>
+<params ls="extensive" mean="3.124" stddev="2.683"/>
+<params ls="complete" mean="4.479" stddev="3.847"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.511" stddev="0.4"/>
+<params ls="moderate" mean="1.774" stddev="1.39"/>
+<params ls="extensive" mean="3.088" stddev="2.418"/>
+<params ls="complete" mean="4.362" stddev="3.416"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.52" stddev="0.374"/>
+<params ls="moderate" mean="1.745" stddev="1.255"/>
+<params ls="extensive" mean="2.994" stddev="2.153"/>
+<params ls="complete" mean="4.191" stddev="3.014"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUH_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.543" stddev="0.381"/>
+<params ls="moderate" mean="1.799" stddev="1.263"/>
+<params ls="extensive" mean="3.078" stddev="2.162"/>
+<params ls="complete" mean="4.304" stddev="3.023"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.653" stddev="0.617"/>
+<params ls="moderate" mean="1.791" stddev="1.693"/>
+<params ls="extensive" mean="2.816" stddev="2.662"/>
+<params ls="complete" mean="3.735" stddev="3.531"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H10" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.471" stddev="0.351"/>
+<params ls="moderate" mean="1.224" stddev="0.912"/>
+<params ls="extensive" mean="1.978" stddev="1.474"/>
+<params ls="complete" mean="2.691" stddev="2.004"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H11" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.51" stddev="0.4"/>
+<params ls="moderate" mean="1.305" stddev="1.023"/>
+<params ls="extensive" mean="2.089" stddev="1.637"/>
+<params ls="complete" mean="2.825" stddev="2.214"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H12" shape="logncdf">
+<imls imt="SA(1.0)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.241" stddev="0.19"/>
+<params ls="moderate" mean="0.691" stddev="0.545"/>
+<params ls="extensive" mean="1.177" stddev="0.928"/>
+<params ls="complete" mean="1.656" stddev="1.306"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H2" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.433" stddev="0.396"/>
+<params ls="moderate" mean="1.167" stddev="1.067"/>
+<params ls="extensive" mean="1.825" stddev="1.669"/>
+<params ls="complete" mean="2.413" stddev="2.207"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.711" stddev="0.63"/>
+<params ls="moderate" mean="2.029" stddev="1.798"/>
+<params ls="extensive" mean="3.34" stddev="2.96"/>
+<params ls="complete" mean="4.578" stddev="4.056"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H4" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.747" stddev="0.731"/>
+<params ls="moderate" mean="2.068" stddev="2.023"/>
+<params ls="extensive" mean="3.378" stddev="3.305"/>
+<params ls="complete" mean="4.613" stddev="4.513"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.338" stddev="0.316"/>
+<params ls="moderate" mean="1.024" stddev="0.956"/>
+<params ls="extensive" mean="1.758" stddev="1.642"/>
+<params ls="complete" mean="2.48" stddev="2.316"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.373" stddev="0.317"/>
+<params ls="moderate" mean="1.1" stddev="0.935"/>
+<params ls="extensive" mean="1.874" stddev="1.593"/>
+<params ls="complete" mean="2.633" stddev="2.238"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H7" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.397" stddev="0.302"/>
+<params ls="moderate" mean="1.087" stddev="0.827"/>
+<params ls="extensive" mean="1.801" stddev="1.369"/>
+<params ls="complete" mean="2.488" stddev="1.892"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H8" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.417" stddev="0.303"/>
+<params ls="moderate" mean="1.108" stddev="0.804"/>
+<params ls="extensive" mean="1.809" stddev="1.313"/>
+<params ls="complete" mean="2.476" stddev="1.798"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="S_LWAL-DUM_H9" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.438" stddev="0.316"/>
+<params ls="moderate" mean="1.152" stddev="0.83"/>
+<params ls="extensive" mean="1.872" stddev="1.349"/>
+<params ls="complete" mean="2.556" stddev="1.841"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUH_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.136" stddev="0.908"/>
+<params ls="moderate" mean="1.684" stddev="1.345"/>
+<params ls="extensive" mean="2.247" stddev="1.796"/>
+<params ls="complete" mean="2.776" stddev="2.218"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUH_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="2.031" stddev="1.369"/>
+<params ls="moderate" mean="3.257" stddev="2.195"/>
+<params ls="extensive" mean="4.536" stddev="3.057"/>
+<params ls="complete" mean="5.754" stddev="3.878"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUH_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="2.976" stddev="2.782"/>
+<params ls="moderate" mean="4.876" stddev="4.558"/>
+<params ls="extensive" mean="6.979" stddev="6.524"/>
+<params ls="complete" mean="9.063" stddev="8.472"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUH_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.949" stddev="1.739"/>
+<params ls="moderate" mean="3.064" stddev="2.734"/>
+<params ls="extensive" mean="4.333" stddev="3.866"/>
+<params ls="complete" mean="5.611" stddev="5.006"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUH_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.173" stddev="1.617"/>
+<params ls="moderate" mean="2.988" stddev="2.224"/>
+<params ls="extensive" mean="3.878" stddev="2.886"/>
+<params ls="complete" mean="4.736" stddev="3.524"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUH_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="2.508" stddev="1.665"/>
+<params ls="moderate" mean="3.11" stddev="2.066"/>
+<params ls="extensive" mean="3.763" stddev="2.499"/>
+<params ls="complete" mean="4.374" stddev="2.905"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUL_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.523" stddev="0.458"/>
+<params ls="moderate" mean="0.91" stddev="0.797"/>
+<params ls="extensive" mean="1.285" stddev="1.125"/>
+<params ls="complete" mean="1.627" stddev="1.425"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUL_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="0.963" stddev="0.755"/>
+<params ls="moderate" mean="1.9" stddev="1.489"/>
+<params ls="extensive" mean="2.846" stddev="2.231"/>
+<params ls="complete" mean="3.739" stddev="2.931"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUL_H3" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.567" stddev="0.554"/>
+<params ls="moderate" mean="1.151" stddev="1.123"/>
+<params ls="extensive" mean="1.792" stddev="1.749"/>
+<params ls="complete" mean="2.431" stddev="2.372"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUL_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.707" stddev="0.588"/>
+<params ls="moderate" mean="1.255" stddev="1.044"/>
+<params ls="extensive" mean="1.846" stddev="1.535"/>
+<params ls="complete" mean="2.422" stddev="2.015"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUL_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.884" stddev="0.643"/>
+<params ls="moderate" mean="1.371" stddev="0.997"/>
+<params ls="extensive" mean="1.885" stddev="1.37"/>
+<params ls="complete" mean="2.376" stddev="1.728"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUL_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.076" stddev="0.722"/>
+<params ls="moderate" mean="1.49" stddev="1.0"/>
+<params ls="extensive" mean="1.926" stddev="1.292"/>
+<params ls="complete" mean="2.336" stddev="1.568"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUM_H1" shape="logncdf">
+<imls imt="PGA" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="0.841" stddev="0.73"/>
+<params ls="moderate" mean="1.332" stddev="1.155"/>
+<params ls="extensive" mean="1.829" stddev="1.587"/>
+<params ls="complete" mean="2.293" stddev="1.989"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUM_H2" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="1.505" stddev="1.049"/>
+<params ls="moderate" mean="2.632" stddev="1.835"/>
+<params ls="extensive" mean="3.805" stddev="2.652"/>
+<params ls="complete" mean="4.926" stddev="3.434"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUM_H3" shape="logncdf">
+<imls imt="SA(0.3)" maxIML="5" minIML="1e-10" noDamageLimit="0.1"/>
+<params ls="slight" mean="2.103" stddev="1.991"/>
+<params ls="moderate" mean="3.659" stddev="3.465"/>
+<params ls="extensive" mean="5.342" stddev="5.058"/>
+<params ls="complete" mean="6.989" stddev="6.618"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUM_H4" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.286" stddev="1.114"/>
+<params ls="moderate" mean="2.184" stddev="1.892"/>
+<params ls="extensive" mean="3.198" stddev="2.769"/>
+<params ls="complete" mean="4.218" stddev="3.653"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUM_H5" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.499" stddev="1.109"/>
+<params ls="moderate" mean="2.201" stddev="1.628"/>
+<params ls="extensive" mean="2.956" stddev="2.186"/>
+<params ls="complete" mean="3.684" stddev="2.724"/>
+</fragilityFunction>
+<fragilityFunction format="continuous" id="W_LFM-DUM_H6" shape="logncdf">
+<imls imt="SA(0.6)" maxIML="5" minIML="1e-10" noDamageLimit="0.05"/>
+<params ls="slight" mean="1.817" stddev="1.207"/>
+<params ls="moderate" mean="2.417" stddev="1.606"/>
+<params ls="extensive" mean="3.06" stddev="2.033"/>
+<params ls="complete" mean="3.67" stddev="2.439"/>
+</fragilityFunction>
+</fragilityModel>
+</nrml>

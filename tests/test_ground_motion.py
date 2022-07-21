@@ -26,7 +26,10 @@ import numpy as np
 
 @pytest.fixture
 def demo_ground_motion_field(pytestconfig):
-    input_file = pytestconfig.rootdir / "examples/example_cell/data/ground_motion_values.csv"
+    input_file = (
+        pytestconfig.rootdir
+        / "examples/example_tile/damage_calculation/data/ground_motion_field.csv"
+    )
     ground_motion_field = GMField.load_from_csv(input_file)
     yield ground_motion_field
 
