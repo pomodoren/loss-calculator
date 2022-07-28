@@ -202,8 +202,7 @@ class LosscalculatorApi(FastAPI):
         return ExposureDatabase(
             database_filepath=self.get_scenario_config(scenario_name)[
                 "exposure_database_filepath"
-            ],
-            spatialite_filepath="mod_spatialite",
+            ]
         )
 
     def write_json(self, config=None):
@@ -380,9 +379,7 @@ async def create_scenario(
         source_exposure_model_file, exposure_model_database_name, bbox
     ):
         # Connect to exposure db
-        source_exposure_model = ExposureDatabase(
-            database_filepath=source_exposure_model_file, spatialite_filepath="mod_spatialite"
-        )
+        source_exposure_model = ExposureDatabase(database_filepath=source_exposure_model_file)
 
         # Export with bounding box
         source_exposure_model.export(
@@ -390,15 +387,15 @@ async def create_scenario(
         )
 
         # Connect to clipped database
-        clipped_exp_model = ExposureDatabase(
-            database_filepath=exposure_model_database_name, spatialite_filepath="mod_spatialite"
+        clipped_exposure_model = ExposureDatabase(
+            database_filepath=exposure_model_database_name
         )
-        clipped_exp_model.connect()
+        clipped_exposure_model.connect()
 
         # Add status column to table Entity for mission planning
         sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
-        clipped_exp_model.cursor.execute(sql_statement)
-        clipped_exp_model.connection.commit()
+        clipped_exposure_model.cursor.execute(sql_statement)
+        clipped_exposure_model.connection.commit()
 
     # Check if scenario already exists
     if app.scenario_exists(scenario):
@@ -580,54 +577,81 @@ async def create_damage_assessment_report(
             Damage report in JSON file
     """
 
+    # Parse damage report
     damage_report = json.loads(damage_report)
 
     # Connect to scenario database
     db = app.get_exposure_model_database(scenario)
 
+    # Raise error if the database is not returned
     if db is None:
         logger.debug(f"Database of scenario {scenario} does not exist")
         raise HTTPException(
             status_code=500, detail=f"Database of scenario {scenario} does not exist"
         )
 
+    # Connect to the database
     logger.debug("Connecting to database...")
     db.connect(init_spatial_metadata=False)
 
-    # Add assessment source
-    logger.debug(f"Adding assessment source {assessment_source}")
-    assessment_source_id = db.insert_assessment_source(assessment_source, "inspection")
-    logger.debug(f"Current assessment source ID: {assessment_source_id}")
-    damage_scale_name = damage_report["damageScale"]["name"]
-    damage_scale_states = damage_report["damageScale"]["states"]
-    damage_scale_state_ids = [
-        db.insert_damage_state(damage_scale_name, state) for state in damage_scale_states
-    ]
+    # Add assessment sources
+    assessment_source_ids = {}
+    for assessment_method in damage_report["assessmentSourceMethods"]:
+        unique_assessment_source = assessment_source + "_" + assessment_method
+        logger.debug(f"Adding assessment source {unique_assessment_source}")
+        assessment_source_ids[assessment_method] = db.insert_assessment_source(
+            unique_assessment_source, assessment_method
+        )
+        logger.debug(f"Added assessment-source ID: {assessment_source_ids[assessment_method]}")
 
-    # Check if all damage scale states are valid
-    if None in damage_scale_state_ids:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Any damage scale state in {damage_scale_states} "
-            f"does not exist in the database",
+    # Add damage scales
+    damage_scale_and_state_ids = {}
+    for damage_scale_name, damage_values in damage_report["damageScales"].items():
+        damage_scale_states = damage_values["states"]
+        damage_scale_and_state_ids[damage_scale_name] = [
+            db.insert_damage_state(damage_scale_name, state) for state in damage_scale_states
+        ]
+        logger.debug(
+            f"Added damage-scale IDs for damage scale {damage_scale_name}: "
+            f"{damage_scale_and_state_ids[damage_scale_name]}"
         )
 
-    date = damage_report.get("date", None)
-    for osm_id, vals in damage_report["osmBuildingIds"].items():
-        entity_id = db.get_entity_id(osm_id=int(osm_id))
-        args = {
-            "entity_id": entity_id,
-            "assessment_source_id": assessment_source_id,
-            "damage_values": vals["damageValues"],
-            "damage_ids": damage_scale_state_ids,
-            "comment": vals.get("comment", ""),
-            "date": date,
-        }
-        logger.debug(f"Inserting in database for OSM building {osm_id}: \n {args}")
-        db.insert_complete_damage_assessment(**args)
+        # Check if all damage scale states are valid
+        if None in damage_scale_and_state_ids[damage_scale_name]:
+            raise HTTPException(
+                status_code=500,
+                detail=f"For the damage scale {damage_scale_name}, there is at least one "
+                f"damage state that does not exist in the database.",
+            )
 
-    db.connection.commit()
-    db.close()
+    # Set date
+    date = damage_report.get("date", None)
+
+    # Iterate through OSM-IDs and add each damage assessment
+    for osm_id, vals in damage_report["osmBuildingIds"].items():
+        # Retrieve entity ID using the OSM ID.
+        entity_id = db.get_entity_id(osm_id=int(osm_id))
+
+        # Iterate through each damage assessment of the building
+        for damage_assessment in vals["damage"]:
+            assessment_source_method = damage_assessment["assessmentSourceMethod"]
+            damage_scale = damage_assessment["damageScale"]
+
+            # Set arguments
+            args = {
+                "entity_id": entity_id,
+                "assessment_source_id": assessment_source_ids[assessment_source_method],
+                "damage_values": damage_assessment["values"],
+                "damage_ids": damage_scale_and_state_ids[damage_scale],
+                "comment": vals.get("comment", ""),
+                "date": date,
+            }
+            logger.debug(f"Inserting in database for OSM building {osm_id}: \n {args}")
+
+            # Insert damage assessment
+            db.insert_complete_damage_assessment(**args)
+
+    db.commit_and_close()
     return {}
 
 

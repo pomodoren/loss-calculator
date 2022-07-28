@@ -1,6 +1,4 @@
-from losscalculator.damage_calculator import command_line_interface
 import requests
-import random
 import json
 
 
@@ -13,18 +11,18 @@ def main():
     headers = {"Content-Type": "application/text"}
 
     # QuakeML input file
-    QuakeML = open("attica.quakeml", "rb")
+    QuakeML = open("mosbach.quakeml", "rb")
 
     # Scenario name that is referenced throughout the process
     # This scenario is only added once (in create_scenario).
-    scenario = "attica"
+    scenario = "Mosbach"
 
     # Assessment source names that should be different for each request
     loss_assessment_source = "loss-calculator_7_9_2022"
     manual_assessment_source = "damage_report_7_9_2022"
 
     # Spatialite output file
-    db_output_file = "attica.db"
+    db_output_file = "mosbach.db"
 
     if combine_create_and_run:
         # Create and run scenario
@@ -34,7 +32,7 @@ def main():
             data=QuakeML,
             params={
                 "scenario": scenario,
-                "description": "Test model of attica",
+                "description": "Test model of Mosbach",
                 "assessment_source": loss_assessment_source,
             },
         )
@@ -44,7 +42,7 @@ def main():
             url=base_url + "create_scenario",
             headers=headers,
             data=QuakeML,
-            params={"scenario": scenario, "description": "Test model of attica"},
+            params={"scenario": scenario, "description": "Test model of Mosbach"},
         )
 
         # Run scenario
@@ -74,7 +72,7 @@ def main():
     # Get Spatialite (SQLite) database output
     output = requests.get(
         url=base_url + "get_scenario_database",
-        params={"scenario": "attica"},
+        params={"scenario": scenario},
     )
 
     with open(db_output_file, "wb") as f:

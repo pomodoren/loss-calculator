@@ -1,25 +1,81 @@
 {
-  "dateTimeStamp": "87890954331",
-  "damageScale": {
-    "name": "Default",
-    "states": [
-      "no damage",
-      "slight"
-    ]
-  },
-  "osmBuildingIds": {
-    "250553163": {
-      "damageValues": [
-        0.1,
-        0.9
-      ],
-      "comment": "optional comment"
+    "damageClassificationTimestamp": "87890954331",
+    "damageScales": {
+        "Binary": {
+            "states": [
+                "no damage",
+                "damage"
+            ]
+        },
+        "Multi": {
+            "states": [
+                "no damage",
+                "slight damage",
+                "medium damage",
+                "high damage",
+                "extreme damage",
+                "collapse"
+            ]
+        }
     },
-    "509056397": {
-      "damageValues": [
-        0.5,
-        0.5
-      ]
+    "assessmentSourceMethods": [
+        "micro_mapping",
+        "automatic"
+    ],
+    "osmBuildingIds": {
+        "294308488": {
+            "damage": [
+                {
+                    "damageScale": "Binary",
+                    "values": [
+                        0.1,
+                        0.9
+                    ],
+                    "assessmentSourceMethod": "automatic",
+                    "status": "finished",
+                    "comment": "optional comment"
+                },
+                {
+                    "damageScale": "Multi",
+                    "values": [
+                        0.1,
+                        0.3,
+                        0.5,
+                        0.1,
+                        0,
+                        0
+                    ],
+                    "assessmentSourceMethod": "micro_mapping",
+                    "status": "pending",
+                    "comment": "optional comment"
+                }
+            ]
+        },
+        "294308491": {
+            "damage": [
+                {
+                    "damageScale": "Binary",
+                    "values": [
+                        0.1,
+                        0.9
+                    ],
+                    "assessmentSourceMethod": "automatic",
+                    "status": "pending"
+                },
+                {
+                    "damageScale": "Multi",
+                    "values": [
+                        0.1,
+                        0.3,
+                        0.5,
+                        0.1,
+                        0,
+                        0
+                    ],
+                    "assessmentSourceMethod": "micro_mapping",
+                    "status": "pending"
+                }
+            ]
+        }
     }
-  }
 }

@@ -120,7 +120,10 @@ def damage_calculator(
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
     full_gm_field = get_full_gm_field(
-        gm_field.data, entity_locations[:, 0], entity_locations[:, 1], interpolation_method
+        gm_field.data,
+        entity_locations[:, 0],
+        entity_locations[:, 1],
+        interpolation_method,
     )
     for entity_idx, entity in enumerate(entity_locations):
         sql_statement = "INSERT INTO GMField "

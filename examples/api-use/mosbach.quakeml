@@ -4,17 +4,17 @@
     <event datasource="us" publicID="quakeml:earthquake.usgs.gov/fdsnws/event/1/query?eventid=usp000h237&amp;format=quakeml" eventsource="us" eventid="p000h237">
       <description>
         <type>earthquake name</type>
-        <text>Attica, northwest of Athens, Greece</text>
+        <text>Mosbach, Germany</text>
       </description>
       <origin publicID="quakeml:earthquake.usgs.gov/product/origin/usp000h237/us/1415324386316/product.xml" eventid="p000h237" datasource="us" dataid="usp000h237" eventsource="us">
         <time>
           <value>2009-09-30T10:16:09.250Z</value>
         </time>
         <longitude>
-          <value>23.61</value>
+          <value>9.1602</value>
         </longitude>
         <latitude>
-          <value>38.23</value>
+          <value>49.3459</value>
         </latitude>
         <depth>
           <value>10000</value>
