@@ -3,7 +3,10 @@ import json
 
 
 def main():
-    # Option to combine scenario creation/run
+    # Option to combine scenario creation/run. The option to combine the `create_scenario`
+    # and `run_scenario` is purely convenience for the end-user. If a scenario is already
+    # created, but another loss-calculator run should be requested, this variable should be
+    # `False`.
     combine_create_and_run = False
 
     # General params
@@ -25,7 +28,9 @@ def main():
     db_output_file = "mosbach.db"
 
     if combine_create_and_run:
-        # Create and run scenario
+        # Create and run scenario. Optionally a bounding box can be given as parameter to
+        # the `create_and_run_scenario` request, but if this is not given, the function uses
+        # the provided QuakeML file to create a bounding box.
         requests.post(
             url=base_url + "create_and_run_scenario",
             headers=headers,
@@ -37,12 +42,21 @@ def main():
             },
         )
     else:
+        bbox = {
+            "lon_min": 8.63706,
+            "lat_min": 49.34848,
+            "lon_max": 8.77422,
+            "lat_max": 49.47723,
+        }
         # Create scenario
-        r = requests.post(
+        requests.post(
             url=base_url + "create_scenario",
             headers=headers,
-            data=QuakeML,
-            params={"scenario": scenario, "description": "Test model of Mosbach"},
+            params={
+                "scenario": scenario,
+                "description": "Test model of Mosbach",
+                "boundingbox": bbox,
+            },
         )
 
         # Run scenario
@@ -63,7 +77,7 @@ def main():
     )
 
     # Create damage assessment report
-    r = requests.post(
+    requests.post(
         url=base_url + "create_damage_assessment_report",
         params={"scenario": scenario, "assessment_source": manual_assessment_source},
         files={"damage_report": open("damage_report.json", "rb")},

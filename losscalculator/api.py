@@ -11,6 +11,7 @@ from fastapi import FastAPI, Body, HTTPException, File
 from fastapi.responses import FileResponse
 from obspy.io.quakeml.core import Unpickler
 from exposurelib.database import ExposureDatabase
+from pydantic import BaseModel
 
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.shakemapservice import ShakemapiService
@@ -18,6 +19,18 @@ from losscalculator.shakemapservice import ShakemapiService
 logger = logging.getLogger(__name__)
 
 QuakeMLUnpickler = Unpickler()
+
+
+class BoundingBox(BaseModel):
+    """
+    The `BoundingBox` class implements a `BaseModel` for a bounding box that is used by the
+    `create_scenario` POST request.
+    """
+
+    lon_min: float
+    lon_max: float
+    lat_min: float
+    lat_max: float
 
 
 class LosscalculatorApi(FastAPI):
@@ -350,8 +363,8 @@ async def get_scenario_database(scenario: str):
     return FileResponse(scenario_database_file)
 
 
-@app.post("/create_scenario")
-async def create_scenario(
+@app.post("/create_scenario_from_quakeml")
+async def create_scenario_from_quakeml(
     scenario: str,
     description: str,
     exposure_model_config: str = "Europe",
@@ -368,34 +381,45 @@ async def create_scenario(
         description (str):
             Description of the scenario.
         exposure_model_config (str):
-            Name identifier of the configuration that is used.
-            This configuration includes a taxonomy-mapping file
-            and a fragilities file.
+            Name identifier of the configuration that is used. This configuration includes a
+            taxonomy-mapping file and a fragilities file.
         event_quakeml (Body):
             The parsed QuakeML file of the earthquake scenario.
     """
 
-    async def _create_clipped_exposure_database(
-        source_exposure_model_file, exposure_model_database_name, bbox
-    ):
-        # Connect to exposure db
-        source_exposure_model = ExposureDatabase(database_filepath=source_exposure_model_file)
+    event_quakeml_copy = copy.deepcopy(event_quakeml)
+    bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
+    await create_scenario(
+        scenario=scenario,
+        description=description,
+        boundingbox=bbox,
+        exposure_model_config=exposure_model_config,
+    )
+    return {}
 
-        # Export with bounding box
-        source_exposure_model.export(
-            export_filepath=exposure_model_database_name, bounding_box=bbox
-        )
 
-        # Connect to clipped database
-        clipped_exposure_model = ExposureDatabase(
-            database_filepath=exposure_model_database_name
-        )
-        clipped_exposure_model.connect()
+@app.post("/create_scenario")
+async def create_scenario(
+    scenario: str,
+    description: str,
+    boundingbox: Union[BoundingBox, None] = None,
+    exposure_model_config: str = "Europe",
+):
+    """
+    Create scenario for the losscalculator API. Using a bounding box as input, the source
+    exposure database is clipped and saved to the internal file system as a SpatiaLite database.
 
-        # Add status column to table Entity for mission planning
-        sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
-        clipped_exposure_model.cursor.execute(sql_statement)
-        clipped_exposure_model.connection.commit()
+    Args:
+        scenario (str):
+            Name of the scenario.
+        description (str):
+            Description of the scenario.
+        boundingbox (BoundingBox):
+            The extent of the scenario.
+        exposure_model_config (str):
+            Name identifier of the configuration that is used. This configuration includes a
+            taxonomy-mapping file and a fragilities file.
+    """
 
     # Check if scenario already exists
     if app.scenario_exists(scenario):
@@ -410,9 +434,9 @@ async def create_scenario(
 
     # Clip exposure model in the QuakeML file and copy to a new exposure database
     exposure_model_db_name = os.path.join(app.data_dir, f"{scenario}Exposure.db")
-    event_quakeml_copy = copy.deepcopy(event_quakeml)
-    bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
-    await _create_clipped_exposure_database(app.exposure_database, exposure_model_db_name, bbox)
+    await create_clipped_exposure_database(
+        app.exposure_database, exposure_model_db_name, boundingbox
+    )
 
     # Create a new scenario in the config file
     app.add_scenario_to_config(
@@ -422,6 +446,40 @@ async def create_scenario(
         exposure_model_config=exposure_model_config,
     )
     return {}
+
+
+async def create_clipped_exposure_database(
+    source_exposure_model_file: str, clipped_exposure_model_file: str, boundingbox: BoundingBox
+):
+    """
+    Creates a new exposure database on the server from the source exposure database, using a
+    bounding box as input.
+
+    Args:
+        source_exposure_model_file (str):
+            Filepath to the source exposure model.
+        clipped_exposure_model_file (str):
+            Filepath to the created clipped exposure model.
+        boundingbox (BoundingBox):
+            Bounding box that is used as clipping mask.
+    """
+
+    # Connect to exposure db
+    source_exposure_model = ExposureDatabase(database_filepath=source_exposure_model_file)
+
+    # Export with bounding box
+    source_exposure_model.export(
+        export_filepath=clipped_exposure_model_file, bounding_box=boundingbox
+    )
+
+    # Connect to clipped database
+    clipped_exposure_model = ExposureDatabase(database_filepath=clipped_exposure_model_file)
+    clipped_exposure_model.connect()
+
+    # Add status column to table Entity for mission planning
+    sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
+    clipped_exposure_model.cursor.execute(sql_statement)
+    clipped_exposure_model.connection.commit()
 
 
 @app.post("/run_scenario")
@@ -480,6 +538,7 @@ async def run_scenario(
 @app.post("/create_and_run_scenario")
 async def create_and_run_scenario(
     event_quakeml: str = Body(...),
+    boundingbox: Union[BoundingBox, None] = None,
     scenario: Union[str, None] = None,
     scenario_description: Union[str, None] = None,
     exposure_model_config: str = "Europe",
@@ -502,14 +561,21 @@ async def create_and_run_scenario(
         assessment_source (str):
             Assessment identifier (e.g. campaign name)
     """
-
     # Create scenario
-    await create_scenario(
-        event_quakeml=event_quakeml,
-        scenario=scenario,
-        description=scenario_description,
-        exposure_model_config=exposure_model_config,
-    )
+    if boundingbox is None:
+        await create_scenario_from_quakeml(
+            event_quakeml=event_quakeml,
+            scenario=scenario,
+            description=scenario_description,
+            exposure_model_config=exposure_model_config,
+        )
+    else:
+        await create_scenario(
+            scenario=scenario,
+            description=scenario_description,
+            exposure_model_config=exposure_model_config,
+            boundingbox=boundingbox,
+        )
 
     # Run scenario
     return await run_scenario(
@@ -694,12 +760,12 @@ async def get_quakeml_bbox(event_quakeml: str, margin: float = 3.0):
     """
 
     lon, lat = await get_quakeml_origin(event_quakeml)
-    return {
-        "lon_min": lon - margin,
-        "lat_min": lat - margin,
-        "lon_max": lon + margin,
-        "lat_max": lat + margin,
-    }
+    return BoundingBox(
+        lon_min=lon - margin,
+        lat_min=lat - margin,
+        lon_max=lon + margin,
+        lat_max=lat + margin,
+    )
 
 
 def command_line_interface():

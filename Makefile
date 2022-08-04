@@ -4,7 +4,7 @@ LENGTH=96
 check: $(SOURCES)
 	flake8 --max-line-length=$(LENGTH) $^
 	black --check --line-length $(LENGTH) $^
-	pylint -E $^
+	pylint -E --extension-pkg-whitelist='pydantic' $^
 
 black: $(SOURCES)
 	black --line-length $(LENGTH) $^
