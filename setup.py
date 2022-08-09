@@ -32,7 +32,8 @@ setup(
     packages=find_packages(),
     entry_points={
         "console_scripts": [
-            "losscalculator = losscalculator.damage_calculator:command_line_interface"
+            "losscalculator = losscalculator.loss_calculator:command_line_interface",
+            "damagecalculator = losscalculator.damage_calculator:command_line_interface",
         ]
     },
     python_requires="<3.10,>=3.6",

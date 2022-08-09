@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+
+# Copyright (c) 2022:
+#   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
+#
+# This program is free software: you can redistribute it and/or modify it
+# under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or (at
+# your option) any later version.
+#
+# This program is distributed in the hope that it will be useful, but
+# WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+# General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see http://www.gnu.org/licenses/.
+
+
+import logging
+import argparse
+import datetime
+import sys
+import numpy as np
+
+from losscalculator.vulnerability_model import VulnerabilityModel
+from losscalculator.ground_motion import GMField
+from losscalculator.losslib import get_full_gm_field
+from exposurelib.database import ExposureDatabase
+from exposurelib.utils import split_taxonomy
+
+VERSION_STRING = "losscalculator version 0.1"
+
+# Add logger printing error, warning, info and debug messages to the screen
+logger = logging.getLogger()
+logger.setLevel(logging.DEBUG)
+logger.addHandler(logging.StreamHandler(sys.stdout))
+
+
+def loss_calculator(
+    exposure_database_filepath: str,
+    vulnerability_source: str,
+    intensity_measure_map_filepath: str,
+    gm_field: GMField,
+    taxonomy_map_filepath: str = None,
+    interpolation_method: str = "linear",
+    assessment_source: str = "Default",
+    use_xml_vulnerabilities: bool = True,
+    spatialite_extension_filepath: str = "mod_spatialite",
+):
+    """
+    This function computes the loss ratio of each asset for a scenario
+    earthquake, given a ground-motion field, an exposure model representing the assets in
+    the region of interest and vulnerability functions that model the ratio of loss given
+    a set of ground-motion values of a specific type.
+    Please read the manual for more information on the inputs.
+    """
+
+    # Load vulnerability model
+    vulnerability_model = VulnerabilityModel(
+        vulnerability_source,
+        gm_field.im_types,
+        intensity_measure_map_filepath,
+        taxonomy_map_filepath,
+        use_xml_vulnerabilities,
+    )
+
+    # Connect to the exposure database
+    try:
+        db = ExposureDatabase(exposure_database_filepath, spatialite_extension_filepath)
+        db.connect(init_spatial_metadata=False)
+    except Exception:
+        raise ValueError(
+            "Exposure database %s cannot be opened. Exiting ..." % exposure_database_filepath
+        )
+
+    if db.get_assessment_source_id(assessment_source) is not None:
+        raise Exception("Assessment source already in use. Please choose another one.")
+    else:
+        assessment_source_id = db.insert_assessment_source(
+            assessment_source, "loss-calculator-buildingloss"
+        )
+        db.connection.commit()
+
+    # Create and fill temporary table with ground-motion values for each entity
+    sql_statement = "DROP TABLE IF EXISTS GMField"
+    db.connection.execute(sql_statement)
+    sql_statement = "CREATE TABLE GMField ("
+    sql_statement += "entity_id    INTEGER, "
+    sql_statement += "gm_data_row  INTEGER)"
+    db.connection.execute(sql_statement)
+    logger.debug("Table GMField created")
+
+    # Extract the entity locations that overlap with the ground-motion field
+    [lon_min, lon_max, lat_min, lat_max] = gm_field.get_extent()
+    sql_statement = "SELECT "
+    sql_statement += "X(ST_Centroid(geom)) AS lon, "
+    sql_statement += "Y(ST_Centroid(geom)) AS lat, "
+    sql_statement += "id "
+    sql_statement += "FROM Entity "
+    sql_statement += "WHERE lon >= %f " % lon_min
+    sql_statement += "AND lon <= %f " % lon_max
+    sql_statement += "AND lat >= %f " % lat_min
+    sql_statement += "AND lat <= %f" % lat_max
+    db.cursor.execute(sql_statement)
+    entity_locations = np.array(db.cursor.fetchall())
+
+    # Interpolate the ground-motion values for all the assets of the exposure model.
+    # pylint: disable=E1101
+    full_gm_field = get_full_gm_field(
+        gm_field.data, entity_locations[:, 0], entity_locations[:, 1], interpolation_method
+    )
+    for entity_idx, entity_id in enumerate(entity_locations[:, 2]):
+        sql_statement = "INSERT INTO GMField "
+        sql_statement += "(entity_id, gm_data_row) "
+        sql_statement += "VALUES (%d, %d)" % (entity_id, entity_idx)
+        db.cursor.execute(sql_statement)
+    db.connection.commit()
+
+    # Query all assets grouped by entities with an extra field indicating the structural
+    #  value of assets per entity (in the subquery) for easy aggregating
+    sql_statement = """
+        SELECT Asset.entity_id, Counting.asset_count,
+            Taxonomy.taxonomy_string, Asset.structural, GMField.gm_data_row
+        FROM Asset
+        INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
+        INNER JOIN GMField ON Asset.entity_id = GMField.entity_id
+        INNER JOIN
+        (
+            SELECT Asset.entity_id, COUNT(Asset.entity_id) as asset_count
+            FROM Asset
+            GROUP BY Asset.entity_id
+        ) AS Counting
+        ON Counting.entity_id = Asset.entity_id
+        ORDER BY Asset.entity_id
+        """
+    entity_count = 0
+    asset_count = 0
+    # Iterate through the assets
+    asset_cursor = db.connection.cursor()
+    for (entity_id, asset_number, taxonomy, structural_value, data_row) in asset_cursor.execute(
+        sql_statement
+    ):
+        reduced_taxonomy, _occupancy = split_taxonomy(taxonomy)
+        loss_ratio, im_value, im_type = vulnerability_model(
+            reduced_taxonomy, full_gm_field[data_row]
+        )
+        losses_per_asset = loss_ratio * structural_value
+        asset_count += 1
+        # Is the last entry for the entity reached?
+        if asset_number == asset_count:
+            # Aggregate the values for the entity
+            loss = losses_per_asset.sum(axis=0)
+            # Write losses to `BuildingLoss` table of the risk database
+            db.insert_complete_building_loss_assessment(entity_id, assessment_source_id, loss)
+            # Reset values for next entity
+            asset_count = 0
+            entity_count += 1
+            if entity_count % 1000 == 0:
+                logger.info("Entity %d computed" % entity_count)
+    db.commit_and_close()
+
+
+def command_line_interface():
+
+    parser = argparse.ArgumentParser(
+        description="This program computes the loss ratio of each asset "
+        + "for a scenario earthquake, given a ground-motion field "
+        + "for the area, an exposure model representing the assets in the region "
+        + "of interest and vulnerability functions that show the ratio of loss "
+        + "given an intensity measure level."
+    )
+
+    parser.add_argument(
+        "command",
+        type=str,
+        help="'loss' to run a structural loss assessment, "
+        + "'version' to output the version information.",
+    )
+    parser.add_argument(
+        "-i",
+        "--interpolation-method",
+        required=False,
+        type=str,
+        default="linear",
+        choices=["linear", "cubic", "nearest"],
+        help="method used to interpolate the input ground-motion values over all "
+        + "the exposure locations (asset locations). "
+        + "Options: ['linear', 'nearest', 'cubic'] (default set to linear)",
+    )
+    parser.add_argument(
+        "-S",
+        "--assessment-source",
+        type=str,
+        default="Default",
+        help="Unique identifier of the damage assessment run",
+    )
+    parser.add_argument(
+        "-v",
+        "--vulnerability-file",
+        required=False,
+        type=str,
+        help="file path to a vulnerability-function XML file",
+    )
+    parser.add_argument(
+        "-m",
+        "--intensity-measure-map",
+        required=False,
+        type=str,
+        help="filepath to the file that includes the mapping from the intensity-measure "
+        + "names in the ground-motion field to the intensity-measure name used in the "
+        + "vulnerability functions. If not provided, a default set will be used",
+    )
+    parser.add_argument(
+        "-g",
+        "--ground-motion-field",
+        required=False,
+        type=str,
+        help="path to the ground-motion values file. This file should include all the "
+        + "intensity measure types that you have in your vulnerability functions",
+    )
+    parser.add_argument(
+        "-e", "--exposure", required=False, type=str, help="path to the exposure database file."
+    )
+    parser.add_argument(
+        "-s",
+        "--spatialite-extension",
+        required=False,
+        type=str,
+        default="mod_spatialite",
+        help="Filepath of the spatialite extension (default: mod_spatialite)",
+    )
+    parser.add_argument(
+        "-t",
+        "--taxonomy-map",
+        required=False,
+        type=str,
+        help="file path to the file that includes the mapping from complex taxonomy "
+        + "strings to simple taxonomy strings as provided by the vulnerability "
+        + "functions. If not provided, taxonomies will be passed directly to "
+        + "the vulnerability functions.",
+    )
+    args = parser.parse_args()
+
+    # read arguments from command line.
+    command = args.command
+    interpolation_method = args.interpolation_method
+    assessment_source = args.assessment_source
+    vulnerability_source = args.vulnerability_file
+    intensity_measure_map = args.intensity_measure_map
+    gm_field_filepath = args.ground_motion_field
+    exposure_database_filepath = args.exposure
+    spatialite_extension_filepath = args.spatialite_extension
+    taxonomy_map_filepath = args.taxonomy_map
+
+    if command == "version":
+        print(VERSION_STRING)
+    elif command == "loss":
+        # Check for necessary command line options
+        if gm_field_filepath is None:
+            print(
+                "Error: No ground-motion field provided. Please use the "
+                + "-g/--ground-motion-field option to provide a ground-motion field file."
+            )
+            exit()
+        if exposure_database_filepath is None:
+            print(
+                "Error: No exposure data provided. Please use the "
+                + "-e/--exposure option to provide an exposure-database file."
+            )
+            exit()
+        use_xml_vulnerabilities = True
+        if vulnerability_source is None:
+            print(
+                "Error: No vulnerability functions provided. Please use the "
+                + "-v/--vulnerability-file option to provide a vulnerability-function "
+                + "file or -c/--csv-directory option to provide a directory containing "
+                + "vulnerability functions as CSV files."
+            )
+            exit()
+
+        start_time = datetime.datetime.now()
+        logger.info("Start time: %s" % start_time)
+
+        gm_field = GMField.load_from_csv(gm_field_filepath)
+
+        loss_calculator(
+            exposure_database_filepath,
+            vulnerability_source,
+            intensity_measure_map,
+            gm_field,
+            taxonomy_map_filepath,
+            interpolation_method,
+            assessment_source,
+            use_xml_vulnerabilities,
+            spatialite_extension_filepath,
+        )
+        logger.info("Execution time: %s" % (datetime.datetime.now() - start_time))
+    else:
+        print("Command unknown. Exiting.")
+
+
+if __name__ == "__main__":
+    command_line_interface()
