@@ -6,5 +6,5 @@ check: $(SOURCES)
 	black --check --line-length $(LENGTH) $^
 	pylint -E --extension-pkg-whitelist='pydantic' $^
 
-black: $(SOURCES)
+format: $(SOURCES)
 	black --line-length $(LENGTH) $^

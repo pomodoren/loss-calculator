@@ -28,6 +28,7 @@ from .fragility_model import FragilityModel
 from .ground_motion import GMField
 from .losslib import get_full_gm_field
 from exposurelib.database import ExposureDatabase
+from exposurelib.utils import split_taxonomy
 
 
 VERSION_STRING = "losscalculator version 0.1"
@@ -154,23 +155,23 @@ def damage_calculator(
     probabilities_per_asset = []
     # Iterate through the assets
     asset_cursor = db.connection.cursor()
-    for asset in asset_cursor.execute(sql_statement):
-        taxonomy = asset[2]
-        num_buildings = float(asset[3])
-        data_row = int(asset[4])
+    for (entity_id, asset_number, taxonomy, num_buildings, data_row) in asset_cursor.execute(
+        sql_statement
+    ):
+        reduced_taxonomy, _ = split_taxonomy(taxonomy)
         prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(
-            taxonomy,
+            reduced_taxonomy,
             full_gm_field[data_row],
         )
         probabilities_per_asset.append([i * num_buildings for i in prob_of_occurrence])
         asset_count += 1
         # Is the last entry for the entity reached?
-        if asset[1] == asset_count:
+        if asset_number == asset_count:
             # Aggregate the values for the entity
             damage = np.array(probabilities_per_asset).sum(axis=0)
             # Write the damage assessment to the database
             db.insert_complete_damage_assessment(
-                asset[0], assessment_source_id, damage, damage_states
+                entity_id, assessment_source_id, damage, damage_states
             )
             # Reset values for next entity
             asset_count = 0
