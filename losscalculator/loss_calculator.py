@@ -38,6 +38,7 @@ logger.addHandler(logging.StreamHandler(sys.stdout))
 
 
 def loss_calculator(
+    command: str,
     exposure_database_filepath: str,
     vulnerability_source: str,
     intensity_measure_map_filepath: str,
@@ -77,9 +78,8 @@ def loss_calculator(
     if db.get_assessment_source_id(assessment_source) is not None:
         raise Exception("Assessment source already in use. Please choose another one.")
     else:
-        assessment_source_id = db.insert_assessment_source(
-            assessment_source, "loss-calculator-buildingloss"
-        )
+
+        assessment_source_id = db.insert_assessment_source(assessment_source, "loss-calculator")
         db.connection.commit()
 
     # Create and fill temporary table with ground-motion values for each entity
@@ -119,9 +119,15 @@ def loss_calculator(
 
     # Query all assets grouped by entities with an extra field indicating the structural
     #  value of assets per entity (in the subquery) for easy aggregating
-    sql_statement = """
+    if command == "loss":
+        relevant_exposure_field = "structural"
+    elif command == "fatality":
+        relevant_exposure_field = "night"
+
+    sql_statement = (
+        """
         SELECT Asset.entity_id, Counting.asset_count,
-            Taxonomy.taxonomy_string, Asset.structural, GMField.gm_data_row
+            Taxonomy.taxonomy_string, Asset.%s, GMField.gm_data_row
         FROM Asset
         INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
         INNER JOIN GMField ON Asset.entity_id = GMField.entity_id
@@ -134,30 +140,38 @@ def loss_calculator(
         ON Counting.entity_id = Asset.entity_id
         ORDER BY Asset.entity_id
         """
+        % relevant_exposure_field
+    )
     entity_count = 0
     asset_count = 0
     # Iterate through the assets
     asset_cursor = db.connection.cursor()
-    for (entity_id, asset_number, taxonomy, structural_value, data_row) in asset_cursor.execute(
+
+    if command == "fatality":
+        insert_function = db.insert_complete_human_loss_assessment
+    elif command == "loss":
+        insert_function = db.insert_complete_building_loss_assessment
+    for (entity_id, asset_number, taxonomy, loss_value, data_row) in asset_cursor.execute(
         sql_statement
     ):
         reduced_taxonomy, _occupancy = split_taxonomy(taxonomy)
         loss_ratio, im_value, im_type = vulnerability_model(
             reduced_taxonomy, full_gm_field[data_row]
         )
-        losses_per_asset = loss_ratio * structural_value
+        losses_per_asset = loss_ratio * loss_value
         asset_count += 1
         # Is the last entry for the entity reached?
         if asset_number == asset_count:
             # Aggregate the values for the entity
             loss = losses_per_asset.sum(axis=0)
             # Write losses to `BuildingLoss` table of the risk database
-            db.insert_complete_building_loss_assessment(entity_id, assessment_source_id, loss)
+            insert_function(entity_id, assessment_source_id, loss)
             # Reset values for next entity
             asset_count = 0
             entity_count += 1
             if entity_count % 1000 == 0:
                 logger.info("Entity %d computed" % entity_count)
+
     db.commit_and_close()
 
 
@@ -174,8 +188,8 @@ def command_line_interface():
     parser.add_argument(
         "command",
         type=str,
-        help="'loss' to run a structural loss assessment, "
-        + "'version' to output the version information.",
+        help="'loss' to run a structural loss assessment, 'fatality' to run a human loss "
+        + "assessment and 'version' to output the version information.",
     )
     parser.add_argument(
         "-i",
@@ -200,14 +214,14 @@ def command_line_interface():
         "--vulnerability-file",
         required=False,
         type=str,
-        help="file path to a vulnerability-function XML file",
+        help="Filepath to a vulnerability-function XML file",
     )
     parser.add_argument(
         "-m",
         "--intensity-measure-map",
         required=False,
         type=str,
-        help="filepath to the file that includes the mapping from the intensity-measure "
+        help="Filepath to the file that includes the mapping from the intensity-measure "
         + "names in the ground-motion field to the intensity-measure name used in the "
         + "vulnerability functions. If not provided, a default set will be used",
     )
@@ -216,11 +230,15 @@ def command_line_interface():
         "--ground-motion-field",
         required=False,
         type=str,
-        help="path to the ground-motion values file. This file should include all the "
+        help="Filepath to the ground-motion values file. This file should include all the "
         + "intensity measure types that you have in your vulnerability functions",
     )
     parser.add_argument(
-        "-e", "--exposure", required=False, type=str, help="path to the exposure database file."
+        "-e",
+        "--exposure",
+        required=False,
+        type=str,
+        help="Filepath to the exposure database file.",
     )
     parser.add_argument(
         "-s",
@@ -235,7 +253,7 @@ def command_line_interface():
         "--taxonomy-map",
         required=False,
         type=str,
-        help="file path to the file that includes the mapping from complex taxonomy "
+        help="Filepath to the file that includes the mapping from complex taxonomy "
         + "strings to simple taxonomy strings as provided by the vulnerability "
         + "functions. If not provided, taxonomies will be passed directly to "
         + "the vulnerability functions.",
@@ -255,7 +273,7 @@ def command_line_interface():
 
     if command == "version":
         print(VERSION_STRING)
-    elif command == "loss":
+    elif (command == "loss") or (command == "fatality"):
         # Check for necessary command line options
         if gm_field_filepath is None:
             print(
@@ -285,6 +303,7 @@ def command_line_interface():
         gm_field = GMField.load_from_csv(gm_field_filepath)
 
         loss_calculator(
+            command,
             exposure_database_filepath,
             vulnerability_source,
             intensity_measure_map,
