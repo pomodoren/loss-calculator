@@ -24,9 +24,9 @@ import sys
 
 import numpy as np
 
-from .fragility_model import FragilityModel
-from .ground_motion import GMField
-from .losslib import get_full_gm_field
+from losscalculator.fragility_model import FragilityModel
+from losscalculator.ground_motion import GMField
+from losscalculator.losslib import get_full_gm_field
 from exposurelib.database import ExposureDatabase
 from exposurelib.utils import split_taxonomy
 
