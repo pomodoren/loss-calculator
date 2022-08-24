@@ -79,7 +79,7 @@ import sys
 import os
 import argparse
 import sqlite3
-from exposurelib.database import ExposureDatabase
+from exposurelib.database import SpatiaLiteExposure
 
 
 # Add a logger printing error, warning, info and debug messages to the screen
@@ -183,7 +183,7 @@ def main():
             else:
                 logger.warning("Database exists. Exiting ...")
                 exit()
-        db = ExposureDatabase(exposure_database, spatialite_filepath)
+        db = SpatiaLiteExposure(exposure_database, spatialite_filepath)
         try:
             db.connect()
         except sqlite3.OperationalError:
@@ -196,7 +196,7 @@ def main():
             building_osm_id,
         )
     elif command == "export":
-        db = ExposureDatabase(exposure_database, spatialite_filepath)
+        db = SpatiaLiteExposure(exposure_database, spatialite_filepath)
         try:
             db.connect(init_spatial_metadata=False)
         except sqlite3.OperationalError:

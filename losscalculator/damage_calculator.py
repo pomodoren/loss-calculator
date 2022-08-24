@@ -27,7 +27,7 @@ import numpy as np
 from losscalculator.fragility_model import FragilityModel
 from losscalculator.ground_motion import GMField
 from losscalculator.losslib import get_full_gm_field
-from exposurelib.database import ExposureDatabase
+from exposurelib.database import SpatiaLiteExposure
 from exposurelib.utils import split_taxonomy
 
 
@@ -69,7 +69,7 @@ def damage_calculator(
 
     # Connect to database
     try:
-        db = ExposureDatabase(exposure_database_filepath, spatialite_extension_filepath)
+        db = SpatiaLiteExposure(exposure_database_filepath, spatialite_extension_filepath)
         db.connect(init_spatial_metadata=False)
     except Exception:
         raise ValueError(

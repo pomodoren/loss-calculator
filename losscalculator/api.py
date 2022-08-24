@@ -10,7 +10,7 @@ from typing import Union, List
 from fastapi import FastAPI, Body, HTTPException, File
 from fastapi.responses import FileResponse
 from obspy.io.quakeml.core import Unpickler
-from exposurelib.database import ExposureDatabase
+from exposurelib.database import SpatiaLiteExposure
 from pydantic import BaseModel
 
 from losscalculator.damage_calculator import damage_calculator
@@ -212,7 +212,7 @@ class LosscalculatorApi(FastAPI):
         if not self.exposure_database_exists(scenario_name):
             return None
 
-        return ExposureDatabase(
+        return SpatiaLiteExposure(
             database_filepath=self.get_scenario_config(scenario_name)[
                 "exposure_database_filepath"
             ]
@@ -304,7 +304,13 @@ class LosscalculatorApi(FastAPI):
         }
 
         config = {
-            "exposure_database": self.exposure_database,
+            "exposure_database": {
+                "host": os.environ.get("host"),
+                "port": os.environ.get("port"),
+                "dbname": os.environ.get("dbname"),
+                "username": os.environ.get("username"),
+                "password": os.environ.get("password"),
+            },
             "exposure_model_configs": exposure_models_config,
             "scenarios": {},
         }
@@ -420,7 +426,7 @@ async def create_scenario(
             Name identifier of the configuration that is used. This configuration includes a
             taxonomy-mapping file and a fragilities file.
     """
-
+    logger.info(f"boundingbox: {boundingbox}")
     # Check if scenario already exists
     if app.scenario_exists(scenario):
         raise HTTPException(status_code=500, detail=f"Scenario {scenario} already exists")
@@ -434,8 +440,8 @@ async def create_scenario(
 
     # Clip exposure model in the QuakeML file and copy to a new exposure database
     exposure_model_db_name = os.path.join(app.data_dir, f"{scenario}Exposure.db")
-    await create_clipped_exposure_database(
-        app.exposure_database, exposure_model_db_name, boundingbox
+    await create_exposure_database(
+        app.config["exposure_database"], exposure_model_db_name, boundingbox
     )
 
     # Create a new scenario in the config file
@@ -448,38 +454,47 @@ async def create_scenario(
     return {}
 
 
-async def create_clipped_exposure_database(
-    source_exposure_model_file: str, clipped_exposure_model_file: str, boundingbox: BoundingBox
+async def create_exposure_database(
+    postgis_config, exposure_model_file: str, boundingbox: BoundingBox
 ):
     """
     Creates a new exposure database on the server from the source exposure database, using a
     bounding box as input.
 
     Args:
-        source_exposure_model_file (str):
-            Filepath to the source exposure model.
-        clipped_exposure_model_file (str):
+        postgis_config (dictionary):
+                Dictionary containing the connection credentials for the PostGIS database:
+                `host`: host name of the server
+                `dbname`: name of the database
+                `port`: port to access the server
+                `username`: name of the database user
+                `password`: password of the database user
+        exposure_model_file (str):
             Filepath to the created clipped exposure model.
         boundingbox (BoundingBox):
-            Bounding box that is used as clipping mask.
+            The extent of the scenario.
     """
 
-    # Connect to exposure db
-    source_exposure_model = ExposureDatabase(database_filepath=source_exposure_model_file)
-
-    # Export with bounding box
-    source_exposure_model.export(
-        export_filepath=clipped_exposure_model_file, bounding_box=boundingbox
-    )
+    logger.info("Creating new database")
+    # Remove db
+    if os.path.exists(exposure_model_file):
+        os.remove(exposure_model_file)
 
     # Connect to clipped database
-    clipped_exposure_model = ExposureDatabase(database_filepath=clipped_exposure_model_file)
-    clipped_exposure_model.connect()
+    exposure_model = SpatiaLiteExposure(database_filepath=exposure_model_file)
+    exposure_model.connect()
+    exposure_model.create_tables()
+    exposure_model.connection.commit()
+
+    # Insert from PostGIS
+    exposure_model.import_from_postgis(
+        postgis_config=postgis_config, bounding_box=boundingbox.dict()
+    )
 
     # Add status column to table Entity for mission planning
     sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
-    clipped_exposure_model.cursor.execute(sql_statement)
-    clipped_exposure_model.connection.commit()
+    exposure_model.cursor.execute(sql_statement)
+    exposure_model.commit_and_close()
 
 
 @app.post("/run_scenario")
@@ -550,14 +565,14 @@ async def create_and_run_scenario(
     Args:
         event_quakeml (Body):
             Event as QuakeML
+        boundingbox (BoundingBox):
+            The extent of the scenario.
         scenario (str):
             Scenario name
         scenario_description (str):
             Description of the scenario
         exposure_model_config (str):
             Name of the exposure configuration. Currently, only Europe is implemented
-        exposure_model_name (str):
-            Name of existing exposure model
         assessment_source (str):
             Assessment identifier (e.g. campaign name)
     """

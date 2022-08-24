@@ -26,7 +26,7 @@ import numpy as np
 from losscalculator.vulnerability_model import VulnerabilityModel
 from losscalculator.ground_motion import GMField
 from losscalculator.losslib import get_full_gm_field
-from exposurelib.database import ExposureDatabase
+from exposurelib.database import SpatiaLiteExposure
 from exposurelib.utils import split_taxonomy
 
 VERSION_STRING = "losscalculator version 0.1"
@@ -68,7 +68,7 @@ def loss_calculator(
 
     # Connect to the exposure database
     try:
-        db = ExposureDatabase(exposure_database_filepath, spatialite_extension_filepath)
+        db = SpatiaLiteExposure(exposure_database_filepath, spatialite_extension_filepath)
         db.connect(init_spatial_metadata=False)
     except Exception:
         raise ValueError(

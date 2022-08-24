@@ -11,21 +11,21 @@ def main():
 
     # General params
     base_url = "http://losscalculator.openbuildingmap.org/"
-    headers = {"Content-Type": "application/text"}
+    headers = {"Content-Type": "application/json", "Accept": "text/plain"}
 
     # QuakeML input file
-    QuakeML = open("mosbach.quakeml", "rb")
+    QuakeML = open("athens.quakeml", "rb")
 
     # Scenario name that is referenced throughout the process
     # This scenario is only added once (in create_scenario).
-    scenario = "Mosbach"
+    scenario = "Athens"
 
     # Assessment source names that should be different for each request
-    loss_assessment_source = "loss-calculator_7_9_2022"
-    manual_assessment_source = "damage_report_7_9_2022"
+    loss_assessment_source = "loss-calculator"
+    manual_assessment_source = "damage_report"
 
     # Spatialite output file
-    db_output_file = "mosbach.db"
+    db_output_file = "athens.db"
 
     if combine_create_and_run:
         # Create and run scenario. Optionally a bounding box can be given as parameter to
@@ -37,38 +37,40 @@ def main():
             data=QuakeML,
             params={
                 "scenario": scenario,
-                "description": "Test model of Mosbach",
+                "boundingbox": "",
+                "description": "Test model of Athens",
                 "assessment_source": loss_assessment_source,
             },
         )
     else:
         bbox = {
-            "lon_min": 8.63706,
-            "lat_min": 49.34848,
-            "lon_max": 8.77422,
-            "lat_max": 49.47723,
+            "lon_min": 23.64759,
+            "lat_min": 37.97848,
+            "lon_max": 23.68521,
+            "lat_max": 38.01400,
         }
+
         # Create scenario
         requests.post(
             url=base_url + "create_scenario",
             headers=headers,
             params={
                 "scenario": scenario,
-                "description": "Test model of Mosbach",
-                "boundingbox": bbox,
+                "description": "Test model of Athens",
             },
+            json=bbox,
         )
 
         # Run scenario
         requests.post(
             url=base_url + "run_scenario",
-            headers=headers,
+            headers={"Content-Type": "application/text"},
             data=QuakeML,
             params={"scenario": scenario, "assessment_source": loss_assessment_source},
         )
 
     # Update mission planning
-    updated_osm_ids = [655774755, 574890904, 574890960, 655831669]
+    updated_osm_ids = [82482673, 209090749, 216092203, 216092204]
     updated_status = 1
     requests.post(
         url=base_url + "update_mission_planning_status",
