@@ -119,9 +119,10 @@ def loss_calculator(
 
     # Query all assets grouped by entities with an extra field indicating the structural
     #  value of assets per entity (in the subquery) for easy aggregating
-    if command == "loss":
+    relevant_exposure_field = None
+    if command == "buildingloss":
         relevant_exposure_field = "structural"
-    elif command == "fatality":
+    elif command == "humanloss":
         relevant_exposure_field = "night"
 
     sql_statement = (
@@ -144,13 +145,15 @@ def loss_calculator(
     )
     entity_count = 0
     asset_count = 0
+    losses_per_asset = []
     # Iterate through the assets
     asset_cursor = db.connection.cursor()
-
-    if command == "fatality":
+    insert_function = None
+    if command == "humanloss":
         insert_function = db.insert_complete_human_loss_assessment
-    elif command == "loss":
+    elif command == "buildingloss":
         insert_function = db.insert_complete_building_loss_assessment
+
     for (entity_id, asset_number, taxonomy, loss_value, data_row) in asset_cursor.execute(
         sql_statement
     ):
@@ -158,21 +161,27 @@ def loss_calculator(
         loss_ratio, im_value, im_type = vulnerability_model(
             reduced_taxonomy, full_gm_field[data_row]
         )
-        losses_per_asset = loss_ratio * loss_value
+        losses_per_asset.append(loss_ratio * loss_value)
         asset_count += 1
         # Is the last entry for the entity reached?
         if asset_number == asset_count:
             # Aggregate the values for the entity
-            loss = losses_per_asset.sum(axis=0)
+            loss = np.array(losses_per_asset).sum(axis=0)
             # Write losses to `BuildingLoss` table of the risk database
             insert_function(entity_id, assessment_source_id, loss)
             # Reset values for next entity
             asset_count = 0
             entity_count += 1
+            losses_per_asset = []
             if entity_count % 1000 == 0:
                 logger.info("Entity %d computed" % entity_count)
 
-    db.commit_and_close()
+    # Create the necessary views
+    db.create_loss_view(command)
+
+    # Commit all loss assessments and close
+    db.connection.commit()
+    db.close()
 
 
 def command_line_interface():
@@ -188,8 +197,8 @@ def command_line_interface():
     parser.add_argument(
         "command",
         type=str,
-        help="'loss' to run a structural loss assessment, 'fatality' to run a human loss "
-        + "assessment and 'version' to output the version information.",
+        help="'buildingloss' to run a structural loss assessment, 'humanloss' to run a human"
+        + " loss assessment and 'version' to output the version information.",
     )
     parser.add_argument(
         "-i",
@@ -273,7 +282,7 @@ def command_line_interface():
 
     if command == "version":
         print(VERSION_STRING)
-    elif (command == "loss") or (command == "fatality"):
+    elif (command == "buildingloss") or (command == "humanloss"):
         # Check for necessary command line options
         if gm_field_filepath is None:
             print(
