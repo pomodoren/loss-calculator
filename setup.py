@@ -27,6 +27,7 @@ setup(
         "aiohttp~=3.8.1",
         "python-multipart~=0.0.5",
         "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/master/exposure-lib-master.zip",  # noqa: E501
+        "taxonomylib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/taxonomy-lib/-/archive/main/taxonomy-lib-main.zip",  # noqa: E501
     ],
     extras_require={"tests": tests_require, "linters": linters_require},
     packages=find_packages(),

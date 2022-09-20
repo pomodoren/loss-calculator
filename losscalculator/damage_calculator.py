@@ -28,7 +28,7 @@ from losscalculator.fragility_model import FragilityModel
 from losscalculator.ground_motion import GMField
 from losscalculator.losslib import get_full_gm_field
 from exposurelib.database import SpatiaLiteExposure
-from exposurelib.utils import split_taxonomy
+from taxonomylib import Taxonomy
 
 
 VERSION_STRING = "losscalculator version 0.1"
@@ -155,12 +155,18 @@ def damage_calculator(
     probabilities_per_asset = []
     # Iterate through the assets
     asset_cursor = db.connection.cursor()
-    for (entity_id, asset_number, taxonomy, num_buildings, data_row) in asset_cursor.execute(
-        sql_statement
-    ):
-        reduced_taxonomy, _ = split_taxonomy(taxonomy)
+    for (
+        entity_id,
+        asset_number,
+        expanded_taxonomy,
+        num_buildings,
+        data_row,
+    ) in asset_cursor.execute(sql_statement):
+        taxonomy = Taxonomy(expanded_taxonomy)
+        taxonomy.set_section("occupancy", "")
+        standard_taxonomy = taxonomy.get_standard_string()
         prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(
-            reduced_taxonomy,
+            standard_taxonomy,
             full_gm_field[data_row],
         )
         probabilities_per_asset.append([i * num_buildings for i in prob_of_occurrence])

@@ -27,7 +27,7 @@ from losscalculator.vulnerability_model import VulnerabilityModel
 from losscalculator.ground_motion import GMField
 from losscalculator.losslib import get_full_gm_field
 from exposurelib.database import SpatiaLiteExposure
-from exposurelib.utils import split_taxonomy
+from taxonomylib import Taxonomy
 
 VERSION_STRING = "losscalculator version 0.1"
 
@@ -154,12 +154,18 @@ def loss_calculator(
     elif command == "buildingloss":
         insert_function = db.insert_complete_building_loss_assessment
 
-    for (entity_id, asset_number, taxonomy, loss_value, data_row) in asset_cursor.execute(
-        sql_statement
-    ):
-        reduced_taxonomy, _occupancy = split_taxonomy(taxonomy)
+    for (
+        entity_id,
+        asset_number,
+        expanded_taxonomy,
+        loss_value,
+        data_row,
+    ) in asset_cursor.execute(sql_statement):
+        taxonomy = Taxonomy(expanded_taxonomy)
+        taxonomy.set_section("occupancy", "")
+        standard_taxonomy = taxonomy.get_standard_string()
         loss_ratio, im_value, im_type = vulnerability_model(
-            reduced_taxonomy, full_gm_field[data_row]
+            standard_taxonomy, full_gm_field[data_row]
         )
         losses_per_asset.append(loss_ratio * loss_value)
         asset_count += 1
