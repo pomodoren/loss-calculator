@@ -494,6 +494,11 @@ async def create_exposure_database(
     # Add status column to table Entity for mission planning
     sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
     exposure_model.cursor.execute(sql_statement)
+
+    # Add status column to table Assessment for assessment reports
+    sql_statement = "ALTER TABLE Assessment ADD status INTEGER"
+    exposure_model.cursor.execute(sql_statement)
+
     exposure_model.commit_and_close()
 
 
@@ -630,9 +635,11 @@ async def update_mission_planning_status(
     logger.debug("Connecting to database...")
     db.connect(init_spatial_metadata=False)
 
-    sql_statement = "UPDATE Entity "
-    sql_statement += f"SET status={status} "
-    sql_statement += f"WHERE osm_id IN ({','.join(osm_ids)})"
+    sql_statement = f"""
+                    UPDATE Entity
+                    SET status={status}
+                    WHERE osm_id IN ({','.join(osm_ids)})
+                    """
 
     logger.debug(sql_statement)
     db.cursor.execute(sql_statement)
@@ -678,16 +685,31 @@ async def create_damage_assessment_report(
     # Add assessment sources
     assessment_source_ids = {}
     for assessment_method in damage_report["assessmentSourceMethods"]:
+        # Get the assessment source ID if it exists, otherwise add the assessment source
+        # to the database
         unique_assessment_source = assessment_source + "_" + assessment_method
-        logger.debug(f"Adding assessment source {unique_assessment_source}")
-        assessment_source_ids[assessment_method] = db.insert_assessment_source(
-            unique_assessment_source, assessment_method
+        assessment_source_id = db.get_assessment_source_id(unique_assessment_source)
+        if assessment_source_id is None:
+            assessment_source_id = db.insert_assessment_source(
+                unique_assessment_source, assessment_method
+            )
+        assessment_source_ids[assessment_method] = assessment_source_id
+        logger.debug(
+            f"Added assessment source {unique_assessment_source}, with "
+            f"assessment-source ID: {assessment_source_ids[assessment_method]}"
         )
-        logger.debug(f"Added assessment-source ID: {assessment_source_ids[assessment_method]}")
+
+        # Create damage view that includes all damages using the given assessment method
+        db.create_damage_view(
+            view_name=unique_assessment_source.replace(" ", "_"),
+            entity="building",
+            assessment_source_id=assessment_source_ids[assessment_method],
+        )
 
     # Add damage scales
     damage_scale_and_state_ids = {}
     for damage_scale_name, damage_values in damage_report["damageScales"].items():
+        # Insert the damage states into the database
         damage_scale_states = damage_values["states"]
         damage_scale_and_state_ids[damage_scale_name] = [
             db.insert_damage_state(damage_scale_name, state) for state in damage_scale_states
@@ -707,6 +729,7 @@ async def create_damage_assessment_report(
 
     # Set date
     date = damage_report.get("date", None)
+    damage_views = set()
 
     # Iterate through OSM-IDs and add each damage assessment
     for osm_id, vals in damage_report["osmBuildingIds"].items():
@@ -716,12 +739,31 @@ async def create_damage_assessment_report(
         # Iterate through each damage assessment of the building
         for damage_assessment in vals["damage"]:
             assessment_source_method = damage_assessment["assessmentSourceMethod"]
+            assessment_source_id = assessment_source_ids[assessment_source_method]
             damage_scale = damage_assessment["damageScale"]
 
-            # Set arguments
+            # Check if the combination of assessment method and damage state exists,
+            # otherwise add a new view to the database
+            for idx, damage_id in enumerate(damage_scale_and_state_ids[damage_scale]):
+                if (assessment_source_method, damage_id) in damage_views:
+                    continue
+                damage_views.add((assessment_source_method, damage_id))
+                damage_state = damage_report["damageScales"][damage_scale]["states"][idx]
+                view_name = (
+                    assessment_source + "_" + assessment_source_method + "_" + damage_state
+                ).replace(" ", "_")
+                if not db.view_exists(view_name):
+                    db.create_damage_view(
+                        view_name=view_name,
+                        entity="building",
+                        assessment_source_id=assessment_source_id,
+                        damage_state_id=damage_id,
+                    )
+
+            # Set arguments of the assessment
             args = {
                 "entity_id": entity_id,
-                "assessment_source_id": assessment_source_ids[assessment_source_method],
+                "assessment_source_id": assessment_source_id,
                 "damage_values": damage_assessment["values"],
                 "damage_ids": damage_scale_and_state_ids[damage_scale],
                 "comment": vals.get("comment", ""),
@@ -731,9 +773,102 @@ async def create_damage_assessment_report(
 
             # Insert damage assessment
             db.insert_complete_damage_assessment(**args)
+            assessment_id = db.get_assessment_id(entity_id, assessment_source_id)
+
+            # Set assessment status
+            status = damage_assessment.get("status", None)
+            if status.lower() == "pending":
+                status_id = 1
+            elif status.lower() == "finished":
+                status_id = 2
+            elif not status:
+                status_id = "NULL"
+            else:
+                logger.exception(
+                    f"Status `{status}` is invalid. Please choose either `Pending` or "
+                    f"`Finished`"
+                )
+                return
+
+            # Update in database
+            sql_statement = f"""
+                            UPDATE Assessment
+                            SET status={status_id}
+                            WHERE id = {assessment_id}
+                            """
+            db.cursor.execute(sql_statement)
 
     db.commit_and_close()
     return {}
+
+
+@app.get("/get_damage_assessment_status")
+async def get_damage_assessment_status(scenario: str, status: str = None):
+    """
+    Get all damage assessments in the exposure database. Returns the ID, Quadkey,
+    geometry of the entity and the ID, status and timestamp of the damage assessment.
+
+    Args:
+        scenario (str):
+            Name of the scenario.
+        status (str):
+            Status of the damage assessments (`pending` or `finished`). If set to `None`,
+            all damage assessments are returned.
+    """
+
+    # Connect to the scenario database
+    db = app.get_exposure_model_database(scenario)
+
+    # Raise error if the database is not returned
+    if db is None:
+        logger.debug(f"Database of scenario {scenario} does not exist")
+        raise HTTPException(
+            status_code=500, detail=f"Database of scenario {scenario} does not exist"
+        )
+
+    # Connect to the database
+    logger.debug("Connecting to database...")
+    db.connect(init_spatial_metadata=False)
+
+    status_id = None
+    if status == "pending":
+        status_id = 1
+    elif status == "finished":
+        status_id = 2
+
+    sql_statement = """
+                    SELECT  Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom),
+                            Assessment.status, Assessment.date
+                    FROM Assessment
+                    INNER JOIN Entity
+                        ON Assessment.entity_id = Entity.id
+                    INNER JOIN AssessmentSource
+                        ON Assessment.assessment_source_id = AssessmentSource.id
+                    ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC
+                    """
+    if status_id:
+        sql_statement += f"WHERE status = {status_id}"
+    db.cursor.execute(sql_statement)
+    result = db.cursor.fetchall()
+    db.close()
+    if len(result) == 0:
+        return {}
+    else:
+        return {
+            "entities": list(
+                map(
+                    lambda osm_id, quadkey, geom, assessment_id, status, timestamp: {
+                        "osm_id": osm_id,
+                        "quadkey": quadkey,
+                        "geom": geom,
+                        "assessment_id": assessment_id,
+                        "status": status,
+                        "timestamp": timestamp,
+                    },
+                    result,
+                )
+            )
+        }
 
 
 async def get_quakeml_origin(event_quakeml: str):
