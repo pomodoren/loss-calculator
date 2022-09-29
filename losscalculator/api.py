@@ -846,7 +846,7 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
                         ON Assessment.assessment_source_id = AssessmentSource.id
                     """
     if status_id:
-        sql_statement += f"WHERE status = {status_id} "
+        sql_statement += f"WHERE Assessment.status = {status_id} "
     sql_statement += f"ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC"
 
     db.cursor.execute(sql_statement)
