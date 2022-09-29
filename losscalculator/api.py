@@ -852,24 +852,20 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
     db.cursor.execute(sql_statement)
     result = db.cursor.fetchall()
     db.close()
-    if len(result) == 0:
-        return {}
-    else:
-        return {
-            "entities": list(
-                map(
-                    lambda osm_id, quadkey, geom, assessment_id, status, timestamp: {
+
+    to_dict = lambda osm_id, quadkey, geom, assessment_id, status, timestamp: {
                         "osm_id": osm_id,
                         "quadkey": quadkey,
                         "geom": geom,
                         "assessment_id": assessment_id,
                         "status": status,
                         "timestamp": timestamp,
-                    },
-                    result,
-                )
-            )
-        }
+                    }
+
+    if len(result) == 0:
+        return {}
+    else:
+        return {"entities": [to_dict(*entity) for entity in result]}
 
 
 async def get_quakeml_origin(event_quakeml: str):
