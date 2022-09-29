@@ -838,7 +838,7 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
 
     sql_statement = """
                     SELECT  Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom),
-                            Assessment.status, Assessment.date
+                            Assessment.id, Assessment.status, Assessment.date
                     FROM Assessment
                     INNER JOIN Entity
                         ON Assessment.entity_id = Entity.id
