@@ -844,10 +844,11 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
                         ON Assessment.entity_id = Entity.id
                     INNER JOIN AssessmentSource
                         ON Assessment.assessment_source_id = AssessmentSource.id
-                    ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC
                     """
     if status_id:
-        sql_statement += f"WHERE status = {status_id}"
+        sql_statement += f"WHERE status = {status_id} "
+    sql_statement += f"ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC"
+
     db.cursor.execute(sql_statement)
     result = db.cursor.fetchall()
     db.close()
