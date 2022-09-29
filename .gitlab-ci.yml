@@ -3,6 +3,8 @@ image: python:3.9
 # Make pip cache the installed dependencies
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  SECRET_KEY: "fake_secret_key"
+  USER_FILE: "examples/api-use/users.json"
 cache:
   paths:
     - .cache/pip

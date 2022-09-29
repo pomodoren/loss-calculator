@@ -78,7 +78,6 @@ def loss_calculator(
     if db.get_assessment_source_id(assessment_source) is not None:
         raise Exception("Assessment source already in use. Please choose another one.")
     else:
-
         assessment_source_id = db.insert_assessment_source(assessment_source, "loss-calculator")
         db.connection.commit()
 

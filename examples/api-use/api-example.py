@@ -1,5 +1,6 @@
 import requests
 import json
+import os
 
 
 def main():
@@ -11,7 +12,6 @@ def main():
 
     # General params
     base_url = "http://losscalculator.openbuildingmap.org/"
-    headers = {"Content-Type": "application/json", "Accept": "text/plain"}
 
     # QuakeML input file
     QuakeML = open("athens.quakeml", "rb")
@@ -26,6 +26,40 @@ def main():
 
     # Spatialite output file
     db_output_file = "athens.db"
+
+    username = os.environ.get("username", None)
+    password = os.environ.get("password", None)
+
+    r = requests.post(
+        url=base_url + "token",
+        headers={"Content-Type": "application/x-www-form-urlencoded", "token_type": "bearer"},
+        data={"username": username, "password": password},
+    )
+
+    if r.status_code != 200:
+        r.raise_for_status()
+
+    token = "bearer " + r.json()["access_token"]
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "text/plain",
+        "Authorization": token,
+    }
+
+    r = requests.post(
+        url=base_url + "update_user_password",
+        headers=headers,
+        params={"password": "LOKI_TEST_API"},
+    )
+    print(r.content)
+
+    # Get available scenarios
+    output = requests.get(
+        url=base_url + "get_scenarios",
+        headers=headers,
+        params={"scenario": scenario},
+    )
+    print(output.content)
 
     if combine_create_and_run:
         # Create and run scenario. Optionally a bounding box can be given as parameter to
@@ -51,7 +85,7 @@ def main():
         }
 
         # Create scenario
-        requests.post(
+        r = requests.post(
             url=base_url + "create_scenario",
             headers=headers,
             params={
@@ -60,11 +94,13 @@ def main():
             },
             json=bbox,
         )
+        if r.status_code != 200:
+            r.raise_for_status()
 
         # Run scenario
         requests.post(
             url=base_url + "run_scenario",
-            headers={"Content-Type": "application/text"},
+            headers={"Content-Type": "application/text", "Authorization": token},
             data=QuakeML,
             params={"scenario": scenario, "assessment_source": loss_assessment_source},
         )
@@ -74,6 +110,7 @@ def main():
     updated_status = 1
     requests.post(
         url=base_url + "update_mission_planning_status",
+        headers=headers,
         params={"scenario": scenario, "status": updated_status},
         data=json.dumps(updated_osm_ids),
     )
@@ -81,6 +118,7 @@ def main():
     # Create damage assessment report
     requests.post(
         url=base_url + "create_damage_assessment_report",
+        headers=headers,
         params={"scenario": scenario, "assessment_source": manual_assessment_source},
         files={"damage_report": open("damage_report.json", "rb")},
     )
@@ -88,6 +126,7 @@ def main():
     # Get full damage assessment report (including materials)
     output = requests.get(
         url=base_url + "get_damage_assessment_report",
+        headers=headers,
         params={"scenario": scenario},
     )
     print(output.content)
@@ -95,6 +134,7 @@ def main():
     # Get damage assessments report of one status
     output = requests.get(
         url=base_url + "get_damage_assessment_status",
+        headers=headers,
         params={"scenario": scenario, "status": "pending"},
     )
     print(output.content)
@@ -102,6 +142,7 @@ def main():
     # Get main material and probability
     output = requests.get(
         url=base_url + "get_building_main_material",
+        headers=headers,
         params={"scenario": scenario},
     )
     print(output.content)
@@ -109,6 +150,7 @@ def main():
     # Get Spatialite (SQLite) database output
     output = requests.get(
         url=base_url + "get_scenario_database",
+        headers=headers,
         params={"scenario": scenario},
     )
 

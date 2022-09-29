@@ -5,14 +5,17 @@ import os
 import requests
 
 from typing import Union, List
-from fastapi import FastAPI, Body, HTTPException, File
+from datetime import timedelta
+from fastapi import FastAPI, Body, HTTPException, File, Depends, status
 from fastapi.responses import FileResponse
+from fastapi.security import OAuth2PasswordRequestForm
 from obspy.io.quakeml.core import Unpickler, Pickler
 from exposurelib.database import SpatiaLiteExposure
 from pydantic import BaseModel
 
 from losscalculator.damage_calculator import damage_calculator
 from losscalculator.shakemapservice import ShakemapiService
+from losscalculator.user_handler import UserHandler, Token, User
 
 logger = logging.getLogger(__name__)
 
@@ -348,26 +351,99 @@ class LosscalculatorApi(FastAPI):
 DATA_DIR = os.environ.get("LOSSCALCULATOR_DATA", None)
 GDE_DB = os.environ.get("GDE_DATABASE", None)
 app = LosscalculatorApi(data_dir=DATA_DIR, exposure_database=GDE_DB)
+user_handler = UserHandler()
+
+
+@app.post("/token", response_model=Token)
+async def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends()):
+    """
+    Login with username and password to get an access token that can be used to call functions
+    in the API.
+
+    Args:
+        form_data:
+            Credentials of the user in JSON format, with keys username and password.
+
+    Returns:
+        Access token.
+    """
+
+    authenticated, user = user_handler.authenticate_user(form_data.username, form_data.password)
+    if not authenticated:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    access_token_expires = timedelta(minutes=user_handler.access_token_expire_minutes)
+    access_token = user_handler.create_access_token(
+        data={"sub": user.username}, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
+
+
+@app.post("/update_user_password")
+async def update_user_password(
+    password: str, current_user: User = Depends(user_handler.get_current_active_user)
+):
+    """
+    Update the password of the current user.
+
+    Args:
+        password:
+            Updated password.
+        current_user:
+            User that is accessing the API.
+
+    """
+
+    user_handler.update_user_password(current_user.username, password)
+    return {}
 
 
 @app.get("/get_scenarios")
-async def get_scenarios():
+async def get_scenarios(current_user: User = Depends(user_handler.get_current_active_user)):
+    """
+    Args:
+        current_user:
+            User that is accessing the API.
+
+    Returns:
+        All scenarios existing in the API.
+    """
+
     return {"scenarios": app.scenarios}
 
 
 @app.get("/get_exposure_model_configs")
-async def get_exposure_model_configs():
+async def get_exposure_model_configs(
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
+    """
+    Args:
+        current_user:
+            User that is accessing the API.
+
+    Returns:
+        The fragility curves and taxonomy mapping that is used for the loss calculation.
+    """
+
     return {"exposure_model_configs": app.exposure_model_configs}
 
 
 @app.get("/get_scenario_database")
-async def get_scenario_database(scenario: str):
+async def get_scenario_database(
+    scenario: str,
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
     """
-    Get exposure model database of scenario in Spatialite format
+    Get the exposure model database of scenario in Spatialite format.
 
     Args:
         scenario (str):
             Name of scenario
+        current_user:
+            User that is accessing the API.
 
     Returns:
         Exposure model (FileResponse)
@@ -387,6 +463,7 @@ async def create_scenario_from_epicenter(
     scenario: str,
     description: str,
     exposure_model_config: str = "Europe",
+    current_user: User = Depends(user_handler.check_user_write_permission),
 ):
     """
     Create scenario for the losscalculator API. Using the bounding box around the coordinates of
@@ -405,6 +482,8 @@ async def create_scenario_from_epicenter(
         exposure_model_config (str):
             Name identifier of the configuration that is used. This configuration includes a
             taxonomy-mapping file and a fragilities file.
+        current_user:
+            User that is accessing the API.
     """
 
     bbox = await get_bbox_from_epicenter(longitude, latitude)
@@ -423,6 +502,7 @@ async def create_scenario(
     description: str,
     boundingbox: Union[BoundingBox, None] = None,
     exposure_model_config: str = "Europe",
+    current_user: User = Depends(user_handler.check_user_write_permission),
 ):
     """
     Create scenario for the losscalculator API. Using a bounding box as input, the source
@@ -438,7 +518,10 @@ async def create_scenario(
         exposure_model_config (str):
             Name identifier of the configuration that is used. This configuration includes a
             taxonomy-mapping file and a fragilities file.
+        current_user:
+            User that is accessing the API.
     """
+
     logger.info(f"boundingbox: {boundingbox}")
     # Check if scenario already exists
     if app.scenario_exists(scenario):
@@ -468,7 +551,10 @@ async def create_scenario(
 
 
 async def create_exposure_database(
-    postgis_config, exposure_model_file: str, boundingbox: BoundingBox
+    postgis_config,
+    exposure_model_file: str,
+    boundingbox: BoundingBox,
+    current_user: User = Depends(user_handler.get_current_active_user),
 ):
     """
     Creates a new exposure database on the server from the source exposure database, using a
@@ -486,6 +572,8 @@ async def create_exposure_database(
             Filepath to the created clipped exposure model.
         boundingbox (BoundingBox):
             The extent of the scenario.
+        current_user:
+            User that is accessing the API.
     """
 
     logger.info("Creating new database")
@@ -501,7 +589,9 @@ async def create_exposure_database(
 
     # Insert from PostGIS
     exposure_model.import_from_postgis(
-        exposure_source_db_config=postgis_config, bounding_box=boundingbox.dict()
+        exposure_source_db_config=postgis_config,
+        model="standard",
+        import_area=boundingbox.dict(),
     )
 
     # Add status column to table Entity for mission planning
@@ -523,7 +613,10 @@ async def create_exposure_database(
 
 @app.post("/run_scenario_from_quakeml")
 async def run_scenario_from_quakeml(
-    scenario: str, assessment_source: str, event_quakeml: str = Body(...)
+    scenario: str,
+    assessment_source: str,
+    event_quakeml: str = Body(...),
+    current_user: User = Depends(user_handler.check_user_write_permission),
 ):
     """
     Run the loss-calculator for a given scenario.
@@ -535,6 +628,8 @@ async def run_scenario_from_quakeml(
             Assessment identifier (e.g. campaign name)
         event_quakeml (Body):
             QuakeML file
+        current_user:
+            User that is accessing the API.
     """
 
     if not app.scenario_exists(scenario):
@@ -579,6 +674,7 @@ async def run_scenario(
     depth: float,
     longitude: float,
     latitude: float,
+    current_user: User = Depends(user_handler.check_user_write_permission),
 ):
     """
     Run the loss-calculator for a given scenario.
@@ -596,6 +692,8 @@ async def run_scenario(
             Longitude of the earthquake epicenter (degrees).
         latitude (float):
             Latitude of the earthquake epicenter (degrees).
+        current_user:
+            User that is accessing the API.
     """
 
     # Get template catalog
@@ -627,6 +725,7 @@ async def create_and_run_scenario(
     scenario_description: Union[str, None] = None,
     exposure_model_config: str = "Europe",
     assessment_source: str = "losscalculator",
+    current_user: User = Depends(user_handler.get_current_active_user),
 ):
     """
     Combine methods create_scenario and run_scenario into one POST call.
@@ -650,6 +749,8 @@ async def create_and_run_scenario(
             Name of the exposure configuration. Currently, only Europe is implemented
         assessment_source (str):
             Assessment identifier (e.g. campaign name)
+        current_user:
+            User that is accessing the API.
     """
 
     # Create scenario
@@ -682,7 +783,10 @@ async def create_and_run_scenario(
 
 @app.post("/update_mission_planning_status")
 async def update_mission_planning_status(
-    scenario: str, status: int, osm_ids: List[str] = Body(...)
+    scenario: str,
+    status: int,
+    osm_ids: List[str] = Body(...),
+    current_user: User = Depends(user_handler.get_current_active_user),
 ):
     """
     Update status for list of building IDs in exposure model of a scenario.
@@ -694,6 +798,8 @@ async def update_mission_planning_status(
             Mission planning status code (0; 1; 2)
         osm_ids:
             OSM ids that should be updated with the status code
+        current_user:
+            User that is accessing the API.
     """
 
     db = app.get_exposure_model_database(scenario)
@@ -717,7 +823,10 @@ async def update_mission_planning_status(
 
 @app.post("/create_damage_assessment_report")
 async def create_damage_assessment_report(
-    scenario: str, assessment_source: str, damage_report: bytes = File(...)
+    scenario: str,
+    assessment_source: str,
+    damage_report: bytes = File(...),
+    current_user: User = Depends(user_handler.get_current_active_user),
 ):
     """
     Create a damage assessment report in the scenario database, based on a manual assessment.
@@ -729,6 +838,8 @@ async def create_damage_assessment_report(
             Assssment identifier (e.g. campaign name)
         damage_report (bytes):
             Damage report in JSON file
+        current_user:
+            User that is accessing the API.
     """
 
     # Parse damage report
@@ -868,17 +979,20 @@ async def create_damage_assessment_report(
 
 
 @app.get("/get_damage_assessment_report")
-async def get_damage_assessment_report(scenario: str):
+async def get_damage_assessment_report(
+    scenario: str,
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
     """
-    Get all damage assessments stored in the exposure database.
+    Get all damage assessments stored the exposure database. Returns the ID, Quadkey, geometry,
+    main material and main material probability of the entity and the ID, status and timestamp
+    of the damage assessment.
 
     Args:
         scenario (str):
             Name of the scenario.
-
-    Returns:
-        The ID, Quadkey, geometry, main material and main material probability of the entity and
-        the ID, status and timestamp of the damage assessment.
+        current_user:
+            User that is accessing the API.
     """
 
     # Retrieve the scenario database
@@ -889,7 +1003,7 @@ async def get_damage_assessment_report(scenario: str):
     db.connect(init_spatial_metadata=False)
 
     sql_statement = """
-        SELECT Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom), Entity.main_material,
+        SELECT Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom),  Entity.main_material,
             Entity.main_material_probability, Assessment.id, Assessment.status, Assessment.date
         FROM Assessment
         INNER JOIN Entity
@@ -926,7 +1040,11 @@ async def get_damage_assessment_report(scenario: str):
 
 
 @app.get("/get_damage_assessment_status")
-async def get_damage_assessment_status(scenario: str, status: str = None):
+async def get_damage_assessment_status(
+    scenario: str,
+    status: str = None,
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
     """
     Get all damage assessments in the exposure database.
 
@@ -936,6 +1054,8 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
         status (str):
             Status of the damage assessments (`pending` or `finished`). If set to `None`,
             all damage assessments are returned.
+        current_user:
+            User that is accessing the API.
 
     Returns:
         The ID, Quadkey, geometry of the entity and the ID, status and timestamp of the damage
@@ -970,16 +1090,11 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
 
     db.cursor.execute(sql_statement)
     result = db.cursor.fetchall()
+
+    # Close the database connection
     db.close()
 
-    cols = [
-        "osmBuildingIds",
-        "quadkey",
-        "geometry",
-        "assessmentId",
-        "status",
-        "timestamp",
-    ]
+    cols = ["osmBuildingIds", "quadkey", "geometry", "mainMaterial", "mainMaterialProbability"]
 
     if len(result) == 0:
         return {}
@@ -990,13 +1105,18 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
 
 
 @app.get("/get_building_main_material")
-async def get_building_main_material(scenario: str):
+async def get_building_main_material(
+    scenario: str,
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
     """
     Get all materials stored in the exposure database.
 
     Args:
         scenario (str):
             Name of the scenario.
+        current_user:
+            User that is accessing the API.
 
     Returns:
         The ID, Quadkey, geometry, main material and main material probability of all entities
@@ -1032,13 +1152,18 @@ async def get_building_main_material(scenario: str):
         }
 
 
-async def get_quakeml_origin(event_quakeml: str):
+async def get_quakeml_origin(
+    event_quakeml: str,
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
     """
     Loads a QuakeML event and extracts the center of the event.
 
     Args:
         event_quakeml (str):
             QuakeML file
+        current_user:
+            User that is accessing the API.
 
     Returns:
         Longitude and latitude of the earthquake epicenter (degrees).
@@ -1056,7 +1181,12 @@ async def get_quakeml_origin(event_quakeml: str):
     return origin.longitude, origin.latitude
 
 
-async def get_bbox_from_epicenter(longitude: float, latitude: float, margin: float = 3.0):
+async def get_bbox_from_epicenter(
+    longitude: float,
+    latitude: float,
+    margin: float = 3.0,
+    current_user: User = Depends(user_handler.get_current_active_user),
+):
     """
     Get the bounding box based on the centroid of a QuakeML file and a margin in degrees.
 
@@ -1067,6 +1197,8 @@ async def get_bbox_from_epicenter(longitude: float, latitude: float, margin: flo
             Latitude of the earthquake epicenter (degrees).
         margin (float):
             Margin in degrees.
+        current_user:
+            User that is accessing the API.
 
     Returns:
         Dictionary with minimum/maximum longitudes and latitudes as float values

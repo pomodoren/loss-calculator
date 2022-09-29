@@ -22,7 +22,6 @@ from scipy.interpolate import griddata
 
 
 def get_full_gm_field(gm_field, lons, lats, method="linear"):
-
     """
     Returns ground-motion values using 2-dimensional interpolation for the
     given longitudes and latitudes. The deafult interpolation method is linear.

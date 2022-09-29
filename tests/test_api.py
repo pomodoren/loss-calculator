@@ -2,7 +2,7 @@ import os
 import pytest
 from fastapi.testclient import TestClient
 
-from losscalculator.api import app
+from losscalculator.api import app  # noqa: E402
 
 client = TestClient(app)
 
@@ -19,7 +19,9 @@ def quakeml_example():
 def test_endpoint(quakeml_example):
     # Requires shakemap service
     response = client.post(
-        "/create_and_run_scenario", data={"request": quakeml_example, "scenario": "attica"}
+        "/create_and_run_scenario",
+        data={"request": quakeml_example, "scenario": "attica"},
+        headers={"Authorization": "bearer fake_access_token"},
     )
 
     assert "Loss calculator failed to connect to shakemap service" in response.text
