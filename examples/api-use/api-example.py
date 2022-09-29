@@ -85,6 +85,27 @@ def main():
         files={"damage_report": open("damage_report.json", "rb")},
     )
 
+    # Get full damage assessment report (including materials)
+    output = requests.get(
+        url=base_url + "get_damage_assessment_report",
+        params={"scenario": scenario},
+    )
+    print(output.content)
+
+    # Get damage assessments report of one status
+    output = requests.get(
+        url=base_url + "get_damage_assessment_status",
+        params={"scenario": scenario, "status": "pending"},
+    )
+    print(output.content)
+
+    # Get main material and probability
+    output = requests.get(
+        url=base_url + "get_building_main_material",
+        params={"scenario": scenario},
+    )
+    print(output.content)
+
     # Get Spatialite (SQLite) database output
     output = requests.get(
         url=base_url + "get_scenario_database",

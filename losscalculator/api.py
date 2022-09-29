@@ -213,10 +213,14 @@ class LosscalculatorApi(FastAPI):
         """
 
         if not self.scenario_exists(scenario_name):
-            return None
+            raise HTTPException(
+                status_code=500, detail=f"Scenario {scenario_name} does not exist"
+            )
 
         if not self.exposure_database_exists(scenario_name):
-            return None
+            raise HTTPException(
+                status_code=500, detail=f"Database of scenario {scenario_name} does not exist"
+            )
 
         return SpatiaLiteExposure(
             database_filepath=self.get_scenario_config(scenario_name)[
@@ -501,7 +505,13 @@ async def create_exposure_database(
     )
 
     # Add status column to table Entity for mission planning
-    sql_statement = "ALTER TABLE Entity ADD status INTEGER;"
+    sql_statement = "ALTER TABLE Entity ADD status INTEGER"
+    exposure_model.cursor.execute(sql_statement)
+
+    # Add material column to table Entity for material probabilities
+    sql_statement = "ALTER TABLE Entity ADD main_material VARCHAR"
+    exposure_model.cursor.execute(sql_statement)
+    sql_statement = "ALTER TABLE Entity ADD main_material_probability VARCHAR"
     exposure_model.cursor.execute(sql_statement)
 
     # Add status column to table Assessment for assessment reports
@@ -686,16 +696,7 @@ async def update_mission_planning_status(
             OSM ids that should be updated with the status code
     """
 
-    if not app.scenario_exists(scenario):
-        logger.debug(f"Scenario {scenario} does not exist")
-        raise HTTPException(status_code=500, detail=f"Scenario {scenario} does not exist")
-
-    logger.info(osm_ids)
     db = app.get_exposure_model_database(scenario)
-    if db is None:
-        raise HTTPException(
-            status_code=500, detail=f"Database of scenario {scenario} does not exist"
-        )
 
     logger.debug("Connecting to database...")
     db.connect(init_spatial_metadata=False)
@@ -735,13 +736,6 @@ async def create_damage_assessment_report(
 
     # Connect to scenario database
     db = app.get_exposure_model_database(scenario)
-
-    # Raise error if the database is not returned
-    if db is None:
-        logger.debug(f"Database of scenario {scenario} does not exist")
-        raise HTTPException(
-            status_code=500, detail=f"Database of scenario {scenario} does not exist"
-        )
 
     # Connect to the database
     logger.debug("Connecting to database...")
@@ -793,8 +787,21 @@ async def create_damage_assessment_report(
         # Retrieve entity ID using the OSM ID.
         entity_id = db.get_entity_id(osm_id=int(osm_id))
 
+        # Retrieve main material and probability
+        material = vals.get("material", None)
+        if material:
+            main_material = material["mainMaterial"]
+            main_probability = material["mainMaterialProbability"]
+            sql_statement = f"""
+                UPDATE Entity
+                SET main_material='{main_material}',
+                    main_material_probability='{main_probability}'
+                WHERE id = {entity_id}
+                """
+            db.cursor.execute(sql_statement)
+
         # Iterate through each damage assessment of the building
-        for damage_assessment in vals["damage"]:
+        for damage_assessment in vals.get("damage", []):
             assessment_source_method = damage_assessment["assessmentSourceMethod"]
             assessment_source_id = assessment_source_ids[assessment_source_method]
             damage_scale = damage_assessment["damageScale"]
@@ -860,11 +867,68 @@ async def create_damage_assessment_report(
     return {}
 
 
+@app.get("/get_damage_assessment_report")
+async def get_damage_assessment_report(scenario: str):
+    """
+    Get all damage assessments stored in the exposure database.
+
+    Args:
+        scenario (str):
+            Name of the scenario.
+
+    Returns:
+        The ID, Quadkey, geometry, main material and main material probability of the entity and
+        the ID, status and timestamp of the damage assessment.
+    """
+
+    # Retrieve the scenario database
+    db = app.get_exposure_model_database(scenario)
+
+    # Connect to the database
+    logger.debug("Connecting to database...")
+    db.connect(init_spatial_metadata=False)
+
+    sql_statement = """
+        SELECT Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom), Entity.main_material,
+            Entity.main_material_probability, Assessment.id, Assessment.status, Assessment.date
+        FROM Assessment
+        INNER JOIN Entity
+            ON Assessment.entity_id = Entity.id
+        INNER JOIN AssessmentSource
+            ON Assessment.assessment_source_id = AssessmentSource.id
+        WHERE Assessment.status IS NOT NULL
+        ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC
+        """
+
+    db.cursor.execute(sql_statement)
+    result = db.cursor.fetchall()
+
+    # Close the database connection
+    db.close()
+
+    cols = [
+        "osmBuildingIds",
+        "quadkey",
+        "geometry",
+        "mainMaterial",
+        "mainMaterialProbability",
+        "assessmentId",
+        "status",
+        "timestamp",
+    ]
+
+    if len(result) == 0:
+        return {}
+    else:
+        return {
+            "entities": [{var: attr for var, attr in zip(cols, entity)} for entity in result]
+        }
+
+
 @app.get("/get_damage_assessment_status")
 async def get_damage_assessment_status(scenario: str, status: str = None):
     """
-    Get all damage assessments in the exposure database. Returns the ID, Quadkey,
-    geometry of the entity and the ID, status and timestamp of the damage assessment.
+    Get all damage assessments in the exposure database.
 
     Args:
         scenario (str):
@@ -872,17 +936,14 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
         status (str):
             Status of the damage assessments (`pending` or `finished`). If set to `None`,
             all damage assessments are returned.
+
+    Returns:
+        The ID, Quadkey, geometry of the entity and the ID, status and timestamp of the damage
+        assessment.
     """
 
     # Connect to the scenario database
     db = app.get_exposure_model_database(scenario)
-
-    # Raise error if the database is not returned
-    if db is None:
-        logger.debug(f"Database of scenario {scenario} does not exist")
-        raise HTTPException(
-            status_code=500, detail=f"Database of scenario {scenario} does not exist"
-        )
 
     # Connect to the database
     logger.debug("Connecting to database...")
@@ -895,37 +956,79 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
         status_id = 2
 
     sql_statement = """
-                    SELECT  Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom),
-                            Assessment.status, Assessment.date
-                    FROM Assessment
-                    INNER JOIN Entity
-                        ON Assessment.entity_id = Entity.id
-                    INNER JOIN AssessmentSource
-                        ON Assessment.assessment_source_id = AssessmentSource.id
-                    ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC
-                    """
+        SELECT Entity.osm_id, Entity.quadkey, ST_AsText(Entity.geom), Assessment.id,
+            Assessment.status, Assessment.date
+        FROM Assessment
+        INNER JOIN Entity
+            ON Assessment.entity_id = Entity.id
+        INNER JOIN AssessmentSource
+            ON Assessment.assessment_source_id = AssessmentSource.id
+        """
     if status_id:
-        sql_statement += f"WHERE status = {status_id}"
+        sql_statement += f"WHERE Assessment.status = {status_id} "
+    sql_statement += "ORDER BY Entity.quadkey, Entity.osm_id, Assessment.date DESC"
+
     db.cursor.execute(sql_statement)
     result = db.cursor.fetchall()
     db.close()
+
+    cols = [
+        "osmBuildingIds",
+        "quadkey",
+        "geometry",
+        "assessmentId",
+        "status",
+        "timestamp",
+    ]
+
     if len(result) == 0:
         return {}
     else:
         return {
-            "entities": list(
-                map(
-                    lambda osm_id, quadkey, geom, assessment_id, status, timestamp: {
-                        "osm_id": osm_id,
-                        "quadkey": quadkey,
-                        "geom": geom,
-                        "assessment_id": assessment_id,
-                        "status": status,
-                        "timestamp": timestamp,
-                    },
-                    result,
-                )
-            )
+            "entities": [{var: attr for var, attr in zip(cols, entity)} for entity in result]
+        }
+
+
+@app.get("/get_building_main_material")
+async def get_building_main_material(scenario: str):
+    """
+    Get all materials stored in the exposure database.
+
+    Args:
+        scenario (str):
+            Name of the scenario.
+
+    Returns:
+        The ID, Quadkey, geometry, main material and main material probability of all entities
+        that have a main material assigned.
+    """
+
+    # Retrieve the scenario database
+    db = app.get_exposure_model_database(scenario)
+
+    # Connect to the database
+    logger.debug("Connecting to database...")
+    db.connect(init_spatial_metadata=False)
+
+    # Get entity materials
+    sql_statement = """
+        SELECT osm_id, quadkey, ST_AsText(geom), main_material,
+            main_material_probability
+        FROM Entity
+        WHERE main_material IS NOT NULL
+        """
+    db.cursor.execute(sql_statement)
+    result = db.cursor.fetchall()
+
+    # Close the database connection
+    db.close()
+    cols = ["osmBuildingIds", "quadkey", "geometry", "mainMaterial", "mainMaterialProbability"]
+
+    if len(result) == 0:
+        return {}
+    else:
+        return {
+            "entities": [{var: attr for var, attr in zip(cols, entity)} for entity in result]
         }
 
 
@@ -957,7 +1060,7 @@ async def get_bbox_from_epicenter(longitude: float, latitude: float, margin: flo
     """
     Get the bounding box based on the centroid of a QuakeML file and a margin in degrees.
 
-    args:
+    Args:
         longitude (float):
             Longitude of the earthquake epicenter (degrees).
         latitude (float):
@@ -965,7 +1068,7 @@ async def get_bbox_from_epicenter(longitude: float, latitude: float, margin: flo
         margin (float):
             Margin in degrees.
 
-    returns:
+    Returns:
         Dictionary with minimum/maximum longitudes and latitudes as float values
     """
 

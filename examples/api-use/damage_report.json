@@ -49,7 +49,11 @@
                     "status": "pending",
                     "comment": "optional comment"
                 }
-            ]
+            ],
+            "material": {
+                "mainMaterial": "Concrete",
+                "mainMaterialProbability":  0.5
+            }
         },
         "454951165": {
             "damage": [
@@ -75,7 +79,11 @@
                     "assessmentSourceMethod": "micro_mapping",
                     "status": "pending"
                 }
-            ]
+            ],
+            "material": {
+                "mainMaterial": "Wood",
+                "mainMaterialProbability":  0.6
+            }
         }
     }
 }
