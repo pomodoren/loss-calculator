@@ -108,10 +108,7 @@ def loss_calculator(
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
     full_gm_field = get_full_gm_field(
-        gm_field.data,
-        entity_locations[:, 0],
-        entity_locations[:, 1],
-        interpolation_method,
+        gm_field.data, entity_locations[:, 0], entity_locations[:, 1], interpolation_method
     )
     for entity_idx, entity_id in enumerate(entity_locations[:, 2]):
         sql_statement = "INSERT INTO GMField "
@@ -186,10 +183,34 @@ def loss_calculator(
                 logger.info("Entity %d computed" % entity_count)
 
     # Create the necessary views
-    db.create_loss_view(command)
-
-    # Commit all loss assessments and close
+    # Building
+    db.create_loss_view(
+        view_name=f"view_{command}_building_{assessment_source_id}",
+        entity="building",
+        assessment_source_id=assessment_source_id,
+        loss_calculation_type=command,
+    )
     db.connection.commit()
+
+    # Residual
+    db.create_loss_view(
+        view_name=f"view_{command}_residual_{assessment_source_id}",
+        entity="residual",
+        assessment_source_id=assessment_source_id,
+        loss_calculation_type=command,
+    )
+    db.connection.commit()
+
+    # Aggregation
+    db.create_loss_view(
+        view_name=f"view_{command}_tile_aggregation_{assessment_source_id}",
+        entity="tile_aggregation",
+        assessment_source_id=assessment_source_id,
+        loss_calculation_type=command,
+    )
+    db.connection.commit()
+
+    # Close the database
     db.close()
 
 
@@ -223,6 +244,7 @@ def command_line_interface():
     parser.add_argument(
         "-S",
         "--assessment-source",
+        required=True,
         type=str,
         default="Default",
         help="Unique identifier of the damage assessment run",
