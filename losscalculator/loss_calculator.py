@@ -82,6 +82,24 @@ def loss_calculator(
         assessment_source_id = db.insert_assessment_source(assessment_source, "loss-calculator")
         db.connection.commit()
 
+    # Extract the entities which fall inside the ground-motion field hull
+    gm_locations_multipoint = ",".join(
+        [f"({gmf_lon} {gmf_lat})" for gmf_lon, gmf_lat in gm_field.data[:, 0:2]]
+    )
+    gm_locations_multipoint_wkt = f"MULTIPOINT({gm_locations_multipoint})"
+    sql_statement = f"""
+            SELECT X(ST_Centroid(geom)) AS lon, Y(ST_Centroid(geom)) AS lat, id
+            FROM Entity
+            WHERE
+                ST_Contains(
+                    ST_ConvexHull(ST_GeomFromText('{gm_locations_multipoint_wkt}', 4326)),
+                    centroid(geom)
+                )
+            """
+    db.cursor.execute(sql_statement)
+    entity_locations = np.array(db.cursor.fetchall())
+    logger.debug("Entities within GMF hull selected")
+
     # Create and fill temporary table with ground-motion values for each entity
     sql_statement = "DROP TABLE IF EXISTS GMField"
     db.connection.execute(sql_statement)
@@ -90,20 +108,6 @@ def loss_calculator(
     sql_statement += "gm_data_row  INTEGER)"
     db.connection.execute(sql_statement)
     logger.debug("Table GMField created")
-
-    # Extract the entity locations that overlap with the ground-motion field
-    [lon_min, lon_max, lat_min, lat_max] = gm_field.get_extent()
-    sql_statement = "SELECT "
-    sql_statement += "X(ST_Centroid(geom)) AS lon, "
-    sql_statement += "Y(ST_Centroid(geom)) AS lat, "
-    sql_statement += "id "
-    sql_statement += "FROM Entity "
-    sql_statement += "WHERE lon >= %f " % lon_min
-    sql_statement += "AND lon <= %f " % lon_max
-    sql_statement += "AND lat >= %f " % lat_min
-    sql_statement += "AND lat <= %f" % lat_max
-    db.cursor.execute(sql_statement)
-    entity_locations = np.array(db.cursor.fetchall())
 
     # Interpolate the ground-motion values for all the assets of the exposure model.
     # pylint: disable=E1101
@@ -215,7 +219,6 @@ def loss_calculator(
 
 
 def command_line_interface():
-
     parser = argparse.ArgumentParser(
         description="This program computes the loss ratio of each asset "
         + "for a scenario earthquake, given a ground-motion field "
