@@ -203,8 +203,8 @@ def loss_calculator(
 
     # Aggregation
     db.create_loss_view(
-        view_name=f"view_{command}_tile_aggregation_{assessment_source_id}",
-        entity="tile_aggregation",
+        view_name=f"view_{command}_tile_{assessment_source_id}",
+        entity="tile",
         assessment_source_id=assessment_source_id,
         loss_calculation_type=command,
     )

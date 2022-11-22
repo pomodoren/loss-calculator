@@ -14,7 +14,7 @@ before_script:
   - pip3 install virtualenv
   - virtualenv venv
   - source venv/bin/activate
-  - pip3 install numpy
+  - pip3 install numpy httpx
   - pip3 --no-cache-dir install .
   - pip3 --no-cache-dir install .[tests]
 
