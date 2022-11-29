@@ -1,15 +1,13 @@
 import argparse
-import copy
 import json
 import logging
 import os
-
 import requests
-from typing import Union, List
 
+from typing import Union, List
 from fastapi import FastAPI, Body, HTTPException, File
 from fastapi.responses import FileResponse
-from obspy.io.quakeml.core import Unpickler
+from obspy.io.quakeml.core import Unpickler, Pickler
 from exposurelib.database import SpatiaLiteExposure
 from pydantic import BaseModel
 
@@ -19,6 +17,7 @@ from losscalculator.shakemapservice import ShakemapiService
 logger = logging.getLogger(__name__)
 
 QuakeMLUnpickler = Unpickler()
+QuakeMLPicker = Pickler()
 
 
 class BoundingBox(BaseModel):
@@ -179,6 +178,13 @@ class LosscalculatorApi(FastAPI):
             return None
         return self.config["exposure_model_configs"][name]["config"]
 
+    def get_template_quakeml(self):
+        """
+        Returns a QuakeML file used as template
+        """
+
+        return self.config["template_quakeml"]
+
     def get_scenario_config(self, name: str):
         """
         Returns a scenario configuration
@@ -313,6 +319,7 @@ class LosscalculatorApi(FastAPI):
             },
             "exposure_model_configs": exposure_models_config,
             "scenarios": {},
+            "template_quakeml": os.path.join(self.data_dir, "template.quakeml"),
         }
 
         self.write_json(config)
@@ -369,12 +376,13 @@ async def get_scenario_database(scenario: str):
     return FileResponse(scenario_database_file)
 
 
-@app.post("/create_scenario_from_quakeml")
-async def create_scenario_from_quakeml(
+@app.post("/create_scenario_from_epicenter")
+async def create_scenario_from_epicenter(
+    longitude: float,
+    latitude: float,
     scenario: str,
     description: str,
     exposure_model_config: str = "Europe",
-    event_quakeml: str = Body(...),
 ):
     """
     Create scenario for the losscalculator API. Using the bounding box around the coordinates of
@@ -382,6 +390,10 @@ async def create_scenario_from_quakeml(
     a Spatialite database.
 
     Args:
+        longitude (float):
+            Longitude of the earthquake epicenter (degrees).
+        latitude (float):
+            Latitude of the earthquake epicenter (degrees).
         scenario (str):
             Name of the scenario.
         description (str):
@@ -389,12 +401,9 @@ async def create_scenario_from_quakeml(
         exposure_model_config (str):
             Name identifier of the configuration that is used. This configuration includes a
             taxonomy-mapping file and a fragilities file.
-        event_quakeml (Body):
-            The parsed QuakeML file of the earthquake scenario.
     """
 
-    event_quakeml_copy = copy.deepcopy(event_quakeml)
-    bbox = await get_quakeml_bbox(event_quakeml_copy.encode())
+    bbox = await get_bbox_from_epicenter(longitude, latitude)
     await create_scenario(
         scenario=scenario,
         description=description,
@@ -488,7 +497,7 @@ async def create_exposure_database(
 
     # Insert from PostGIS
     exposure_model.import_from_postgis(
-        postgis_config=postgis_config, bounding_box=boundingbox.dict()
+        exposure_source_db_config=postgis_config, bounding_box=boundingbox.dict()
     )
 
     # Add status column to table Entity for mission planning
@@ -502,8 +511,8 @@ async def create_exposure_database(
     exposure_model.commit_and_close()
 
 
-@app.post("/run_scenario")
-async def run_scenario(
+@app.post("/run_scenario_from_quakeml")
+async def run_scenario_from_quakeml(
     scenario: str,
     assessment_source: str,
     event_quakeml: str = Body(...),
@@ -555,9 +564,57 @@ async def run_scenario(
     return {}
 
 
+@app.post("/run_scenario")
+async def run_scenario(
+    scenario: str,
+    assessment_source: str,
+    magnitude: float,
+    depth: float,
+    longitude: float,
+    latitude: float,
+):
+    """
+    Run the loss-calculator for a given scenario.
+
+    Args:
+        scenario (str):
+            Scenario name
+        assessment_source (str):
+            Assessment identifier (e.g. campaign name)
+        magnitude (float):
+            Magnitude of the earthquake.
+        depth (float):
+            Depth of the earthquake.
+        longitude (float):
+            Longitude of the earthquake epicenter (degrees).
+        latitude (float):
+            Latitude of the earthquake epicenter (degrees).
+    """
+
+    # Get template catalog
+    catalog = QuakeMLUnpickler.load(app.get_template_quakeml())
+    event = catalog[0]
+
+    # Set attributes
+    event.event_descriptions[0].text = assessment_source
+    event.origins[0].latitude = latitude
+    event.origins[0].longitude = longitude
+    event.origins[0].depth = depth
+    event.magnitudes[0].mag = magnitude
+
+    # Write new QuakeML
+    nsmap = getattr(catalog, "nsmap", {})
+    QuakeMLPicker.ns_dict.update(nsmap)
+    event_quakeml = QuakeMLPicker.dumps(catalog)
+    return await run_scenario_from_quakeml(scenario, assessment_source, event_quakeml)
+
+
 @app.post("/create_and_run_scenario")
 async def create_and_run_scenario(
-    event_quakeml: str = Body(...),
+    magnitude: float,
+    depth: float,
+    longitude: float,
+    latitude: float,
     boundingbox: Union[BoundingBox, None] = None,
     scenario: Union[str, None] = None,
     scenario_description: Union[str, None] = None,
@@ -568,8 +625,14 @@ async def create_and_run_scenario(
     Combine methods create_scenario and run_scenario into one POST call.
 
     Args:
-        event_quakeml (Body):
-            Event as QuakeML
+        magnitude (float):
+            Magnitude of the earthquake.
+        depth (float):
+            Depth of the earthquake.
+        longitude (float):
+            Longitude of the earthquake epicenter (degrees).
+        latitude (float):
+            Latitude of the earthquake epicenter (degrees).
         boundingbox (BoundingBox):
             The extent of the scenario.
         scenario (str):
@@ -581,10 +644,12 @@ async def create_and_run_scenario(
         assessment_source (str):
             Assessment identifier (e.g. campaign name)
     """
+
     # Create scenario
     if boundingbox is None:
-        await create_scenario_from_quakeml(
-            event_quakeml=event_quakeml,
+        await create_scenario_from_epicenter(
+            longitude=longitude,
+            latitude=latitude,
             scenario=scenario,
             description=scenario_description,
             exposure_model_config=exposure_model_config,
@@ -600,8 +665,11 @@ async def create_and_run_scenario(
     # Run scenario
     return await run_scenario(
         scenario=scenario,
-        event_quakeml=event_quakeml,
         assessment_source=assessment_source,
+        magnitude=magnitude,
+        depth=depth,
+        longitude=longitude,
+        latitude=latitude,
     )
 
 
@@ -880,7 +948,7 @@ async def get_quakeml_origin(event_quakeml: str):
             QuakeML file
 
     Returns:
-        Longitude and latitude (both float)
+        Longitude and latitude of the earthquake epicenter (degrees).
     """
 
     catalog = QuakeMLUnpickler.loads(string=event_quakeml)
@@ -895,26 +963,27 @@ async def get_quakeml_origin(event_quakeml: str):
     return origin.longitude, origin.latitude
 
 
-async def get_quakeml_bbox(event_quakeml: str, margin: float = 3.0):
+async def get_bbox_from_epicenter(longitude: float, latitude: float, margin: float = 3.0):
     """
     Get the bounding box based on the centroid of a QuakeML file and a margin in degrees.
 
     args:
-        event_quakeml (str):
-            QuakeML file
+        longitude (float):
+            Longitude of the earthquake epicenter (degrees).
+        latitude (float):
+            Latitude of the earthquake epicenter (degrees).
         margin (float):
-            Margin in degrees
+            Margin in degrees.
 
     returns:
         Dictionary with minimum/maximum longitudes and latitudes as float values
     """
 
-    lon, lat = await get_quakeml_origin(event_quakeml)
     return BoundingBox(
-        lon_min=lon - margin,
-        lat_min=lat - margin,
-        lon_max=lon + margin,
-        lat_max=lat + margin,
+        lon_min=longitude - margin,
+        lat_min=latitude - margin,
+        lon_max=longitude + margin,
+        lat_max=latitude + margin,
     )
 
 

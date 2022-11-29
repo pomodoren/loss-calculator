@@ -3,9 +3,7 @@ import requests
 import numpy as num
 from losscalculator.damage_calculator import GMField
 
-SHAKEMAP_HOSTNAME = os.environ.get(
-    "SHAKEMAP_HOSTNAME", "https://shakemapi.openbuildingmap.org/"
-)
+SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "https://shakemapi.openbuildingmap.org")
 
 
 class ShakemapiService:
@@ -23,12 +21,12 @@ class ShakemapiService:
         self._im_types = ["PGA", "SA(0.3)", "SA(0.6)", "SA(1.0)"]
         self.gmpe = "BindiEtAl2014Rjb"
 
-    def request_shakemap_data(self, event_quakeml: str) -> GMField:
+    def request_shakemap_data(self, event_quakeml: bytes) -> GMField:
         """
         Retrieve shakemap data from shakemap webservice
 
         Args:
-            event_quakeml (str):
+            event_quakeml (bytes):
                 The parsed QuakeML file of the earthquake scenario.
         """
 
