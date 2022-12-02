@@ -83,21 +83,7 @@ def damage_calculator(
         db.connection.commit()
 
     # Extract the entities which fall inside the ground-motion field hull
-    gm_locations_multipoint = ",".join(
-        [f"({gmf_lon} {gmf_lat})" for gmf_lon, gmf_lat in gm_field.data[:, 0:2]]
-    )
-    gm_locations_multipoint_wkt = f"MULTIPOINT({gm_locations_multipoint})"
-    sql_statement = f"""
-            SELECT X(ST_Centroid(geom)) AS lon, Y(ST_Centroid(geom)) AS lat, id
-            FROM Entity
-            WHERE
-                ST_Contains(
-                    ST_ConvexHull(ST_GeomFromText('{gm_locations_multipoint_wkt}', 4326)),
-                    centroid(geom)
-                )
-            """
-    db.cursor.execute(sql_statement)
-    entity_locations = np.array(db.cursor.fetchall())
+    entity_locations = GMField.get_entity_in_gmf_hull(db, gm_field)
     logger.debug("Entities within GMF hull selected")
 
     # Initialize the damage database

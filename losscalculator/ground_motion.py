@@ -95,3 +95,37 @@ class GMField:
             np.amin(self.data[:, 1]),
             np.amax(self.data[:, 1]),
         )
+
+    @staticmethod
+    def get_entity_in_gmf_hull(exposure_database, gm_field):
+        """
+        Gets the hull of the ground-motion field and returns the entities whose centroids are
+        located inside the hull.
+
+        Args:
+            exposure_database (SpatiaLiteExposure):
+                Exposure model database with `Entity` table containing the geometries
+                named as `geom`.
+            gm_field (GMField):
+                Ground-motion field as GMField instance.
+
+        Returns:
+            Numpy array of entity's centroid locations (and id) which are inside the hull.
+        """
+
+        gm_locations_multipoint = ",".join(
+            [f"({gmf_lon} {gmf_lat})" for gmf_lon, gmf_lat in gm_field.data[:, 0:2]]
+        )
+        gm_locations_multipoint_wkt = f"MULTIPOINT({gm_locations_multipoint})"
+        sql_statement = f"""
+                SELECT X(ST_Centroid(geom)) AS lon, Y(ST_Centroid(geom)) AS lat, id
+                FROM Entity
+                WHERE
+                    ST_Contains(
+                        ST_ConvexHull(ST_GeomFromText('{gm_locations_multipoint_wkt}', 4326)),
+                        centroid(geom)
+                    )
+                """
+        exposure_database.cursor.execute(sql_statement)
+        entity_locations = np.array(exposure_database.cursor.fetchall())
+        return entity_locations
