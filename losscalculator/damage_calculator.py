@@ -173,9 +173,9 @@ def damage_calculator(
                 logger.info("Entity %d computed" % entity_count)
 
     # Create the necessary views
-    for view_aggregation_type in "building", "residual":
+    for view_aggregation_type in "building", "residual", "tile":
         damage_view_name = (
-            "view_" + view_aggregation_type + "_damage_" + str(assessment_source_id)
+            "view_damage_" + view_aggregation_type + "_" + str(assessment_source_id)
         )
         db.create_damage_view(
             damage_view_name, view_aggregation_type, assessment_source_id, damage_state_names
