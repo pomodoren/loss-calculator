@@ -513,9 +513,7 @@ async def create_exposure_database(
 
 @app.post("/run_scenario_from_quakeml")
 async def run_scenario_from_quakeml(
-    scenario: str,
-    assessment_source: str,
-    event_quakeml: str = Body(...),
+    scenario: str, assessment_source: str, event_quakeml: str = Body(...)
 ):
     """
     Run the loss-calculator for a given scenario.
@@ -550,8 +548,7 @@ async def run_scenario_from_quakeml(
         gm_field = shakemap_service.request_shakemap_data(event_quakeml)
     except requests.exceptions.ConnectionError:
         raise HTTPException(
-            status_code=500,
-            detail="Loss calculator failed to connect to shakemap service",
+            status_code=500, detail="Loss calculator failed to connect to shakemap service"
         )
 
     intensity_map = None
@@ -767,13 +764,6 @@ async def create_damage_assessment_report(
             f"assessment-source ID: {assessment_source_ids[assessment_method]}"
         )
 
-        # Create damage view that includes all damages using the given assessment method
-        db.create_damage_view(
-            view_name=unique_assessment_source.replace(" ", "_"),
-            entity="building",
-            assessment_source_id=assessment_source_ids[assessment_method],
-        )
-
     # Add damage scales
     damage_scale_and_state_ids = {}
     for damage_scale_name, damage_values in damage_report["damageScales"].items():
@@ -797,7 +787,6 @@ async def create_damage_assessment_report(
 
     # Set date
     date = damage_report.get("date", None)
-    damage_views = set()
 
     # Iterate through OSM-IDs and add each damage assessment
     for osm_id, vals in damage_report["osmBuildingIds"].items():
@@ -810,23 +799,24 @@ async def create_damage_assessment_report(
             assessment_source_id = assessment_source_ids[assessment_source_method]
             damage_scale = damage_assessment["damageScale"]
 
-            # Check if the combination of assessment method and damage state exists,
-            # otherwise add a new view to the database
-            for idx, damage_id in enumerate(damage_scale_and_state_ids[damage_scale]):
-                if (assessment_source_method, damage_id) in damage_views:
-                    continue
-                damage_views.add((assessment_source_method, damage_id))
-                damage_state = damage_report["damageScales"][damage_scale]["states"][idx]
-                view_name = (
-                    assessment_source + "_" + assessment_source_method + "_" + damage_state
-                ).replace(" ", "_")
-                if not db.view_exists(view_name):
-                    db.create_damage_view(
-                        view_name=view_name,
-                        entity="building",
-                        assessment_source_id=assessment_source_id,
-                        damage_state_id=damage_id,
-                    )
+            # Create damage view
+            view_name = f"view_damage_{assessment_source}_{assessment_source_method}".replace(
+                " ", "_"
+            )
+            damage_states = [
+                (idx, state.replace(" ", "_"))
+                for idx, state in zip(
+                    damage_scale_and_state_ids[damage_scale],
+                    damage_report["damageScales"][damage_scale]["states"],
+                )
+            ]
+            if not db.view_exists(view_name):
+                db.create_damage_view(
+                    view_name=view_name,
+                    entity_type="building",
+                    assessment_source_id=assessment_source_id,
+                    damage_states=damage_states,
+                )
 
             # Set arguments of the assessment
             args = {
@@ -991,12 +981,7 @@ def command_line_interface():
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser("Download and store ground-motion fields")
     parser.add_argument("event_quakeml", help="event as QuakeML file to download shakemap for")
-    parser.add_argument(
-        "--region",
-        "-r",
-        action="store_true",
-        help="Print region",
-    )
+    parser.add_argument("--region", "-r", action="store_true", help="Print region")
     parser.add_argument(
         "--out-filepath",
         "-o",
