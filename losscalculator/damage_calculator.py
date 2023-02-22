@@ -251,6 +251,14 @@ def command_line_interface():
         + "intensity measure types that you have in your fragility functions",
     )
     parser.add_argument(
+        "-u",
+        "--usgs-shakemap",
+        required=False,
+        action="store_true",
+        help="If used, the option '-g' must be pointing to a USGS "
+        + "ShakeMap file in HDF5 format.",
+    )
+    parser.add_argument(
         "-e",
         "--exposure",
         required=False,
@@ -275,6 +283,7 @@ def command_line_interface():
         + "functions. If not provided, taxonomies will be passed directly to "
         + "the fragility functions.",
     )
+
     args = parser.parse_args()
 
     # read arguments from command line.
@@ -288,6 +297,7 @@ def command_line_interface():
     exposure_database_filepath = args.exposure
     spatialite_extension_filepath = args.spatialite_extension
     taxonomy_map_filepath = args.taxonomy_map
+    usgs_shakemap = args.usgs_shakemap
 
     if command == "version":
         print(VERSION_STRING)
@@ -325,7 +335,11 @@ def command_line_interface():
         start_time = datetime.datetime.now()
         logger.info("Start time: %s" % start_time)
 
-        gm_field = GMField.load_from_csv(gm_field_filepath)
+        if usgs_shakemap:
+            gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
+            gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
+        else:
+            gm_field = GMField.load_openquake_gmf(gm_field_filepath)
 
         damage_calculator(
             exposure_database_filepath,

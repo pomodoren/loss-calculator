@@ -30,7 +30,7 @@ def demo_ground_motion_field(pytestconfig):
         pytestconfig.rootdir
         / "examples/example_tile/damage_calculation/data/ground_motion_field.csv"
     )
-    ground_motion_field = GMField.load_from_csv(input_file)
+    ground_motion_field = GMField.load_openquake_gmf(input_file)
     yield ground_motion_field
 
 

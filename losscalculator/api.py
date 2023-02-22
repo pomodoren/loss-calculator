@@ -468,7 +468,7 @@ async def create_scenario(
 
 
 async def create_exposure_database(
-    postgis_config, exposure_model_file: str, boundingbox: BoundingBox
+    postgis_config, exposure_model_file: str, boundingbox: BoundingBox, model="standard"
 ):
     """
     Creates a new exposure database on the server from the source exposure database, using a
@@ -476,12 +476,15 @@ async def create_exposure_database(
 
     Args:
         postgis_config (dictionary):
-                Dictionary containing the connection credentials for the PostGIS database:
+            Dictionary containing the connection credentials for the PostGIS database:
                 `host`: host name of the server
                 `dbname`: name of the database
                 `port`: port to access the server
                 `username`: name of the database user
                 `password`: password of the database user
+        model (str):
+            Can be either of `baseline`, `baseline-as-standard`, `standard`, `both`,
+            `aggregated` or `aggregate-only`.
         exposure_model_file (str):
             Filepath to the created clipped exposure model.
         boundingbox (BoundingBox):
@@ -501,7 +504,9 @@ async def create_exposure_database(
 
     # Insert from PostGIS
     exposure_model.import_from_postgis(
-        exposure_source_db_config=postgis_config, bounding_box=boundingbox.dict()
+        exposure_source_db_config=postgis_config,
+        import_area=boundingbox.dict(),
+        model="standard",
     )
 
     # Add status column to table Entity for mission planning
@@ -972,14 +977,7 @@ async def get_damage_assessment_status(scenario: str, status: str = None):
     result = db.cursor.fetchall()
     db.close()
 
-    cols = [
-        "osmBuildingIds",
-        "quadkey",
-        "geometry",
-        "assessmentId",
-        "status",
-        "timestamp",
-    ]
+    cols = ["osmBuildingIds", "quadkey", "geometry", "assessmentId", "status", "timestamp"]
 
     if len(result) == 0:
         return {}
