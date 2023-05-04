@@ -3,7 +3,7 @@
 from setuptools import setup, find_packages
 
 tests_require = ["pytest"]
-linters_require = ["black>=20.8b1", "pylint", "flake8"]
+linters_require = ["black>=22.8.0", "pylint", "flake8"]
 
 setup(
     name="losscalculator",
@@ -26,7 +26,9 @@ setup(
         "geopy~=2.2.0",
         "aiohttp~=3.8.1",
         "python-multipart~=0.0.5",
-        "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/master/exposure-lib-master.zip",  # noqa: E501
+        "python-jose[cryptography]~=3.3.0",
+        "passlib[bcrypt]~=1.7.0",
+        "exposurelib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/exposure-lib/-/archive/feature/damage_indexes/exposure-lib-feature-damage_indexes.zip",  # noqa: E501
         "taxonomylib@https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/taxonomy-lib/-/archive/main/taxonomy-lib-main.zip",  # noqa: E501
     ],
     extras_require={"tests": tests_require, "linters": linters_require},

@@ -1,0 +1,10 @@
+{
+  "user-test": {
+    "username": "user-test",
+    "full_name": "Test User",
+    "email": "test@test.de",
+    "hashed_password": "$2b$12$reL2CK9/48zuawqjC60N3.lDKxZ4CrQXy73TSbE1rQg3Ml80.P75e",
+    "disabled": false,
+    "permissions": ["read", "write"]
+  }
+}
