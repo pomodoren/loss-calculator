@@ -36,6 +36,7 @@ setup(
         "console_scripts": [
             "losscalculator = losscalculator.loss_calculator:command_line_interface",
             "damagecalculator = losscalculator.damage_calculator:command_line_interface",
+            "taxonomyfinder = utils.unmapped_taxonomy_string_finder:command_line_interface",
         ]
     },
     python_requires="<3.10,>=3.6",
