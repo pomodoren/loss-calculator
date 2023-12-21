@@ -1,4 +1,4 @@
-image: python:3.9
+image: python:3.9-buster
 
 # Make pip cache the installed dependencies
 variables:
@@ -8,22 +8,55 @@ cache:
     - .cache/pip
     - venv/
 
-before_script:
-  - apt update -y && apt install libgdal-dev -y
-  - python3 -V
-  - pip3 install virtualenv
-  - virtualenv venv
-  - source venv/bin/activate
-  - pip3 install numpy httpx
-  - pip3 config set global.extra-index-url https://git.gfz-potsdam.de/api/v4/projects/2940/packages/pypi/simple
-  - pip3 --no-cache-dir install .
-  - pip3 --no-cache-dir install .[tests]
+.before_script: &test-before-script
+  before_script:
+    - python3 -V
+    - pip3 install virtualenv
+    - virtualenv venv
+    - source venv/bin/activate
+    - pip3 config set global.extra-index-url https://git.gfz-potsdam.de/api/v4/projects/2940/packages/pypi/simple
+    - pip3 install --upgrade black==22.6.0
+    - pip3 install .
+    - pip3 install .[tests]
+
+stages:
+  - tests
+  - release
 
 linters:
+  <<: *test-before-script
+
+  stage: tests
   script:
-    - pip3 --no-cache-dir install .[linters]
+    - pip3 install .[linters]
     - make check
 
 tests:
+  <<: *test-before-script
+
+  stage: tests
   script:
     - pytest tests
+
+build:
+  stage: release
+  script:
+    - pip install --upgrade pip
+    - pip install setuptools setuptools_scm[toml] --upgrade
+    - pip install build twine
+    - python setup.py bdist_wheel
+    - TWINE_PASSWORD=${CI_JOB_TOKEN} TWINE_USERNAME=gitlab-ci-token python -m twine upload --repository-url https://git.gfz-potsdam.de/api/v4/projects/2940/packages/pypi dist/*
+  only:
+    - tags
+
+release_job:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  only:
+    - tags
+  script:
+    - echo "running release_job for $CI_COMMIT_TAG"
+  release:
+    tag_name: '$CI_COMMIT_TAG'
+    description: '$CI_COMMIT_TAG_MESSAGE'
+    ref: '$CI_COMMIT_SHA'

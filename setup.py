@@ -7,8 +7,8 @@ linters_require = ["black>=20.8b1", "pylint", "flake8"]
 
 setup(
     name="losscalculator",
-    version="0.1",
-    description="Compute damage-state probabilities for assets in scenario earthquakes",
+    description="Compute building damage probabilities, structural loss and fatalities for"
+    + "scenario earthquakes",
     license="AGPLv3+",
     install_requires=[
         "pandas~=1.4.1",
@@ -27,8 +27,8 @@ setup(
         "aiohttp~=3.8.1",
         "python-multipart~=0.0.5",
         "h5py~=3.8.0",
-        "exposurelib==1.0.0",
-        "taxonomylib==1.0.0",
+        "exposurelib>=2.2.0",
+        "taxonomylib>=1.1.7",
     ],
     extras_require={"tests": tests_require, "linters": linters_require},
     packages=find_packages(),

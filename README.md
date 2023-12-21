@@ -95,6 +95,21 @@ The default set is defined as follows:
 Defines the file path of the Spatialite extension. Default is `mod_spatialite`. 
 
 
+## Releases
+
+| Version | Description                                         |
+|---------|-----------------------------------------------------|
+| 1.0.0   | First published version of the the loss-calculator. |
+
+## How to install
+First, the package registry needs to be added to the pip index urls, so the package (and its dependencies) can be found.
+Afterwards, `loss-calculator` can be installed with pip.
+
+```
+pip config set global.extra-index-url https://git.gfz-potsdam.de/api/v4/projects/2940/packages/pypi/simple
+pip install losscalculator
+```
+
 ## Copyright and copyleft
 
 Copyright (C) 2020-2022

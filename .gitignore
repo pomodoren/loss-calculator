@@ -16,3 +16,5 @@ venv
 
 # PyCharm
 .idea
+
+losscalculator/__version__.py
