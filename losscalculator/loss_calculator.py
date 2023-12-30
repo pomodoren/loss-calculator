@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2022:
+# Copyright (c) 2022-2024:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -20,7 +20,6 @@
 import logging
 import argparse
 import datetime
-import sys
 import numpy as np
 
 from losscalculator.vulnerability_model import VulnerabilityModel
@@ -33,8 +32,6 @@ VERSION_STRING = "losscalculator version 0.1"
 
 # Add logger printing error, warning, info and debug messages to the screen
 logger = logging.getLogger()
-logger.setLevel(logging.DEBUG)
-logger.addHandler(logging.StreamHandler(sys.stdout))
 
 
 def loss_calculator(
@@ -46,7 +43,7 @@ def loss_calculator(
     taxonomy_map_filepath: str = None,
     interpolation_method: str = "linear",
     assessment_source: str = "Default",
-    use_xml_vulnerabilities: bool = True,
+    use_xml_vulnerability_functions: bool = True,
     spatialite_extension_filepath: str = "mod_spatialite",
 ):
     """
@@ -57,13 +54,17 @@ def loss_calculator(
     Please read the manual for more information on the inputs.
     """
 
+    # Check if correct command was given. Exit otherwise.
+    if not ((command == "humanloss") or (command == "buildingloss")):
+        raise ValueError("Command must be either `humanloss` or `buildingloss`.")
+
     # Load vulnerability model
     vulnerability_model = VulnerabilityModel(
         vulnerability_source,
         gm_field.im_types,
         intensity_measure_map_filepath,
         taxonomy_map_filepath,
-        use_xml_vulnerabilities,
+        use_xml_vulnerability_functions,
     )
 
     # Connect to the exposure database
@@ -81,57 +82,81 @@ def loss_calculator(
         assessment_source_id = db.insert_assessment_source(assessment_source, "loss-calculator")
         db.connection.commit()
 
+    # Store the given ground-motion field
+    hazard_source_id = db.insert_hazard_source("name", "earthquake")
+
+    intensity_type_map = {}
+    for intensity_type_index, intensity_type in enumerate(gm_field.im_types):
+        intensity_type_id = db.get_intensity_type_id(intensity_type)
+        if intensity_type_id is None:
+            intensity_type_id = db.insert_intensity_type(intensity_type)
+        intensity_type_map[intensity_type_index] = [intensity_type_id, intensity_type]
+
     # Extract the entities which fall inside the ground-motion field hull
-    entity_locations = GMField.get_entity_in_gmf_hull(db, gm_field)
+    entity_data = GMField.get_entity_in_gmf_hull(db, gm_field)
     logger.debug("Entities within GMF hull selected")
 
-    # Create and fill temporary table with ground-motion values for each entity
-    sql_statement = "DROP TABLE IF EXISTS GMField"
-    db.connection.execute(sql_statement)
-    sql_statement = "CREATE TABLE GMField ("
-    sql_statement += "entity_id    INTEGER, "
-    sql_statement += "gm_data_row  INTEGER)"
-    db.connection.execute(sql_statement)
-    logger.debug("Table GMField created")
-
     # Interpolate the ground-motion values for all the assets of the exposure model.
-    # pylint: disable=E1101
-    full_gm_field = get_full_gm_field(
-        gm_field.data, entity_locations[:, 0], entity_locations[:, 1], interpolation_method
-    )
-    for entity_idx, entity_id in enumerate(entity_locations[:, 2]):
-        sql_statement = "INSERT INTO GMField "
-        sql_statement += "(entity_id, gm_data_row) "
-        sql_statement += "VALUES (%d, %d)" % (entity_id, entity_idx)
-        db.cursor.execute(sql_statement)
+    full_gm_field = get_full_gm_field(gm_field, entity_data, interpolation_method)
+
+    for longitude, latitude, entity_id, *ground_motion_data in full_gm_field:
+        hazard_field_node_id = db.insert_hazard_field_node(
+            hazard_source_id,
+            longitude,
+            latitude,
+            entity_id=entity_id,
+        )
+        for intensity_type_index, intensity_value in enumerate(ground_motion_data):
+            db.insert_hazard_field_intensity(
+                hazard_field_node_id,
+                intensity_type_map[intensity_type_index][0],
+                intensity_value,
+            )
     db.connection.commit()
 
     # Query all assets grouped by entities with an extra field indicating the structural
-    #  value of assets per entity (in the subquery) for easy aggregating
+    # value of assets per entity (in the subquery) for easy aggregating
     relevant_exposure_field = None
     if command == "buildingloss":
         relevant_exposure_field = "structural"
     elif command == "humanloss":
         relevant_exposure_field = "night"
 
-    sql_statement = (
-        """
-        SELECT Asset.entity_id, Counting.asset_count,
-            Taxonomy.taxonomy_string, Asset.%s, GMField.gm_data_row
-        FROM Asset
-        INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
-        INNER JOIN GMField ON Asset.entity_id = GMField.entity_id
-        INNER JOIN
+    sql_statement = f"""
+         SELECT entity_id, asset_count, id, taxonomy_string, {relevant_exposure_field}
+         """
+    for intensity_type_index in intensity_type_map:
+        sql_line = f"""
+            , MAX(
+                CASE intensity_type_id
+                WHEN {intensity_type_map[intensity_type_index][0]}
+                THEN intensity_value ELSE NULL END
+            ) AS type{intensity_type_map[intensity_type_index][0]}
+            """
+        sql_statement += sql_line
+    sql_statement += f"""
+        FROM
         (
-            SELECT Asset.entity_id, COUNT(Asset.entity_id) as asset_count
+            SELECT Asset.entity_id, AssetCount.asset_count, Taxonomy.id,
+                Taxonomy.taxonomy_string, Asset.{relevant_exposure_field},
+                HazardFieldIntensity.intensity_type_id, HazardFieldIntensity.intensity_value
             FROM Asset
-            GROUP BY Asset.entity_id
-        ) AS Counting
-        ON Counting.entity_id = Asset.entity_id
-        ORDER BY Asset.entity_id
+            INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
+            INNER JOIN HazardFieldNode ON Asset.entity_id = HazardFieldNode.entity_id
+            INNER JOIN HazardFieldIntensity
+                ON HazardFieldNode.id = HazardFieldIntensity.hazard_field_node_id
+            INNER JOIN
+            (
+                SELECT Asset.entity_id, COUNT(Asset.entity_id) AS asset_count
+                FROM Asset
+                GROUP BY Asset.entity_id
+            ) AS AssetCount
+            ON AssetCount.entity_id = Asset.entity_id
+            ORDER BY Asset.entity_id
+        )
+        GROUP BY entity_id, id
         """
-        % relevant_exposure_field
-    )
+
     entity_count = 0
     asset_count = 0
     losses_per_asset = []
@@ -146,16 +171,15 @@ def loss_calculator(
     for (
         entity_id,
         asset_number,
+        taxonomy_id,
         expanded_taxonomy,
         loss_value,
-        data_row,
+        *data_row,
     ) in asset_cursor.execute(sql_statement):
         taxonomy = Taxonomy(expanded_taxonomy)
         taxonomy.set_section("occupancy", "")
         standard_taxonomy = taxonomy.get_standard_string()
-        loss_ratio, im_value, im_type = vulnerability_model(
-            standard_taxonomy, full_gm_field[data_row]
-        )
+        loss_ratio, im_value, im_type = vulnerability_model(standard_taxonomy, data_row)
         losses_per_asset.append(loss_ratio * loss_value)
         asset_count += 1
         # Is the last entry for the entity reached?

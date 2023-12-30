@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-# Copyright (c) 2021:
+# Copyright (c) 2021-2024:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -134,9 +134,9 @@ class FragilityModel:
         if use_xml_fragilities:
             tree = ETree.parse(fragility_source)
             root = tree.getroot()[0]
-            assert "fragilityModel" in root.tag, (
-                "%s does not contain a recognized fragility model" % fragility_source
-            )
+            assert (
+                "fragilityModel" in root.tag
+            ), f"{fragility_source} does not contain a recognized fragility model"
 
             self.asset_category = root.attrib["assetCategory"]
             self.loss_category = root.attrib["lossCategory"]
@@ -169,14 +169,13 @@ class FragilityModel:
                         parameters["imt"] = im_type
                         if im_type is None:
                             raise ValueError(
-                                "No intensity measure given for fragility function %s"
-                                % (child.get("id"))
+                                "No intensity measure given for fragility function "
+                                + f"{child.get('id')}"
                             )
                         if not (limit_states == self.limit_states):
                             raise ValueError(
-                                "Limit states for fragility function"
-                                + "%s differ from global limit states %s"
-                                % (child.get("id"), self.limit_states)
+                                f"Limit states for fragility function {child.get('id')} "
+                                + f"differ from global limit states {self.limit_states}"
                             )
 
                     # Import a continuous function
@@ -210,21 +209,20 @@ class FragilityModel:
                                     parameters[limit_state] = ls_params
                         else:
                             raise ValueError(
-                                "Unknown function form %s of fragility function %s"
-                                % (child.get("shape"), child.get("id"))
+                                f"Unknown function form {child.get('shape')} of fragility "
+                                + f"function {child.get('id')}"
                             )
 
                     # Final checks to make sure the fragility function is valid
                     if im_type is None:
                         raise ValueError(
-                            "No intensity measure given for fragility function %s"
-                            % (child.get("id"))
+                            "No intensity measure given for fragility function "
+                            + f"{child.get('id')}"
                         )
                     if not (limit_states == self.limit_states):
                         raise ValueError(
-                            "Limit states for fragility function"
-                            + "%s differ from global limit states %s"
-                            % (child.get("id"), self.limit_states)
+                            f"Limit states for fragility function {child.get('id')}"
+                            + f" differ from global limit states {self.limit_states}"
                         )
                     self.fragility_functions[child.get("id")] = parameters
 
@@ -257,9 +255,8 @@ class FragilityModel:
                 else:
                     if not (limit_states == self.limit_states):
                         raise ValueError(
-                            "Limit states for fragility function"
-                            + "%s differ from global limit states %s" % taxonomy,
-                            self.limit_states,
+                            f"Limit states for fragility function {taxonomy} differ from "
+                            + f"global limit states {self.limit_states}"
                         )
                 self.fragility_functions[taxonomy] = parameters
 
@@ -275,7 +272,7 @@ class FragilityModel:
 
         im_types_dict = {}
         for index, value in enumerate(im_types):
-            im_types_dict[value] = index + 2
+            im_types_dict[value] = index
         # Add for each intensity measure from the fragility functions the respective
         # column number to the dictionary. Hereby, using the intensity-measure map to
         # translate between the name in the fragility functions and the name in
@@ -287,9 +284,8 @@ class FragilityModel:
 
     def __repr__(self):
         # Informative string representation
-        return "Fragility Model: %s\nLimit States: %s" % (
-            self.description,
-            " ".join(self.limit_states),
+        return (
+            f"Fragility Model: {self.description}\nLimit States: {' '.join(self.limit_states)}"
         )
 
     def __len__(self):
@@ -341,7 +337,7 @@ class FragilityModel:
         column = self.gm_type_column_map.get(im_type, None)
         if column is None:
             raise ValueError(
-                "Necessary intensity measure type %s not given in ground-motion file." % im_type
+                f"Necessary intensity measure type {im_type} not given in ground-motion file."
             )
         im_value = intensity_measure_values[column]
 

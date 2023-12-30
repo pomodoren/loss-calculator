@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2020-2022:
+# Copyright (c) 2020-2024:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -20,8 +20,6 @@
 import logging
 import argparse
 import datetime
-import sys
-
 import numpy as np
 
 from losscalculator.fragility_model import FragilityModel
@@ -35,20 +33,18 @@ VERSION_STRING = "losscalculator version 0.1"
 
 # Add a logger printing error, warning, info and debug messages to the screen
 logger = logging.getLogger()
-logger.setLevel(logging.DEBUG)
-logger.addHandler(logging.StreamHandler(sys.stdout))
 
 
 def damage_calculator(
-    exposure_database_filepath,
-    fragility_source,
-    intensity_measure_map_filepath,
+    exposure_database_filepath: str,
+    fragility_source: str,
+    intensity_measure_map_filepath: str,
     gm_field: GMField,
     taxonomy_map_filepath: str = None,
-    interpolation_method="linear",
-    assessment_source="Default",
-    use_xml_fragilities=True,
-    spatialite_extension_filepath="mod_spatialite",
+    interpolation_method: str = "linear",
+    assessment_source: str = "Default",
+    use_xml_fragility_functions: bool = True,
+    spatialite_extension_filepath: str = "mod_spatialite",
 ):
     """
     This function computes the probabilities of occurrence (PoO) of damage states for a scenario
@@ -64,17 +60,12 @@ def damage_calculator(
         gm_field.im_types,
         intensity_measure_map_filepath,
         taxonomy_map_filepath,
-        use_xml_fragilities,
+        use_xml_fragility_functions,
     )
 
     # Connect to database
-    try:
-        db = SpatiaLiteExposure(exposure_database_filepath, spatialite_extension_filepath)
-        db.connect(init_spatial_metadata=False)
-    except Exception:
-        raise ValueError(
-            "Exposure database %s cannot be opened. Exiting ..." % exposure_database_filepath
-        )
+    db = SpatiaLiteExposure(exposure_database_filepath, spatialite_extension_filepath)
+    db.connect(init_spatial_metadata=False)
 
     if db.get_assessment_source_id(assessment_source) is not None:
         raise Exception("Assessment source already in use. Please choose another one.")
@@ -83,13 +74,12 @@ def damage_calculator(
         db.connection.commit()
 
     # Extract the entities which fall inside the ground-motion field hull
-    entity_locations = GMField.get_entity_in_gmf_hull(db, gm_field)
+    entity_data = GMField.get_entity_in_gmf_hull(db, gm_field)
     logger.debug("Entities within GMF hull selected")
 
     # Initialize the damage database
     damage_states = []
     damage_state_names = []
-    # pylint: disable=E1111
     idx = db.insert_damage_state("Default", "no damage")
     damage_states.append(idx)
     damage_state_names.append([idx, "no_damage"])
@@ -99,44 +89,84 @@ def damage_calculator(
         damage_state_names.append([idx, limit_state])
     db.connection.commit()
 
-    # Create and fill temporary table with ground-motion values for each entity
-    sql_statement = "DROP TABLE IF EXISTS GMField"
-    db.connection.execute(sql_statement)
-    sql_statement = "CREATE TABLE GMField ("
-    sql_statement += "entity_id    INTEGER, "
-    sql_statement += "gm_data_row  INTEGER)"
-    db.connection.execute(sql_statement)
-    logger.debug("Table GMField created")
+    # Store the given ground-motion field
+    hazard_source_id = db.insert_hazard_source(assessment_source, "earthquake")
 
-    # Interpolate the ground-motion values for all the assets of the exposure model.
-    # pylint: disable=E1101
-    full_gm_field = get_full_gm_field(
-        gm_field.data, entity_locations[:, 0], entity_locations[:, 1], interpolation_method
-    )
-    for entity_idx, entity in enumerate(entity_locations):
-        sql_statement = "INSERT INTO GMField "
-        sql_statement += "(entity_id, gm_data_row) "
-        sql_statement += "VALUES (%d, %d)" % (entity[2], entity_idx)
-        db.cursor.execute(sql_statement)
+    intensity_type_map = {}
+    for intensity_type_index, intensity_type in enumerate(gm_field.im_types):
+        intensity_type_id = db.get_intensity_type_id(intensity_type)
+        if intensity_type_id is None:
+            intensity_type_id = db.insert_intensity_type(intensity_type)
+        intensity_type_map[intensity_type_index] = [intensity_type_id, intensity_type]
+
+    for longitude, latitude, *ground_motion_data in gm_field.data:
+        hazard_field_node_id = db.insert_hazard_field_node(
+            hazard_source_id,
+            longitude,
+            latitude,
+            entity_id=None,
+        )
+        for intensity_type_index, intensity_value in enumerate(ground_motion_data):
+            db.insert_hazard_field_intensity(
+                hazard_field_node_id,
+                intensity_type_map[intensity_type_index][0],
+                intensity_value,
+            )
     db.connection.commit()
 
-    # Query all assets grouped by entities with an extra field indicating the number of assets
-    # per entity (in the subquery) for easy aggregating
+    # Interpolate the ground-motion values for all the assets of the exposure model.
+    full_gm_field = get_full_gm_field(gm_field, entity_data, interpolation_method)
+
+    for longitude, latitude, entity_id, *ground_motion_data in full_gm_field:
+        hazard_field_node_id = db.insert_hazard_field_node(
+            hazard_source_id,
+            longitude,
+            latitude,
+            entity_id=entity_id,
+        )
+        for intensity_type_index, intensity_value in enumerate(ground_motion_data):
+            db.insert_hazard_field_intensity(
+                hazard_field_node_id,
+                intensity_type_map[intensity_type_index][0],
+                intensity_value,
+            )
+    db.connection.commit()
+
     sql_statement = """
-        SELECT Asset.entity_id, Counting.asset_count,
-            Taxonomy.taxonomy_string, Asset.number, GMField.gm_data_row
-        FROM Asset
-        INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
-        INNER JOIN GMField ON Asset.entity_id = GMField.entity_id
-        INNER JOIN
-        (
-            SELECT Asset.entity_id, COUNT(Asset.entity_id) as asset_count
-            FROM Asset
-            GROUP BY Asset.entity_id
-        ) AS Counting
-        ON Counting.entity_id = Asset.entity_id
-        ORDER BY Asset.entity_id
+        SELECT entity_id, asset_count, id, taxonomy_string, number
         """
+    for intensity_type_index in intensity_type_map:
+        sql_line = f"""
+            , MAX(
+                CASE intensity_type_id
+                WHEN {intensity_type_map[intensity_type_index][0]}
+                THEN intensity_value ELSE NULL END
+            ) AS type{intensity_type_map[intensity_type_index][0]}
+            """
+        sql_statement += sql_line
+    sql_statement += """
+        FROM
+        (
+            SELECT Asset.entity_id, AssetCount.asset_count, Taxonomy.id,
+                Taxonomy.taxonomy_string, Asset.number, HazardFieldIntensity.intensity_type_id,
+                HazardFieldIntensity.intensity_value
+            FROM Asset
+            INNER JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id
+            INNER JOIN HazardFieldNode ON Asset.entity_id = HazardFieldNode.entity_id
+            INNER JOIN HazardFieldIntensity
+                ON HazardFieldNode.id = HazardFieldIntensity.hazard_field_node_id
+            INNER JOIN
+            (
+                SELECT Asset.entity_id, COUNT(Asset.entity_id) AS asset_count
+                FROM Asset
+                GROUP BY Asset.entity_id
+            ) AS AssetCount
+            ON AssetCount.entity_id = Asset.entity_id
+            ORDER BY Asset.entity_id
+        )
+        GROUP BY entity_id, id
+        """
+
     entity_count = 0
     asset_count = 0
     probabilities_per_asset = []
@@ -145,15 +175,16 @@ def damage_calculator(
     for (
         entity_id,
         asset_number,
+        taxonomy_id,
         expanded_taxonomy,
         num_buildings,
-        data_row,
+        *data_row,
     ) in asset_cursor.execute(sql_statement):
         taxonomy = Taxonomy(expanded_taxonomy)
         taxonomy.set_section("occupancy", "")
         standard_taxonomy = taxonomy.get_standard_string()
         prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(
-            standard_taxonomy, full_gm_field[data_row]
+            standard_taxonomy, data_row
         )
         probabilities_per_asset.append([i * num_buildings for i in prob_of_occurrence])
         asset_count += 1
@@ -170,7 +201,7 @@ def damage_calculator(
             probabilities_per_asset = []
             entity_count += 1
             if entity_count % 1000 == 0:
-                logger.info("Entity %d computed" % entity_count)
+                logger.info(f"Entity {entity_count} computed")
 
     # Create the necessary views
     for view_aggregation_type in "building", "residual", "tile":
@@ -231,7 +262,7 @@ def command_line_interface():
         "--csv-directory",
         required=False,
         type=str,
-        help="File search pattern for selecting fragility-function CSV files (eg. " + "*.csv)",
+        help="File search pattern for selecting fragility-function CSV files (e.g. *.csv)",
     )
     parser.add_argument(
         "-m",
@@ -315,14 +346,14 @@ def command_line_interface():
                 + "-e/--exposure option to provide an exposure-database file."
             )
             exit()
-        use_xml_fragilities = True
+        use_xml_fragility_functions = True
         if fragility_source is not None:
             if csv_directory is not None:
                 print("-f option given, ignoring -c option.")
         else:
             if csv_directory is not None:
                 fragility_source = csv_directory
-                use_xml_fragilities = False
+                use_xml_fragility_functions = False
             else:
                 print(
                     "Error: No fragility functions provided. Please use the "
@@ -333,7 +364,7 @@ def command_line_interface():
                 exit()
 
         start_time = datetime.datetime.now()
-        logger.info("Start time: %s" % start_time)
+        logger.info(f"Start time: {start_time}")
 
         if usgs_shakemap:
             gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
@@ -349,10 +380,10 @@ def command_line_interface():
             taxonomy_map_filepath,
             interpolation_method,
             assessment_source,
-            use_xml_fragilities,
+            use_xml_fragility_functions,
             spatialite_extension_filepath,
         )
-        logger.info("Execution time: %s" % (datetime.datetime.now() - start_time))
+        logger.info(f"Execution time: {datetime.datetime.now() - start_time}")
     else:
         print("Command unknown. Exiting.")
 

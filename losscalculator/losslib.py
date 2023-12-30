@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2020-2021:
+# Copyright (c) 2020-2024:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -18,85 +18,56 @@
 
 
 import numpy as np
+
 from scipy.interpolate import griddata
 
 
-def get_full_gm_field(gm_field, lons, lats, method="linear"):
+def get_full_gm_field(gm_field, entity_data, method="linear"):
     """
-    Returns ground-motion values using 2-dimensional interpolation for the
-    given longitudes and latitudes. The deafult interpolation method is linear.
+    Creates an extended array of interpolated ground-motion values at all locations of the
+    provided entities given an initial (coarse) ground-motion field. The values at the
+    additional locations are computed using a two-dimensional interpolation, which by default
+    is set to be linear. If the ground-motion field contains values for more than one
+    intensity-measure type, this function will run the interpolation for each of the
+    ground-motion intensity-measure types.
 
-    Input:
-    ------
-    - gm_field: (Numpy nd-array of shape(m,n); m records with long,
-        lat, and n-2 gm-types)
-        contains locations and the ground-motion values of each location
-        in the format of lon, lat, gmValueofType1, gmValueofType2, ...,
-        gmValueofTypeN.
-        Please note that if the gm_field contains values for
-        more than one ground-motion type, This function will do
-        interpolation multiple times and each time using one of the
-        gmValueTypes with the format as below:
-        [lon, lat, gmValueofType1, gmValueofType2, ..., gmValueofTypeN]
-        As an example:
-        [23.6875,38.3402777778,'PGA','SA(0.3)','SA(0.6)','SA(1.0)']
-        Example extract:
-        >>> gm_field
-        array([
-            [2.289e+01, 3.631e+01, 4.822e-03, 1.255e-02, 8.736e-03, 5.612e-03],
-            [2.289e+01, 3.632e+01, 4.830e-03, 1.257e-02, 8.748e-03, 5.619e-03],
-            ...,
-            [2.410e+01, 3.818e+01, 4.961e-02, 1.078e-01, 7.710e-02, 4.852e-02]
-            ])
+    Args:
+        gm_field (GMField):
+            Ground-motion field data object with an attribute `data` containing a Numpy array of
+            longitudes, latitudes, and one or more ground-motion intensity values for different
+            ground-motion intensity-measure types.
+        entity_data (Numpy array):
+            Numpy array with columns containing values for longitude, latitude, and entity_id.
+        method (str, optional, default: `linear'):
+            Interpolation method used by the `griddata` function of SciPy. Possible values are
+            ‘linear’, ‘nearest’, ‘cubic’.
 
-    - lons: (pandas.DataFrame(series) OR numpy-1darray of len a)
-        longitudes of the locations we want to interpolate over.
-        Example extract:
-        >>> lons
-        23.6875
-        ...
-        24.0264
-
-    - lats: (pandas.DataFrame(series) OR numpy-1darray of len a)
-        latitudes of the locations we want to interpolate over.
-        Example extract:
-        >>> lats
-        38.340278
-        ...
-        37.651389
-
-    - method: (string), optional
-        {‘linear’, ‘nearest’, ‘cubic’}, optional'. Linear by default.
-
-    Output:
-    -------
-    - full_gm_field: (numpy-ndarray of shape(a,n))
-        an array of logitudes and latitudes along with their interpolated values
-        Example extract:
-        >>> full_gm_field
-        array([
-        [2.36e+01, 3.83e+01, 1.79e-01, 3.62e-01, 2.52e-01, 1.52e-01],
-        ...,
-        [2.40e+01, 3.76e+01, 2.03e-02, 4.61e-02, 3.07e-02, 1.81e-02]
-        ])
+    Returns:
+        Numpy array with n columns: longitude, latitude, entity_id, ground-motion intensity of
+        type 1, ground-motion intensity of type 2, ..., ground-motion intensity of type n-3.
     """
 
-    # points_given: the input points for interpolation
-    points_given = np.vstack((gm_field[:, 0], gm_field[:, 1])).transpose()
-    # points_todo: points to do interpolation over
-    points_todo = np.vstack((lons, lats)).transpose()
-    full_gm_field = np.vstack((np.array(lons), np.array(lats))).transpose()
-    # Griddata Interpolation
-    # The loop changes over the columns of the ground motion field and enables
-    # us to have interpolation for all different given ground-motion types.
-    # Please note that the columns follow the order below:
-    # lon,lat,gmValueofType1,gmValueofType2,etc. We want to do the interpolation
-    # over all the ground motion types. Thus the range begins from third column
-    # to the last column of the gm_field.
-    for gm_type in range(2, gm_field.shape[1], 1):
-        # gmvs_given: the input ground-motion values for interpolation.
-        gmvs_given = gm_field[:, gm_type]
-        # gm_value_griddata : interpolated values for each ground motion type.
-        gm_value_griddata = griddata(points_given, gmvs_given, points_todo, method=method)
-        full_gm_field = np.column_stack((full_gm_field, gm_value_griddata))
+    # Prepare the input locations for interpolation
+    input_locations = np.vstack((gm_field.data[:, 0], gm_field.data[:, 1])).transpose()
+    # Create an array of all locations of the given entities
+    output_locations = np.vstack((entity_data[:, 0], entity_data[:, 1])).transpose()
+    # Initialize the return variable
+    full_gm_field = np.column_stack(
+        (np.array(entity_data[:, 0]), np.array(entity_data[:, 1]), np.array(entity_data[:, 2]))
+    )
+    # Interpolation of ground-motion intensity values
+    # The loop iterates over all columns of the ground-motion field and computes interpolated
+    # values for each given ground-motion type.
+    # The data array in GMField stores the data as longitude, latitude, ground-motion intensity
+    # of type 1, ground-motion intensity of type 2, etc.; thus the range of ground-motion
+    # intensity values starts at the third column.
+    for gm_type in range(2, gm_field.data.shape[1], 1):
+        # The input ground-motion values for interpolation.
+        gm_values_input = gm_field.data[:, gm_type]
+        # Interpolate values for the given ground-motion type.
+        gm_values_interpolated = griddata(
+            input_locations, gm_values_input, output_locations, method=method
+        )
+        # Add the interpolated values to the return variable
+        full_gm_field = np.column_stack((full_gm_field, gm_values_interpolated))
     return full_gm_field
