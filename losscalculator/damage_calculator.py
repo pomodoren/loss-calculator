@@ -20,16 +20,13 @@
 import logging
 import argparse
 import datetime
-import numpy as np
+from importlib.metadata import version
 
-from losscalculator.fragility_model import FragilityModel
-from losscalculator.ground_motion import GMField
-from losscalculator.losslib import get_full_gm_field
+import numpy as np
 from exposurelib.database import SpatiaLiteExposure
 from taxonomylib import Taxonomy
 
-
-VERSION_STRING = "losscalculator version 0.1"
+from losscalculator import FragilityModel, GMField, get_full_gm_field
 
 # Add a logger printing error, warning, info and debug messages to the screen
 logger = logging.getLogger()
@@ -226,11 +223,18 @@ def command_line_interface():
         + "of interest and fragility functions that show the probability of "
         + "exceeding a set of damage states, given an intensity measure level."
     )
+    parser.add_argument("command", type=str, help="'damage' to run a damage assessment.")
     parser.add_argument(
-        "command",
-        type=str,
-        help="'damage' to run a damage assessment, "
-        + "'version' to output the version information.",
+        "--version",
+        action="version",
+        version=f'loss-calculator v{version("losscalculator")}',
+        help="Output version information.",
+    )
+    parser.add_argument(
+        "-d",
+        "--debug",
+        action="store_true",
+        help="Increases output verbosity from info messages to debug messages.",
     )
     parser.add_argument(
         "-i",
@@ -317,6 +321,13 @@ def command_line_interface():
 
     args = parser.parse_args()
 
+    if args.debug:
+        # Set logging config to print all messages.
+        logging.basicConfig(level=logging.DEBUG)
+    else:
+        # Set logging config to print error, warning and info messages.
+        logging.basicConfig(level=logging.INFO)
+
     # read arguments from command line.
     command = args.command
     interpolation_method = args.interpolation_method
@@ -330,62 +341,57 @@ def command_line_interface():
     taxonomy_map_filepath = args.taxonomy_map
     usgs_shakemap = args.usgs_shakemap
 
-    if command == "version":
-        print(VERSION_STRING)
-    elif command == "damage":
-        # Check for necessary command line options
-        if gm_field_filepath is None:
-            print(
-                "Error: No ground-motion field provided. Please use the "
-                + "-g/--ground-motion-field option to provide a ground-motion field file."
-            )
-            exit()
-        if exposure_database_filepath is None:
-            print(
-                "Error: No exposure data provided. Please use the "
-                + "-e/--exposure option to provide an exposure-database file."
-            )
-            exit()
-        use_xml_fragility_functions = True
-        if fragility_source is not None:
-            if csv_directory is not None:
-                print("-f option given, ignoring -c option.")
-        else:
-            if csv_directory is not None:
-                fragility_source = csv_directory
-                use_xml_fragility_functions = False
-            else:
-                print(
-                    "Error: No fragility functions provided. Please use the "
-                    + "-f/--fragility-file option to provide a fragility-function file or "
-                    + "-c/--csv-directory option to provide a directory containing "
-                    + "fragility functions as CSV files."
-                )
-                exit()
+    # Check for necessary command line options
+    if command != "damage":
+        raise ValueError("Command unknown. Exiting.")
 
-        start_time = datetime.datetime.now()
-        logger.info(f"Start time: {start_time}")
-
-        if usgs_shakemap:
-            gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
-            gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
-        else:
-            gm_field = GMField.load_openquake_gmf(gm_field_filepath)
-
-        damage_calculator(
-            exposure_database_filepath,
-            fragility_source,
-            intensity_measure_map,
-            gm_field,
-            taxonomy_map_filepath,
-            interpolation_method,
-            assessment_source,
-            use_xml_fragility_functions,
-            spatialite_extension_filepath,
+    if gm_field_filepath is None:
+        raise ValueError(
+            "No ground-motion field provided. Please use the "
+            + "-g/--ground-motion-field option to provide a ground-motion field file."
         )
-        logger.info(f"Execution time: {datetime.datetime.now() - start_time}")
+    if exposure_database_filepath is None:
+        raise ValueError(
+            "No exposure data provided. Please use the "
+            + "-e/--exposure option to provide an exposure-database file."
+        )
+    use_xml_fragility_functions = True
+    if fragility_source is not None:
+        if csv_directory is not None:
+            logger.info("-f option given, ignoring -c option.")
     else:
-        print("Command unknown. Exiting.")
+        if csv_directory is not None:
+            fragility_source = csv_directory
+            use_xml_fragility_functions = False
+        else:
+            raise ValueError(
+                "No fragility functions provided. Please use the "
+                + "-f/--fragility-file option to provide a fragility-function file or "
+                + "-c/--csv-directory option to provide a directory containing "
+                + "fragility functions as CSV files."
+            )
+
+    start_time = datetime.datetime.now()
+    logger.info(f"Start time: {start_time}")
+
+    if usgs_shakemap:
+        gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
+        gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
+    else:
+        gm_field = GMField.load_openquake_gmf(gm_field_filepath)
+
+    damage_calculator(
+        exposure_database_filepath,
+        fragility_source,
+        intensity_measure_map,
+        gm_field,
+        taxonomy_map_filepath,
+        interpolation_method,
+        assessment_source,
+        use_xml_fragility_functions,
+        spatialite_extension_filepath,
+    )
+    logger.info(f"Execution time: {datetime.datetime.now() - start_time}")
 
 
 if __name__ == "__main__":

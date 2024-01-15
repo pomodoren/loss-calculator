@@ -20,17 +20,15 @@
 import logging
 import argparse
 import datetime
-import numpy as np
+from importlib.metadata import version
 
-from losscalculator.vulnerability_model import VulnerabilityModel
-from losscalculator.ground_motion import GMField
-from losscalculator.losslib import get_full_gm_field
+import numpy as np
 from exposurelib.database import SpatiaLiteExposure
 from taxonomylib import Taxonomy
 
-VERSION_STRING = "losscalculator version 0.1"
+from losscalculator import VulnerabilityModel, GMField, get_full_gm_field
 
-# Add logger printing error, warning, info and debug messages to the screen
+# Get the current logger
 logger = logging.getLogger()
 
 
@@ -240,7 +238,19 @@ def command_line_interface():
         "command",
         type=str,
         help="'buildingloss' to run a structural loss assessment, 'humanloss' to run a human"
-        + " loss assessment and 'version' to output the version information.",
+        + " loss assessment.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f'loss-calculator v{version("losscalculator")}',
+        help="Output version information.",
+    )
+    parser.add_argument(
+        "-d",
+        "--debug",
+        action="store_true",
+        help="Increases output verbosity from info messages to debug messages",
     )
     parser.add_argument(
         "-i",
@@ -320,6 +330,14 @@ def command_line_interface():
     )
     args = parser.parse_args()
 
+    # Set logging config to print error, warning, info and debug messages to the screen
+    if args.debug:
+        # Set logging config to print all messages.
+        logging.basicConfig(level=logging.DEBUG)
+    else:
+        # Set logging config to print error, warning and info messages.
+        logging.basicConfig(level=logging.INFO)
+
     # read arguments from command line.
     command = args.command
     interpolation_method = args.interpolation_method
@@ -332,56 +350,51 @@ def command_line_interface():
     taxonomy_map_filepath = args.taxonomy_map
     usgs_shakemap = args.usgs_shakemap
 
-    if command == "version":
-        print(VERSION_STRING)
-    elif (command == "buildingloss") or (command == "humanloss"):
-        # Check for necessary command line options
-        if gm_field_filepath is None:
-            print(
-                "Error: No ground-motion field provided. Please use the "
-                + "-g/--ground-motion-field option to provide a ground-motion field file."
-            )
-            exit()
-        if exposure_database_filepath is None:
-            print(
-                "Error: No exposure data provided. Please use the "
-                + "-e/--exposure option to provide an exposure-database file."
-            )
-            exit()
-        use_xml_vulnerabilities = True
-        if vulnerability_source is None:
-            print(
-                "Error: No vulnerability functions provided. Please use the "
-                + "-v/--vulnerability-file option to provide a vulnerability-function "
-                + "file or -c/--csv-directory option to provide a directory containing "
-                + "vulnerability functions as CSV files."
-            )
-            exit()
+    # Check for necessary command line options
+    if not (command == "buildingloss" or command == "humanloss"):
+        raise ValueError("Command unknown. Exiting.")
 
-        start_time = datetime.datetime.now()
-        logger.info("Start time: %s" % start_time)
-
-        if usgs_shakemap:
-            gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
-            gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
-        else:
-            gm_field = GMField.load_openquake_gmf(gm_field_filepath)
-
-        loss_calculator(
-            command,
-            exposure_database_filepath,
-            vulnerability_source,
-            intensity_measure_map,
-            gm_field,
-            taxonomy_map_filepath,
-            interpolation_method,
-            assessment_source,
-            use_xml_vulnerabilities,
-            spatialite_extension_filepath,
+    if gm_field_filepath is None:
+        raise ValueError(
+            "No ground-motion field provided. Please use the "
+            + "-g/--ground-motion-field option to provide a ground-motion field file."
         )
-        logger.info("Execution time: %s" % (datetime.datetime.now() - start_time))
+    if exposure_database_filepath is None:
+        raise ValueError(
+            "No exposure data provided. Please use the "
+            + "-e/--exposure option to provide an exposure-database file."
+        )
+    use_xml_vulnerabilities = True
+    if vulnerability_source is None:
+        raise ValueError(
+            "No vulnerability functions provided. Please use the "
+            + "-v/--vulnerability-file option to provide a vulnerability-function "
+            + "file or -c/--csv-directory option to provide a directory containing "
+            + "vulnerability functions as CSV files."
+        )
+
+    start_time = datetime.datetime.now()
+    logger.info("Start time: %s" % start_time)
+
+    if usgs_shakemap:
+        gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
+        gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
     else:
-        print("Command unknown. Exiting.")
+        gm_field = GMField.load_openquake_gmf(gm_field_filepath)
+
+    loss_calculator(
+        command,
+        exposure_database_filepath,
+        vulnerability_source,
+        intensity_measure_map,
+        gm_field,
+        taxonomy_map_filepath,
+        interpolation_method,
+        assessment_source,
+        use_xml_vulnerabilities,
+        spatialite_extension_filepath,
+    )
+    logger.info(f"Execution time: {(datetime.datetime.now() - start_time)}")
 
 
 if __name__ == "__main__":
