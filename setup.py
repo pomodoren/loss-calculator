@@ -31,11 +31,11 @@ setup(
         "pandas~=1.4.1",
         "numpy~=1.22",
         "scipy~=1.8",
-        "shapely~=1.8",
+        "shapely", # updated
         "pyproj~=3.3",
         "pygeotile~=1.0",
-        "geopandas~=0.10",
-        "fiona<=1.8.21",
+        "geopandas", # updated
+        "fiona", # updated
         "fastapi~=0.70",
         "requests~=2.30",
         "uvicorn~=0.15",
@@ -43,7 +43,7 @@ setup(
         "geopy~=2.2.0",
         "aiohttp~=3.9.1",
         "python-multipart~=0.0.5",
-        "h5py~=3.8.0",
+        "h5py", # updated
         "exposurelib>=2.3.0",
         "taxonomylib>=1.1.7",
     ],
@@ -56,5 +56,5 @@ setup(
             "taxonomyfinder = utils.unmapped_taxonomy_string_finder:command_line_interface",
         ]
     },
-    python_requires="<3.10,>=3.6",
+    # python_requires="<3.10,>=3.6",
 )
