@@ -19,8 +19,7 @@
 
 from importlib.metadata import version, PackageNotFoundError
 from .fragility_model import FragilityModel
-from .ground_motion import GMField
-from .losslib import get_full_gm_field
+from .ground_motion import GMField, get_full_gm_field
 from .shakemapservice import ShakemapiService
 from .vulnerability_model import VulnerabilityModel
 from .damage_calculator import damage_calculator

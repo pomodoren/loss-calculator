@@ -4,9 +4,9 @@ image: python:3.9-buster
 variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
 cache:
+  key: "$CI_JOB_NAME"
   paths:
     - .cache/pip
-    - venv/
 
 .before_script: &test-before-script
   before_script:
@@ -15,9 +15,6 @@ cache:
     - virtualenv venv
     - source venv/bin/activate
     - pip3 config set global.extra-index-url https://git.gfz-potsdam.de/api/v4/projects/2940/packages/pypi/simple
-    - pip3 install --upgrade black==22.6.0
-    - pip3 install .
-    - pip3 install .[tests]
 
 stages:
   - tests
@@ -36,6 +33,7 @@ tests:
 
   stage: tests
   script:
+    - pip3 install .[tests]
     - pytest tests
 
 build:

@@ -67,6 +67,16 @@ Defines the source of the damage assessment (e.g. `loss-calculator` or `crowd-so
 
 Filepath of the file containing the mapping from complex taxonomy strings to the simpler taxonomy string as provided by the fragility functions. If not provided, taxonomy strings will be used as they appear in the exposure model file.
 
+`-a`, `--avg-sa`
+
+Currently only used with option `-u`. If enabled, SA(1.5) & SA(2.0) are computed by geometric mean over 10 logarithmically spaced subperiods ranging from 0.2*T to 1.5*T,
+each of which is computed by linear interpolation in log-log space from the provided SA values at various periods (0.3,0.6,1.0 & 3.0) by the S=USGS ShakeMap.
+The SA value for other periods (0.05, 0.2, 0.4, 0.8) is computed using the method as if the option --avg-sa is not used, by simply either a linear interpolation or
+extrapolation from the provided SA values from ShakeMap. The reason only SA(1.5) & SA(2.0) are computed using averaging method with this option is that this averaging
+method requires computing SA values at 10 intermediate subperiods (Iacoletti's method), which are derived via interpolation from ShakeMap inputs. If the full range
+(0.2×T to 1.5×T) is not covered by the available ShakeMap periods, it would require multiple extrapolations, which are generally less reliable. Therefore, the averaging is
+only applied to SA(1.5) and SA(2.0), where interpolation across the full subperiod range is possible.
+
 ### Optional Parameters
 
 `-h`, `--help`

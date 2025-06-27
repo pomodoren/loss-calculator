@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 
-# Copyright (c) 2020-2024:
+# Copyright (c) 2020-2025:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -20,7 +20,7 @@
 from setuptools import setup, find_packages
 
 tests_require = ["pytest"]
-linters_require = ["black>=20.8b1", "pylint", "flake8"]
+linters_require = ["black", "pylint", "flake8", "pytest"]
 
 setup(
     name="losscalculator",
@@ -44,8 +44,9 @@ setup(
         "aiohttp~=3.9.1",
         "python-multipart~=0.0.5",
         "h5py~=3.8.0",
-        "exposurelib>=2.3.0",
+        "exposurelib>=2.3.0,<25.1",
         "taxonomylib>=1.1.7",
+        "httpx~=0.24",
     ],
     extras_require={"tests": tests_require, "linters": linters_require},
     packages=find_packages(),
@@ -56,5 +57,5 @@ setup(
             "taxonomyfinder = utils.unmapped_taxonomy_string_finder:command_line_interface",
         ]
     },
-    python_requires="<3.10,>=3.6",
+    python_requires=">=3.8",
 )

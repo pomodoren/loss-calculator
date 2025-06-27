@@ -505,7 +505,7 @@ async def create_exposure_database(
     # Insert from PostGIS
     exposure_model.import_from_postgis(
         exposure_source_db_config=postgis_config,
-        import_area=boundingbox.dict(),
+        bounding_box=boundingbox.dict(),
         model="standard",
     )
 

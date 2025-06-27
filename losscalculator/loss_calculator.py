@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2022-2024:
+# Copyright (c) 2022-2025:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
 #
 # This program is free software: you can redistribute it and/or modify it
@@ -45,11 +45,10 @@ def loss_calculator(
     spatialite_extension_filepath: str = "mod_spatialite",
 ):
     """
-    This function computes the loss ratio of each asset for a scenario
-    earthquake, given a ground-motion field, an exposure model representing the assets in
-    the region of interest and vulnerability functions that model the ratio of loss given
-    a set of ground-motion values of a specific type.
-    Please read the manual for more information on the inputs.
+    This function computes the loss ratio of each asset for a scenario earthquake, given a
+    ground-motion field, an exposure model representing the assets in the region of interest and
+    vulnerability functions that model the ratio of loss given a set of ground-motion values of
+    a specific type. Please read the manual for more information on the inputs.
     """
 
     # Check if correct command was given. Exit otherwise.
@@ -71,7 +70,7 @@ def loss_calculator(
         db.connect(init_spatial_metadata=False)
     except Exception:
         raise ValueError(
-            "Exposure database %s cannot be opened. Exiting ..." % exposure_database_filepath
+            f"Exposure database {exposure_database_filepath} cannot be opened. Exiting ..."
         )
 
     if db.get_assessment_source_id(assessment_source) is not None:
@@ -166,6 +165,8 @@ def loss_calculator(
     elif command == "buildingloss":
         insert_function = db.insert_complete_building_loss_assessment
 
+    # TODO: Find a better name for data_row; data_row basically is the intensity value of all
+    #  intensity types
     for (
         entity_id,
         asset_number,
@@ -191,7 +192,7 @@ def loss_calculator(
             entity_count += 1
             losses_per_asset = []
             if entity_count % 1000 == 0:
-                logger.info("Entity %d computed" % entity_count)
+                logger.info(f"Entity {entity_count} computed.")
 
     # Create the necessary views
     # Building
@@ -304,6 +305,16 @@ def command_line_interface():
         + "ShakeMap file in HDF5 format.",
     )
     parser.add_argument(
+        "-a",
+        "--use-avg-sa",
+        action="store_true",
+        help="""
+        Currently only used with option `-u`. If enabled, SA(1.5) & SA(2.0) are computed by
+        geometric mean over 10 logarithmically spaced subperiods ranging from 0.2*T to 1.5*T,
+        each of which is computed by linear interpolation in log-log space from the provided SA
+        values at various periods (0.3,0.6,1.0 & 3.0) by the USGS ShakeMap.""",
+    )
+    parser.add_argument(
         "-e",
         "--exposure",
         required=False,
@@ -349,8 +360,9 @@ def command_line_interface():
     spatialite_extension_filepath = args.spatialite_extension
     taxonomy_map_filepath = args.taxonomy_map
     usgs_shakemap = args.usgs_shakemap
+    use_avg_sa = args.use_avg_sa
 
-    # Check for necessary command line options
+    # Check for necessary command line options.
     if not (command == "buildingloss" or command == "humanloss"):
         raise ValueError("Command unknown. Exiting.")
 
@@ -364,7 +376,7 @@ def command_line_interface():
             "No exposure data provided. Please use the "
             + "-e/--exposure option to provide an exposure-database file."
         )
-    use_xml_vulnerabilities = True
+    use_xml_vulnerabilities = False
     if vulnerability_source is None:
         raise ValueError(
             "No vulnerability functions provided. Please use the "
@@ -374,14 +386,14 @@ def command_line_interface():
         )
 
     start_time = datetime.datetime.now()
-    logger.info("Start time: %s" % start_time)
+    logger.info(f"Start time: {start_time}.")
 
     if usgs_shakemap:
-        gm_field = GMField.load_usgs_shakemap(gm_field_filepath)
+        gm_field = GMField.load_usgs_shakemap(gm_field_filepath, use_avg_sa=use_avg_sa)
         gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
     else:
         gm_field = GMField.load_openquake_gmf(gm_field_filepath)
-
+    print("gm_field.im_types: ", gm_field.im_types)
     loss_calculator(
         command,
         exposure_database_filepath,
