@@ -87,11 +87,11 @@ Provides information on the inputs and terminates the program.
 
 Defines the method for interpolating ground-motion values. Default is `linear`.
 
-`-m`, `--intensity-measure-map=filepath` 
+`-m`, `--intensity-type-map=filepath` 
 
 Defines the path to the file that maps the intensity-measure names in the ground-motion field file to the intensity-measure names used in the fragility functions. If not provided, a default set will be used 
 The default set is defined as follows:  
-`DEFAULT_INTENSITY_MEASURE_MAP = {  
+`DEFAULT_INTENSITY_TYPE_MAP = {  
     "SA(0.3)": "gmv_SA(0.3)",  
     "SA(0.6)": "gmv_SA(0.6)",  
     "SA(1.0)": "gmv_SA(1.0)",  
