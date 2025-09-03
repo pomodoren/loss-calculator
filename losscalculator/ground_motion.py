@@ -55,7 +55,6 @@ class GMField:
             delimiter (str, optional, default: ','):
                 Delimiter character for the CSV file
         """
-
         header_line = delimiter.join(self.header)
         np.savetxt(
             out_filepath,
@@ -83,7 +82,9 @@ class GMField:
                 periods in a 2D NumPy array, along with associated metadata (intensity measure
                 types and headers).
         """
-
+        # TODO The naming of the function can change, because it is loading a CSV file openquake
+        #  format. I can in the description give the CSV format
+        logger.debug("Loading the ground-motion using ` load_openquake_gmf()`.")
         with open(in_filepath) as gmf:
             header = gmf.readline().strip().split(delimiter)
             im_types = header[2:]
@@ -127,7 +128,6 @@ class GMField:
                 Array of average spectral acceleration (SA) values (in units of g) at the
                 `target_period` for each spatial location in the shape of `(number_of_rows,)`.
         """
-
         t_sub = np.geomspace(0.2 * target_period, 1.5 * target_period, 10)
         log_available_periods = np.log(available_periods)
         interpolated_ln_sa_values = []
@@ -232,7 +232,6 @@ class GMField:
                 Interpolated SA values at the target period, in linear units (g), as a flattened
                 array of shape `(number_of_rows,)`.
         """
-
         ln_lower, ln_upper = np.log(lower), np.log(upper)
         interpolated = np.array(
             [
@@ -275,7 +274,7 @@ class GMField:
                 periods in a 2D NumPy array, along with associated metadata (intensity measure
                 types and headers).
         """
-
+        logger.debug("Loading the ground-motion using `load_usgs_shakemap()`.")
         # Required target periods. Other than 0.3, 0.6 & 1.0, other target periods are required
         # when using the Iacoletti's cumulative vulnerability functions.
         target_periods = [0.05, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0, 3.0]
@@ -291,7 +290,6 @@ class GMField:
             ymin = hdf["arrays/imts/GREATER_OF_TWO_HORIZONTAL/PGA/mean"].attrs["ymin"]
             xmax = hdf["arrays/imts/GREATER_OF_TWO_HORIZONTAL/PGA/mean"].attrs["xmax"]
             ymax = hdf["arrays/imts/GREATER_OF_TWO_HORIZONTAL/PGA/mean"].attrs["ymax"]
-
             # Attempt to load SA data for each target period. If not available, it will be
             # interpolated later.
             for target_period in target_periods:
@@ -324,6 +322,10 @@ class GMField:
 
         available_periods = sorted(shakemap_ln_sa_values_flat.keys())
 
+        logger.debug(
+            """Extracting or computing the ground motion value for PGA and SA for
+                     periods [0.05, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1.5, 2.0, 3.0]."""
+        )
         for target_period in target_periods:
             key = f"gmv_SA({target_period})"
             ln_target_period = np.log(target_period)
@@ -415,7 +417,7 @@ class GMField:
         with h5py.File(hdf_filepath, "r") as hdf:
             imt_group = hdf.get("arrays/imts/GREATER_OF_TWO_HORIZONTAL", None)
             if imt_group is None:
-                print("No `GREATER_OF_TWO_HORIZONTAL` group found in HDF5 file.")
+                logger.info("No `GREATER_OF_TWO_HORIZONTAL` group found in HDF5 file.")
                 return []
 
             for key in imt_group.keys():
@@ -449,7 +451,6 @@ class GMField:
                 Numpy array of centroid longitudes and latitudes (and IDs) of entities inside
                 the hull.
         """
-
         gm_locations_multipoint = ",".join(
             [f"({gmf_lon} {gmf_lat})" for gmf_lon, gmf_lat in gm_field.data[:, 0:2]]
         )

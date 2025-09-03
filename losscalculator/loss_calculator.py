@@ -21,6 +21,7 @@ import logging
 import argparse
 import datetime
 from importlib.metadata import version
+import os
 
 import numpy as np
 from exposurelib.database import SpatiaLiteExposure
@@ -36,12 +37,11 @@ def loss_calculator(
     command: str,
     exposure_database_filepath: str,
     vulnerability_source: str,
-    intensity_measure_map_filepath: str,
+    intensity_type_map_filepath: str,
     gm_field: GMField,
     taxonomy_map_filepath: str = None,
     interpolation_method: str = "linear",
     assessment_source: str = "Default",
-    use_xml_vulnerability_functions: bool = True,
     spatialite_extension_filepath: str = "mod_spatialite",
 ):
     """
@@ -51,20 +51,18 @@ def loss_calculator(
     a specific type. Please read the manual for more information on the inputs.
     """
 
-    # Check if correct command was given. Exit otherwise.
-    if not ((command == "humanloss") or (command == "buildingloss")):
-        raise ValueError("Command must be either `humanloss` or `buildingloss`.")
-
-    # Load vulnerability model
+    logger.debug(
+        """Loading the vulnerability model. Returns `gm_type_column_map`,
+        `vulnerability_functions`, `taxonomy_map`"""
+    )
     vulnerability_model = VulnerabilityModel(
         vulnerability_source,
         gm_field.im_types,
-        intensity_measure_map_filepath,
+        intensity_type_map_filepath,
         taxonomy_map_filepath,
-        use_xml_vulnerability_functions,
     )
 
-    # Connect to the exposure database
+    logger.debug("Connecting to the exposure database.")
     try:
         db = SpatiaLiteExposure(exposure_database_filepath, spatialite_extension_filepath)
         db.connect(init_spatial_metadata=False)
@@ -73,29 +71,70 @@ def loss_calculator(
             f"Exposure database {exposure_database_filepath} cannot be opened. Exiting ..."
         )
 
+    # Create table `LossRatio`
+    sql_statement = """
+    CREATE TABLE LossRatio (
+        entity_id    INTEGER,
+        taxonomy_id  INTEGER,
+        intensity_type_id INTEGER,
+        loss_ratio    REAL,
+        PRIMARY KEY (entity_id, taxonomy_id)
+        --FOREIGN KEY (entity_id, taxonomy_id) 
+        --    REFERENCES Asset(entity_id, taxonomy_id) 
+        --    ON DELETE CASCADE
+    );
+        """
+    db.connection.executescript(sql_statement)  # use executescript for DDL (CREATE/DROP)
+    db.connection.commit()
+
+    logger.debug(
+        """Inserting info in the `AssessmentSource` table if it doesn't already exist, using
+        `insert_assessment_source()`."""
+    )
     if db.get_assessment_source_id(assessment_source) is not None:
         raise Exception("Assessment source already in use. Please choose another one.")
     else:
         assessment_source_id = db.insert_assessment_source(assessment_source, "loss-calculator")
         db.connection.commit()
 
-    # Store the given ground-motion field
+    logger.debug("Inserting info into the `HazardSource` table using `insert_hazard_source()`.")
     hazard_source_id = db.insert_hazard_source("name", "earthquake")
 
     intensity_type_map = {}
+    # TODO : It is better to replace the `intensity_type` to write e.g. PGA instead of gmv_PGA.
+    #  gmv is ground-motion Value. It might be ok for a csv header named as `gmv_PGA`, but not
+    #  when the naming is used as `intensity_type` in the `IntensityType` Table in a database.
+    #  One can use the DEFAULT_INTENSITY_TYPE_MAP in the vulnerability model, to find the
+    #  mapping for the `intensity_type`. Or use `def _reformat_imt_from_csv_vulnerabilities`
+    #  (unfortunately a staticmethod) to reformat a gmv_PGA to a PGA.
+    logger.debug("Building the `intensity_type_map`.")
     for intensity_type_index, intensity_type in enumerate(gm_field.im_types):
         intensity_type_id = db.get_intensity_type_id(intensity_type)
+        # Making sure no duplicate intensity type is inserted.
         if intensity_type_id is None:
+            # TODO: I believe the same debug message should be deleted from the
+            #  `exposurelib.database` as it can be confusing and not needed. This message
+            #  belongs here nad not there and in debug mode in a loss assessment can make
+            #  confusion.
+            logger.debug(
+                f"""Intensity type '{intensity_type}' not found in the database. It will be
+                inserted."""
+            )
             intensity_type_id = db.insert_intensity_type(intensity_type)
+        # intensity_type_map example: {0: [1, 'gmv_PGA'], 1: [2, 'gmv_SA(0.05)'], ..}
         intensity_type_map[intensity_type_index] = [intensity_type_id, intensity_type]
 
-    # Extract the entities which fall inside the ground-motion field hull
+    logger.debug("Extracting the entities within the ground-motion field hull.")
     entity_data = GMField.get_entity_in_gmf_hull(db, gm_field)
-    logger.debug("Entities within GMF hull selected")
-
-    # Interpolate the ground-motion values for all the assets of the exposure model.
+    logger.debug(
+        """Interpolating/Extracting the ground-motion values for all the entities in the
+        exposure model."""
+    )
     full_gm_field = get_full_gm_field(gm_field, entity_data, interpolation_method)
-
+    logger.debug(
+        """Going Through each line in the interpolated gm values and filling the
+        `HazardFieldNode` table with`insert_hazard_field_intensity()`."""
+    )
     for longitude, latitude, entity_id, *ground_motion_data in full_gm_field:
         hazard_field_node_id = db.insert_hazard_field_node(
             hazard_source_id,
@@ -119,6 +158,10 @@ def loss_calculator(
     elif command == "humanloss":
         relevant_exposure_field = "night"
 
+    # The Query extracts each asset along with its taxonomy definition and the ground-shaking
+    # intensity (for all desired types) asset experiences at its location. Query output example:
+    # entity_id,	asset_count,	id,	taxonomy_string	night,	type1,	type2,	...
+    # 9, 60, 4268, #/CR/LDUAL+CDH+LFC:13.0/HBET:1-3//COM////////, 0.0002467, 0.04317, 0.092, ...
     sql_statement = f"""
          SELECT entity_id, asset_count, id, taxonomy_string, {relevant_exposure_field}
          """
@@ -160,29 +203,42 @@ def loss_calculator(
     # Iterate through the assets
     asset_cursor = db.connection.cursor()
     insert_function = None
+
     if command == "humanloss":
         insert_function = db.insert_complete_human_loss_assessment
     elif command == "buildingloss":
         insert_function = db.insert_complete_building_loss_assessment
-
-    # TODO: Find a better name for data_row; data_row basically is the intensity value of all
-    #  intensity types
+    # allowed_entities = {86340}
+    logger.debug("Going through every line of the result of a query to compute the loss.")
     for (
         entity_id,
-        asset_number,
+        number_of_assets,
         taxonomy_id,
         expanded_taxonomy,
-        loss_value,
-        *data_row,
+        night_population,
+        *asset_gm_values,
     ) in asset_cursor.execute(sql_statement):
+        # if entity_id not in allowed_entities:
+        #     continue
         taxonomy = Taxonomy(expanded_taxonomy)
         taxonomy.set_section("occupancy", "")
         standard_taxonomy = taxonomy.get_standard_string()
-        loss_ratio, im_value, im_type = vulnerability_model(standard_taxonomy, data_row)
-        losses_per_asset.append(loss_ratio * loss_value)
+        loss_ratio, im_value, im_type = vulnerability_model(standard_taxonomy, asset_gm_values)
+        losses_per_asset.append(loss_ratio * night_population)
+
+        im_type_id = next(
+            (v[0] for v in intensity_type_map.values() if v[1] == f"gmv_{im_type}"), None)
+
+        sql_insert = """
+        INSERT INTO LossRatio (entity_id, taxonomy_id, intensity_type_id, loss_ratio)
+        VALUES (?, ?, ?, ?)
+        """
+        db.connection.execute(sql_insert, (entity_id, taxonomy_id, im_type_id, loss_ratio))
+        # db.connection.commit()
+
         asset_count += 1
         # Is the last entry for the entity reached?
-        if asset_number == asset_count:
+        if number_of_assets == asset_count:
             # Aggregate the values for the entity
             loss = np.array(losses_per_asset).sum(axis=0)
             # Write losses to `BuildingLoss` table of the risk database
@@ -193,9 +249,8 @@ def loss_calculator(
             losses_per_asset = []
             if entity_count % 1000 == 0:
                 logger.info(f"Entity {entity_count} computed.")
-
-    # Create the necessary views
-    # Building
+    db.connection.commit()
+    logger.debug("Creating the loss view for buildings.")
     db.create_loss_view(
         view_name=f"view_{command}_building_{assessment_source_id}",
         entity="building",
@@ -204,7 +259,7 @@ def loss_calculator(
     )
     db.connection.commit()
 
-    # Residual
+    logger.debug("Creating the loss view for residuals.")
     db.create_loss_view(
         view_name=f"view_{command}_residual_{assessment_source_id}",
         entity="residual",
@@ -213,7 +268,7 @@ def loss_calculator(
     )
     db.connection.commit()
 
-    # Aggregation
+    logger.debug("Creating the loss view for tiles (buildings+residuals).")
     db.create_loss_view(
         view_name=f"view_{command}_tile_{assessment_source_id}",
         entity="tile",
@@ -270,7 +325,7 @@ def command_line_interface():
         required=True,
         type=str,
         default="Default",
-        help="Unique identifier of the damage assessment run",
+        help="Unique identifier of the loss assessment run",
     )
     parser.add_argument(
         "-v",
@@ -281,7 +336,7 @@ def command_line_interface():
     )
     parser.add_argument(
         "-m",
-        "--intensity-measure-map",
+        "--intensity-type-map",
         required=False,
         type=str,
         help="Filepath to the file that includes the mapping from the intensity-measure "
@@ -314,6 +369,7 @@ def command_line_interface():
         each of which is computed by linear interpolation in log-log space from the provided SA
         values at various periods (0.3,0.6,1.0 & 3.0) by the USGS ShakeMap.""",
     )
+    # TODO: How is this parameter not required??
     parser.add_argument(
         "-e",
         "--exposure",
@@ -349,12 +405,12 @@ def command_line_interface():
         # Set logging config to print error, warning and info messages.
         logging.basicConfig(level=logging.INFO)
 
-    # read arguments from command line.
+    # read arguments from the command line.
     command = args.command
     interpolation_method = args.interpolation_method
     assessment_source = args.assessment_source
     vulnerability_source = args.vulnerability_file
-    intensity_measure_map = args.intensity_measure_map
+    intensity_type_map = args.intensity_type_map
     gm_field_filepath = args.ground_motion_field
     exposure_database_filepath = args.exposure
     spatialite_extension_filepath = args.spatialite_extension
@@ -376,34 +432,40 @@ def command_line_interface():
             "No exposure data provided. Please use the "
             + "-e/--exposure option to provide an exposure-database file."
         )
-    use_xml_vulnerabilities = False
     if vulnerability_source is None:
         raise ValueError(
-            "No vulnerability functions provided. Please use the "
-            + "-v/--vulnerability-file option to provide a vulnerability-function "
-            + "file or -c/--csv-directory option to provide a directory containing "
-            + "vulnerability functions as CSV files."
+            """No vulnerability functions provided. Please use the -v or --vulnerability-file
+            option to provide either an XML vulnerability file or a directory containing
+            vulnerability functions as CSV files."""
+        )
+    if not (
+        (os.path.isfile(vulnerability_source) and vulnerability_source.endswith(".xml"))
+        or os.path.isdir(vulnerability_source)
+    ):
+        raise ValueError(
+            f"""Invalid vulnerability source: {vulnerability_source}. Expected either an XML
+            file or a directory containing CSV files."""
         )
 
     start_time = datetime.datetime.now()
     logger.info(f"Start time: {start_time}.")
-
     if usgs_shakemap:
         gm_field = GMField.load_usgs_shakemap(gm_field_filepath, use_avg_sa=use_avg_sa)
+        logger.debug("Saved the USGS ShakeMap as CSV.")
         gm_field.save_to_csv(gm_field_filepath.split(".hdf")[0] + ".csv")
     else:
+        print("loss_calculator.py, command_line_interface, The GMF is CSV")
         gm_field = GMField.load_openquake_gmf(gm_field_filepath)
-    print("gm_field.im_types: ", gm_field.im_types)
+
     loss_calculator(
         command,
         exposure_database_filepath,
         vulnerability_source,
-        intensity_measure_map,
+        intensity_type_map,
         gm_field,
         taxonomy_map_filepath,
         interpolation_method,
         assessment_source,
-        use_xml_vulnerabilities,
         spatialite_extension_filepath,
     )
     logger.info(f"Execution time: {(datetime.datetime.now() - start_time)}")
