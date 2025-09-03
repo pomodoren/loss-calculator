@@ -71,6 +71,22 @@ def loss_calculator(
             f"Exposure database {exposure_database_filepath} cannot be opened. Exiting ..."
         )
 
+    # Create table `LossRatio`
+    sql_statement = """
+    CREATE TABLE LossRatio (
+        entity_id    INTEGER,
+        taxonomy_id  INTEGER,
+        intensity_type_id INTEGER,
+        loss_ratio    REAL,
+        PRIMARY KEY (entity_id, taxonomy_id)
+        --FOREIGN KEY (entity_id, taxonomy_id) 
+        --    REFERENCES Asset(entity_id, taxonomy_id) 
+        --    ON DELETE CASCADE
+    );
+        """
+    db.connection.executescript(sql_statement)  # use executescript for DDL (CREATE/DROP)
+    db.connection.commit()
+
     logger.debug(
         """Inserting info in the `AssessmentSource` table if it doesn't already exist, using
         `insert_assessment_source()`."""
@@ -85,9 +101,12 @@ def loss_calculator(
     hazard_source_id = db.insert_hazard_source("name", "earthquake")
 
     intensity_type_map = {}
-    # TODO : I think it is better to change the im_types to print PGA instead of why gmv_PGA.
+    # TODO : It is better to replace the `intensity_type` to write e.g. PGA instead of gmv_PGA.
     #  gmv is ground-motion Value. It might be ok for a csv header named as `gmv_PGA`, but not
     #  when the naming is used as `intensity_type` in the `IntensityType` Table in a database.
+    #  One can use the DEFAULT_INTENSITY_TYPE_MAP in the vulnerability model, to find the
+    #  mapping for the `intensity_type`. Or use `def _reformat_imt_from_csv_vulnerabilities`
+    #  (unfortunately a staticmethod) to reformat a gmv_PGA to a PGA.
     logger.debug("Building the `intensity_type_map`.")
     for intensity_type_index, intensity_type in enumerate(gm_field.im_types):
         intensity_type_id = db.get_intensity_type_id(intensity_type)
@@ -189,7 +208,7 @@ def loss_calculator(
         insert_function = db.insert_complete_human_loss_assessment
     elif command == "buildingloss":
         insert_function = db.insert_complete_building_loss_assessment
-
+    # allowed_entities = {86340}
     logger.debug("Going through every line of the result of a query to compute the loss.")
     for (
         entity_id,
@@ -199,12 +218,24 @@ def loss_calculator(
         night_population,
         *asset_gm_values,
     ) in asset_cursor.execute(sql_statement):
-
+        # if entity_id not in allowed_entities:
+        #     continue
         taxonomy = Taxonomy(expanded_taxonomy)
         taxonomy.set_section("occupancy", "")
         standard_taxonomy = taxonomy.get_standard_string()
         loss_ratio, im_value, im_type = vulnerability_model(standard_taxonomy, asset_gm_values)
         losses_per_asset.append(loss_ratio * night_population)
+
+        im_type_id = next(
+            (v[0] for v in intensity_type_map.values() if v[1] == f"gmv_{im_type}"), None)
+
+        sql_insert = """
+        INSERT INTO LossRatio (entity_id, taxonomy_id, intensity_type_id, loss_ratio)
+        VALUES (?, ?, ?, ?)
+        """
+        db.connection.execute(sql_insert, (entity_id, taxonomy_id, im_type_id, loss_ratio))
+        # db.connection.commit()
+
         asset_count += 1
         # Is the last entry for the entity reached?
         if number_of_assets == asset_count:
@@ -218,7 +249,7 @@ def loss_calculator(
             losses_per_asset = []
             if entity_count % 1000 == 0:
                 logger.info(f"Entity {entity_count} computed.")
-
+    db.connection.commit()
     logger.debug("Creating the loss view for buildings.")
     db.create_loss_view(
         view_name=f"view_{command}_building_{assessment_source_id}",
