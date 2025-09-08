@@ -24,12 +24,23 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import lognorm
 from typing import Dict
+import logging
 
-DEFAULT_INTENSITY_MEASURE_MAP = {
+import losslib
+
+logger = logging.getLogger()
+
+DEFAULT_INTENSITY_TYPE_MAP = {
+    "SA(0.05)": "gmv_SA(0.05)",
+    "SA(0.2)": "gmv_SA(0.2)",
     "SA(0.3)": "gmv_SA(0.3)",
+    "SA(0.4)": "gmv_SA(0.4)",
     "SA(0.6)": "gmv_SA(0.6)",
+    "SA(0.8)": "gmv_SA(0.8)",
     "SA(1.0)": "gmv_SA(1.0)",
     "SA(1)": "gmv_SA(1.0)",
+    "SA(2.0)": "gmv_SA(2.0)",
+    "SA(3.0)": "gmv_SA(3.0)",
     "PGA": "gmv_PGA",
     "MMI": "gmv_MMI",
 }
@@ -43,11 +54,10 @@ class FragilityModel:
 
     def __init__(
         self,
-        fragility_source,
-        im_types,
-        intensity_measure_map_filepath=None,
-        taxonomy_map_filepath=None,
-        use_xml_fragilities=True,
+        fragility_source: str,
+        im_types: list[str],
+        intensity_type_map_filepath: str = None,
+        taxonomy_map_filepath: str = None,
     ):
         """
         Initializing the fragility model by importing either an XML file with fragility
@@ -90,10 +100,10 @@ class FragilityModel:
                 provided by the Global Earthquake Model or a file search pattern
                 for CSV files containing fragility functions (e.g.: 'csvfiles/*.csv')
 
-            im_types (list(str)):
+            im_types (list[str]):
                 intensity-measure types used in the ground-motion field.
 
-            intensity_measure_map_filepath (str):
+            intensity_type_map_filepath (str):
                 File path to a CSV file mapping the intensity types from the
                 ground-motion field to intensity types as given in the fragility functions.
                 If `None`, a default mapping will be applied.
@@ -118,10 +128,6 @@ class FragilityModel:
                 CR/LFM+CDN/H:1,CR_LFM-CDN_H1_0
                 ...
 
-            use_xml_fragilities (boolean)
-                If set (default), an XML file is expected in fragility_source, otherwise
-                the file search pattern for CSV files.
-
         """
 
         self.fragility_functions = {}
@@ -129,91 +135,91 @@ class FragilityModel:
         self.taxonomy_map = {}
         self.limit_states = None
         self.num_limit_states = 0
+        self.asset_category = None
+        self.loss_category = None
+        self.description = ""
+        self.im_types = im_types
 
+        # Load fragility functions from XML or CSV.
+        if fragility_source.endswith(".xml"):
+            logger.debug("The vulnerability source is in XML format.")
+            self.load_from_xml(fragility_source)
+        else:
+            logger.debug("The vulnerability source is a Not in XML format.")
+            self.load_from_csv_dir(fragility_source)
+
+        # Load intensity type mapping.
+        if intensity_type_map_filepath:
+            self.intensity_type_map = losslib.read_mapping_file(intensity_type_map_filepath)
+        else:
+            logger.debug("`intensity_type_map_filepath` NOT given, using the default.")
+            self.intensity_type_map = DEFAULT_INTENSITY_TYPE_MAP
+
+        logger.debug("Loading taxonomy string to vulnerability/fragility function name map.")
+        if taxonomy_map_filepath:
+            self.taxonomy_map = losslib.read_mapping_file(taxonomy_map_filepath)
+
+        # Building GM column index map from vulnerability model's expected intensity measure
+        # types (e.g., 'PGA', 'SA(0.1)', etc.) to the corresponding column index in the ground
+        # motion dataset. This is later used to extract the correct intensity value for each
+        # asset from the list of available intensity types.
+        self.gm_type_column_map = {
+            model_im_type: im_types.index(gm_column_name)
+            for model_im_type, gm_column_name in self.intensity_type_map.items()
+            if gm_column_name in im_types
+        }
+
+    # @staticmethod
+    def load_from_xml(self, xml_fragilities_filepath: str):
+        counter = 0
+        expected_limit_states_order = ["slight", "moderate", "extensive", "complete"]
         # Use XML file
-        if use_xml_fragilities:
-            tree = ETree.parse(fragility_source)
-            root = tree.getroot()[0]
-            assert (
-                "fragilityModel" in root.tag
-            ), f"{fragility_source} does not contain a recognized fragility model"
+        # if use_xml_fragilities:
+        tree = ETree.parse(xml_fragilities_filepath)
+        root = tree.getroot()[0]
+        assert (
+            "fragilityModel" in root.tag
+        ), f"{xml_fragilities_filepath} does not contain a recognized fragility model"
 
-            self.asset_category = root.attrib["assetCategory"]
-            self.loss_category = root.attrib["lossCategory"]
-            for child in root:
-                if "description" in child.tag:
-                    self.description = child.text
-                elif "limitStates" in child.tag:
-                    self.limit_states = child.text.split()
-                    self.num_limit_states = len(self.limit_states)
-                elif "fragilityFunction" in child.tag:
-                    limit_states = []
-                    # Intensity-measure type
-                    im_type = None
-                    parameters = {}
-                    # Import a discrete function
-                    if child.get("format") == "discrete":
-                        # Intensity-measure values and probabilities of exceedance
-                        for ichild in list(child):
-                            key, value = ichild.items()[0]
-                            if key == "imt":
-                                im_type = value
-                                im_value = np.array(list(map(float, ichild.text.split())))
-                                parameters["imv"] = im_value
-                            if key == "ls":
-                                ls = value
-                                values = np.array(list(map(float, ichild.text.split())))
-                                parameters[ls] = values
-                                limit_states.append(value)
-                        parameters["format"] = child.get("format")
-                        parameters["imt"] = im_type
-                        if im_type is None:
-                            raise ValueError(
-                                "No intensity measure given for fragility function "
-                                + f"{child.get('id')}"
-                            )
-                        if not (limit_states == self.limit_states):
-                            raise ValueError(
-                                f"Limit states for fragility function {child.get('id')} "
-                                + f"differ from global limit states {self.limit_states}"
-                            )
-
-                    # Import a continuous function
-                    elif child.get("format") == "continuous":
-                        parameters["format"] = child.get("format")
-                        if child.get("shape") == "logncdf":
-                            for ichild in list(child):
-                                if "imls" in ichild.tag:
-                                    for key, value in ichild.items():
-                                        parameters[key] = value
-                                        if key == "imt":
-                                            im_type = value
-                                elif "params" in ichild.tag:
-                                    ls_params = {}
-                                    limit_state = None
-                                    for key, value in ichild.items():
-                                        if key == "ls":
-                                            limit_state = value
-                                            limit_states.append(value)
-                                        else:
-                                            ls_params[key] = float(value)
-                                    variance = ls_params["stddev"] ** 2.0
-                                    sigma = np.sqrt(
-                                        np.log((variance / (ls_params["mean"] ** 2.0)) + 1.0)
-                                    )
-                                    mu = (ls_params["mean"] ** 2.0) / np.sqrt(
-                                        variance + ls_params["mean"] ** 2.0
-                                    )
-                                    ls_params["function"] = lognorm(sigma, scale=mu)
-
-                                    parameters[limit_state] = ls_params
-                        else:
-                            raise ValueError(
-                                f"Unknown function form {child.get('shape')} of fragility "
-                                + f"function {child.get('id')}"
-                            )
-
-                    # Final checks to make sure the fragility function is valid
+        self.asset_category = root.attrib["assetCategory"]
+        self.loss_category = root.attrib["lossCategory"]
+        for child in root:
+            if "description" in child.tag:
+                self.description = child.text
+            elif "limitStates" in child.tag:
+                self.limit_states = child.text.split()
+                self.num_limit_states = len(self.limit_states)
+                # Ensure limit states order is consistent; throw error if not, to keep
+                # `ImpactRatio` table insertion later correct. Counter makes sure that only
+                # the first row in the fragility model is checked to reduce time cost.
+                if counter == 0 :
+                    if self.limit_states != expected_limit_states_order:
+                        raise ValueError(
+                            f"FragilityModel limit states are {self.limit_states}, but the expected order "
+                            f"is {expected_limit_states_order}. This order is required to match the ImpactRatio table."
+                        )
+                counter += 1
+            elif "fragilityFunction" in child.tag:
+                limit_states = []
+                # Intensity-measure type
+                im_type = None
+                parameters = {}
+                # Import a discrete function
+                if child.get("format") == "discrete":
+                    # Intensity-measure values and probabilities of exceedance
+                    for ichild in list(child):
+                        key, value = ichild.items()[0]
+                        if key == "imt":
+                            im_type = value
+                            im_value = np.array(list(map(float, ichild.text.split())))
+                            parameters["imv"] = im_value
+                        if key == "ls":
+                            ls = value
+                            values = np.array(list(map(float, ichild.text.split())))
+                            parameters[ls] = values
+                            limit_states.append(value)
+                    parameters["format"] = child.get("format")
+                    parameters["imt"] = im_type
                     if im_type is None:
                         raise ValueError(
                             "No intensity measure given for fragility function "
@@ -221,64 +227,149 @@ class FragilityModel:
                         )
                     if not (limit_states == self.limit_states):
                         raise ValueError(
-                            f"Limit states for fragility function {child.get('id')}"
-                            + f" differ from global limit states {self.limit_states}"
+                            f"Limit states for fragility function {child.get('id')} "
+                            + f"differ from global limit states {self.limit_states}"
                         )
-                    self.fragility_functions[child.get("id")] = parameters
 
-        # Use CSV files
-        else:
-            self.asset_category = "buildings"
-            self.loss_category = "structural"
-            self.description = ""
+                # Import a continuous function
+                elif child.get("format") == "continuous":
+                    parameters["format"] = child.get("format")
+                    if child.get("shape") == "logncdf":
+                        for ichild in list(child):
+                            if "imls" in ichild.tag:
+                                for key, value in ichild.items():
+                                    parameters[key] = value
+                                    if key == "imt":
+                                        im_type = value
+                            elif "params" in ichild.tag:
+                                ls_params = {}
+                                limit_state = None
+                                for key, value in ichild.items():
+                                    if key == "ls":
+                                        limit_state = value
+                                        limit_states.append(value)
+                                    else:
+                                        ls_params[key] = float(value)
+                                variance = ls_params["stddev"] ** 2.0
+                                sigma = np.sqrt(
+                                    np.log((variance / (ls_params["mean"] ** 2.0)) + 1.0)
+                                )
+                                mu = (ls_params["mean"] ** 2.0) / np.sqrt(
+                                    variance + ls_params["mean"] ** 2.0
+                                )
+                                ls_params["function"] = lognorm(sigma, scale=mu)
 
-            for ff_filepath in glob.glob(fragility_source):
-                limit_states = []
-                parameters = {"format": "discrete"}
-                taxonomy = Path(ff_filepath).stem
-                with open(ff_filepath) as f:
-                    line = f.readline()
-                    line_list = line.split(",")
-                    parameters["imt"] = line_list[0]
-                    values = np.array(list(map(float, line_list[1:])))
-                    parameters["imv"] = values
-                    for line in f:
-                        line_list = line.split(",")
-                        limit_states.append(line_list[0])
-                        values = np.array(list(map(float, line_list[1:])))
-                        parameters[line_list[0]] = values
+                                parameters[limit_state] = ls_params
+                    else:
+                        raise ValueError(
+                            f"Unknown function form {child.get('shape')} of fragility "
+                            + f"function {child.get('id')}"
+                        )
 
                 # Final checks to make sure the fragility function is valid
-                if self.limit_states is None:
-                    self.limit_states = limit_states
-                    self.num_limit_states = len(self.limit_states)
-                else:
-                    if not (limit_states == self.limit_states):
-                        raise ValueError(
-                            f"Limit states for fragility function {taxonomy} differ from "
-                            + f"global limit states {self.limit_states}"
+                if im_type is None:
+                    raise ValueError(
+                        "No intensity measure given for fragility function "
+                        + f"{child.get('id')}"
+                    )
+                if not (limit_states == self.limit_states):
+                    raise ValueError(
+                        f"Limit states for fragility function {child.get('id')}"
+                        + f" differ from global limit states {self.limit_states}"
+                    )
+                self.fragility_functions[child.get("id")] = parameters
+
+    # @staticmethod
+    def load_from_csv_dir(self, csv_fragility_dir: str):
+        """
+        Load fragility functions from CSV files in a directory.
+
+        Each CSV file corresponds to one fragility function for a taxonomy.
+        The CSV must have the first row as IMT and intensity measure values,
+        followed by rows for each limit state.
+
+        Args:
+            csv_fragility_dir (str): Directory or glob pattern pointing to fragility CSV files.
+        """
+
+        counter = 0
+        # Matches Martins & Silva
+        expected_limit_states_order = ["Slight_damage", "Moderate_damage", "Extensive_damage",
+                                       "Complete_damage"]
+
+        self.asset_category = "buildings"
+        # TODO: see where these are used
+        self.loss_category = "structural"
+        self.description = ""
+
+        for ff_filepath in Path(csv_fragility_dir).glob("*.csv"):
+            limit_states = []
+            parameters = {"format": "discrete"}
+            taxonomy = Path(ff_filepath).stem
+
+            with open(ff_filepath, newline="") as f:
+                reader = csv.DictReader(f)
+                fieldnames = reader.fieldnames
+                # line = f.readline().strip()
+                # line_list = line.strip().split(",")
+                parameters["imt"] = fieldnames[0]
+                limit_states = fieldnames[1:]
+
+                # values = np.array([float(x) for x in line_list[1:]], dtype=float)
+                # parameters["imv"] = values
+                im_values = []
+                ls_values = {ls: [] for ls in limit_states}
+                for row in reader:
+                    im_values.append(float(row[parameters["imt"]]))
+                    for ls in limit_states:
+                        ls_values[ls].append(float(row[ls]))
+
+                parameters["imv"] = np.array(im_values)
+                for ls in limit_states:
+                    parameters[ls] = np.array(ls_values[ls])
+
+            # Final checks to make sure the fragility function is valid
+            if self.limit_states is None:
+                self.limit_states = limit_states
+                self.num_limit_states = len(self.limit_states)
+                # Ensure limit states order is consistent; throw error if not, to keep
+                # `ImpactRatio` table insertion later correct. Counter makes sure that only
+                # the first row in the fragility model is checked to reduce time cost.
+                if counter == 0:
+                    if self.limit_states != expected_limit_states_order:
+                        raise ValueError(f"""
+                            FragilityModel limit states are {self.limit_states}, but the
+                            expected order is {expected_limit_states_order}. This order is
+                            required to match the ImpactRatio table."""
                         )
-                self.fragility_functions[taxonomy] = parameters
+                counter += 1
+            else:
+                if not (limit_states == self.limit_states):
+                    raise ValueError(
+                        f"Limit states for fragility function {taxonomy} differ from "
+                        + f"global limit states {self.limit_states}"
+                    )
+            self.fragility_functions[taxonomy] = parameters
 
-        # Read the intensity measure map into a dictionary
-        if intensity_measure_map_filepath is None:
-            self.intensity_measure_map = DEFAULT_INTENSITY_MEASURE_MAP
-        else:
-            self.intensity_measure_map = self.read_mapping_file(intensity_measure_map_filepath)
-
-        # Read the taxonomy map if filename provided
-        if taxonomy_map_filepath is not None:
-            self.taxonomy_map = self.read_mapping_file(taxonomy_map_filepath)
+        # # Read the intensity measure map into a dictionary
+        # if self.intensity_type_map_filepath is None:
+        #     self.intensity_measure_map = DEFAULT_INTENSITY_TYPE_MAP
+        # else:
+        #     self.intensity_measure_map = self.read_mapping_file(self.intensity_type_map_filepath)
+        #
+        # # Read the taxonomy map if filename provided
+        # if self.taxonomy_map_filepath is not None:
+        #     self.taxonomy_map = self.read_mapping_file(self.taxonomy_map_filepath)
 
         im_types_dict = {}
-        for index, value in enumerate(im_types):
+        for index, value in enumerate(self.im_types):
             im_types_dict[value] = index
         # Add for each intensity measure from the fragility functions the respective
         # column number to the dictionary. Hereby, using the intensity-measure map to
         # translate between the name in the fragility functions and the name in
         # ground-motion field.
-        for im_ff in self.intensity_measure_map:
-            column = im_types_dict.get(self.intensity_measure_map[im_ff], None)
+        for im_ff in self.intensity_type_map:
+            column = im_types_dict.get(self.intensity_type_map[im_ff], None)
             if column is not None:
                 self.gm_type_column_map[im_ff] = column
 
@@ -372,6 +463,7 @@ class FragilityModel:
                 # Prepare return value
                 poes = [1.0]
                 # Looping over all limit states
+                #TODO: later check limit_State has same order as when you enter the impactratio table
                 for ls in self.limit_states:
                     y = [ff[ls][index_iml_min], ff[ls][index_iml_max]]
                     # Interpolating PoE values for the given gm-value between x and y
@@ -396,11 +488,14 @@ class FragilityModel:
                 # Interpolating PoE values for the given gm-value between x and y
                 # range (using interpolation)
                 poes.append(ff[ls]["function"].cdf(im_value))
+                # print('limit state is: ', ls)
+                # print('poes are now : ', poes)
 
         # Calculating PoOs
         # pylint: disable=E1130
         poos = list(-1 * np.diff(poes))
         poos.append(poes[-1])
+        # print('poes[1:5], poos, im_value, im_type', poes[1:5], poos, im_value, im_type)
         return poes[1:5], poos, im_value, im_type
 
     @staticmethod
