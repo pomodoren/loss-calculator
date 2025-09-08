@@ -22,8 +22,9 @@ from .fragility_model import FragilityModel
 from .ground_motion import GMField, get_full_gm_field
 from .shakemapservice import ShakemapiService
 from .vulnerability_model import VulnerabilityModel
-from .damage_calculator import damage_calculator
-from .loss_calculator import loss_calculator
+# from .damage_calculator import damage_calculator
+# from .loss_calculator import loss_calculator
+from .losslib import LossLib
 
 try:
     __version__ = version("losscalculator")
@@ -36,6 +37,7 @@ __all__ = [
     "get_full_gm_field",
     "ShakemapiService",
     "VulnerabilityModel",
-    "damage_calculator",
-    "loss_calculator",
+    # "damage_calculator",
+    # "loss_calculator",
+    "LossLib",
 ]

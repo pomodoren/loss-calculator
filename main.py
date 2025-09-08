@@ -20,7 +20,7 @@
 import logging
 import sys
 
-from losscalculator.damage_calculator import command_line_interface
+from losscalculator.engine import command_line_interface
 
 
 # Add logger printing error, warning, info and debug messages to the screen

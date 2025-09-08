@@ -11,7 +11,7 @@ from obspy.io.quakeml.core import Unpickler, Pickler
 from exposurelib.database import SpatiaLiteExposure
 from pydantic import BaseModel
 
-from losscalculator.damage_calculator import damage_calculator
+# from losscalculator.damage_calculator import damage_calculator
 from losscalculator.shakemapservice import ShakemapiService
 
 logger = logging.getLogger(__name__)
@@ -567,12 +567,13 @@ async def run_scenario_from_quakeml(
         )
 
     intensity_map = None
-    damage_calculator(
-        intensity_measure_map_filepath=intensity_map,
-        gm_field=gm_field,
-        assessment_source=assessment_source,
-        **scenario_config,
-    )
+    # This needs to be handeled.
+    # damage_calculator(
+    #     intensity_measure_map_filepath=intensity_map,
+    #     gm_field=gm_field,
+    #     assessment_source=assessment_source,
+    #     **scenario_config,
+    # )
     return {}
 
 

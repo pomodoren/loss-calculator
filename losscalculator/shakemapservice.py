@@ -21,7 +21,7 @@ import os
 import requests
 import numpy as num
 import logging
-from losscalculator.damage_calculator import GMField
+from losscalculator.engine import GMField
 
 SHAKEMAP_HOSTNAME = os.environ.get("SHAKEMAP_HOSTNAME", "https://shakemapi.openbuildingmap.org")
 logger = logging.getLogger(__name__)
