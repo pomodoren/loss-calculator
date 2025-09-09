@@ -206,10 +206,16 @@ def command_line_interface():
              to provide a ground-motion field file in either of the CSV or HDF formats."""
         )
     if exposure_database_filepath is None:
+
         raise ValueError(
             """No exposure data provided. Please use the `-e/--exposure` option to provide an
             exposure file as either database or CSV format."""
         )
+    else:
+        import shutil
+        shutil.copy(
+            '/home/tara/temp/loss_example/data/TUR_standard_2024-08-22-15:42:44_D:TUR-1.db2',
+            exposure_database_filepath)
     if resistance_source is None:
         raise ValueError(
             """No vulnerability/fragility model/functions provided. Please use the 
@@ -494,12 +500,33 @@ def command_line_interface():
                     logger.info(f"Entity {entity_count} computed")
 ################################      LOSSSSSSS     ##########################################
         else: # For human/building loss assessment.
-            vulnerability_model = VulnerabilityModel(
-                resistance_source,
-                gm_field.im_types,
-                intensity_type_map_filepath,
-                taxonomy_map_filepath,
-            )
+            # vulnerability_model = VulnerabilityModel.xml_or_csv(
+            #     resistance_source,
+            #     gm_field.im_types,
+            #     intensity_measure_map_filepath=intensity_type_map_filepath,
+            #     taxonomy_map_filepath=taxonomy_map_filepath
+            # )
+            #################################### ORRRR ###########################
+            # Determine which loader to use
+            if os.path.isfile(resistance_source) and resistance_source.endswith(".xml"):
+                vulnerability_model = VulnerabilityModel.load_from_xml(
+                    xml_filepath=resistance_source,
+                    im_types=gm_field.im_types,
+                    intensity_measure_map_filepath=intensity_type_map_filepath,
+                    taxonomy_map_filepath=taxonomy_map_filepath
+                )
+            elif os.path.isdir(resistance_source):
+                vulnerability_model = VulnerabilityModel.load_from_csv_dir(
+                    csv_dir=resistance_source,
+                    im_types=gm_field.im_types,
+                    intensity_measure_map_filepath=intensity_type_map_filepath,
+                    taxonomy_map_filepath=taxonomy_map_filepath
+                )
+            else:
+                raise ValueError(
+                    f"Invalid resistance source: {resistance_source}. Expected XML file or CSV directory."
+                )
+
             loss_ratio, im_value, im_type = vulnerability_model(standard_taxonomy, asset_gm_values)
             losses_per_asset.append(loss_ratio * computation_type_relevant_exposure_field)
 
