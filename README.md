@@ -40,6 +40,12 @@ To check the version, please execute: `losscalculator --version`
 * `-e`, `--exposure` `<FILE>`
 
     Defines the path to the exposure database file.
+    
+
+* `-o`, `--output-filepath` `<FILE>`
+
+    Defines the path to the file that includes the loss/damage assessment results.
+    
 
 * `-g`, `--ground-motion-field` `<FILE>`
 
@@ -47,13 +53,10 @@ To check the version, please execute: `losscalculator --version`
     -"CSV" format with headers `lon,lat,intensity type 1, intensity type 2, intensity type 3, ...`  
     -"HDF" format provided by the USGS ShakeMap. When using this format, the `-u` flag must also be specified.  
 
-* `-v`, `--vulnerability-file` `<FILE|DIR>`  
+* `-r`, `--resistance-source` `<FILE|DIR>`  
 
-    Input vulnerability file, either an XML file or a directory containing CSV files. This parameter is only needed for the commands `humanloss` and `buildingloss`.
+    Filepath to a either a fragility or vulnerability source as either an XML file or a folder containing CSV file functions.
 
-* `-f`, `--fragility-file` `FILE`  
-
-    Defines the filepath to the XML fragility-function file.
 
 The vulnerability/fragility sources with which this program is compatible are:
 Martins and Silva (2020) CSV vulnerability functions:
@@ -64,11 +67,52 @@ Iacoletti (2023) offers both CSV fragility and vulnerability functions for cumul
 https://github.com/SalvIac/sequence_frag_vuln/tree/main/database
 Please note that the `Martins & Silva` (2020) and `Iacoletti` (2023) offer a set of functions with identical names. In these repositories, each function's name refers to a simplified taxonomy string (building type) whose behavior the function is expressing.
 
+Initializing the fragility model by importing either an XML file with fragility
+        functions or a set of fragility functions stored in CSV files from a directory
+        and creating the intensity-measure map that maps intensity-measure types as given in
+        the fragility functions to the ones in the ground-motion field file. It then creates
+        a mapping dictionary between the intensity measure types and their respective
+        column number in the ground-motion field file for faster access to data.
+        This function is limited to one fragility function per building taxonomy.
+
+        Dictionary structure for discrete functions (XML or CSV):
+        'CR/LFINF+CDL/HBET:7-20/0.0':
+            {'imv': array([2.225000e-03, 2.397000e-03, 2.581000e-03]),
+             'slight': array([0.00000e+00, 0.00000e+00, 0.00000e+00]),
+             'moderate': array([0.00000e+00, 0.00000e+00, 0.00000e+00]),
+             'extensive': array([0.00000e+00, 0.00000e+00, 0.00000e+00]),
+             'complete': array([0.00000e+00, 0.00000e+00, 0.00000e+00]),
+             'format': 'discrete',
+             'imt': 'SA(1)'}
+
+        Dictionary structure for a continuous function:
+        'CR/LFINF+CDL/HBET:7-20/0.0':
+            {'slight': {'mean': "1.692", 'stddev': "1.179"},
+             'moderate': {'mean': "1.692", 'stddev': "1.179"},
+             'extensive': {'mean': "1.692", 'stddev': "1.179"},
+             'complete': {'mean': "1.692", 'stddev': "1.179"},
+             'format': 'continuous',
+             'imt': 'SA(1)',
+             'maxIML': "5",
+             'minIML': "1e-10",
+             'noDamageLimit': "0.05",
+             'function': function object}
+
+        Mapping dictionary example:
+        {'PGA': 2, 'SA(0.3)': 3, 'SA(0.6)': 4, 'SA(1)': 5}
+
+
 * `-t`, `--taxonomy-map=filepath`
 
     Path of the file containing the mapping from complex taxonomy strings to the simpler taxonomy string as provided by the fragility/vulnerability functions. This mapping is needed to connect each taxonomy string to its relevant vulnerability/fragility function.
-When using the `ESRM20` vulnerability/fragility source, a mapping file is already provided in the same repository.
-If not provided, taxonomy strings will be used as they appear in the exposure model file.
+    When using the `ESRM20` vulnerability/fragility source, a mapping file is already provided in the same repository.
+    If not provided, taxonomy strings will be used as they appear in the exposure model file.
+                File example extract:
+
+                taxonomy,conversion
+                CR+PC/LFM+CDN/H:1,CR_LFM-CDN_H1_0
+                CR/LFM+CDN/H:1,CR_LFM-CDN_H1_0
+                ...
 
 * `-S`, `--assessment-source=string`  
 
@@ -85,20 +129,21 @@ If not provided, taxonomy strings will be used as they appear in the exposure mo
     Defines the path to the file that maps the intensity-measure names in the ground-motion field file to the intensity-measure names used in the fragility functions. If not provided, a default set will be used 
 The default set is defined as follows:  
 
-    DEFAULT_INTENSITY_TYPE_MAP :  
-    "SA(0.05)": "gmv_SA(0.05)",`   
-    "SA(0.2)": "gmv_SA(0.2)",    
-    "SA(0.3)": "gmv_SA(0.3)",  
-    "SA(0.4)": "gmv_SA(0.4)",  
-    "SA(0.6)": "gmv_SA(0.6)",   
-    "SA(0.8)": "gmv_SA(0.8)",  
-    "SA(1.0)": "gmv_SA(1.0)",    
-    "SA(1)": "gmv_SA(1.0)",  
-    "SA(1.5)": "gmv_SA(1.5)",  
-    "SA(2.0)": "gmv_SA(2.0)",  
-    "SA(3.0)": "gmv_SA(3.0)",  
-    "PGA": "gmv_PGA",  
-    "MMI": "gmv_MMI"
+DEFAULT_INTENSITY_TYPE_MAP = {
+    "SA(0.05)": "SA(0.05)",
+    "SA(0.2)": "SA(0.2)",
+    "SA(0.3)": "SA(0.3)",
+    "SA(0.4)": "SA(0.4)",
+    "SA(0.6)": "SA(0.6)",
+    "SA(0.8)": "SA(0.8)",
+    "SA(1.0)": "SA(1.0)",
+    "SA(1)": "SA(1.0)",
+    "SA(1.5)": "SA(1.5)",
+    "SA(2.0)": "SA(2.0)",
+    "SA(3.0)": "SA(3.0)",
+    "PGA": "PGA",
+    "MMI": "MMI",
+}
 
 
 * `-u`, `--usgs-shakemap`  

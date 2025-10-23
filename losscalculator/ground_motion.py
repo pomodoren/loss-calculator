@@ -86,6 +86,7 @@ class GMField:
 
         with open(in_filepath) as gmf:
             header = gmf.readline().strip().split(delimiter)
+            header = [h.replace("gmv_", "") for h in header]
             im_types = header[2:]
 
         data = np.loadtxt(in_filepath, delimiter=delimiter, skiprows=1)
@@ -243,6 +244,7 @@ class GMField:
         return np.exp(interpolated)
 
     @classmethod
+    ## TODO: currently only from hdf Iacolleti's all SA periods can be interpolated. should make sure from the csv the same interpolation can also run.
     def load_usgs_shakemap(cls, in_filepath: str, use_avg_sa: bool = False):
         """
         Loads a ground-motion field from a USGS ShakeMap (in HDF5 format) and computes spectral
@@ -319,13 +321,14 @@ class GMField:
         result_data = {
             "lon": lon_vals,
             "lat": lat_vals,
-            "gmv_PGA": np.exp(pga_mean.flatten(order="F")),
+            "PGA": np.exp(pga_mean.flatten(order="F")),
         }
 
         available_periods = sorted(shakemap_ln_sa_values_flat.keys())
 
         for target_period in target_periods:
             key = f"gmv_SA({target_period})"
+            key = f"SA({target_period})"
             ln_target_period = np.log(target_period)
 
             # All the interpolations and extrapolations are linear in log-log space.
@@ -390,6 +393,8 @@ class GMField:
         data_array = np.column_stack([result_data[k] for k in header])
         # Ground motion types.
         im_types = header[2:]
+        print('######################################################')
+        print("im_types : ", im_types)
 
         return cls(data=data_array, im_types=im_types, header=header)
 

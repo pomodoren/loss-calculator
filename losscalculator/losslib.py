@@ -19,6 +19,13 @@
 
 import logging
 import csv
+import re
+import os
+import pandas as pd
+import sqlite3
+import numpy as np
+from exposurelib.database import SpatiaLiteExposure
+from taxonomylib import Taxonomy
 
 # TODO: This needs to be completed to work. As in the exposurelib
 logger = logging.getLogger(__name__)
@@ -178,7 +185,267 @@ class LossLib:
         ))
         self.connection.commit()
 
-# @staticmethod
+
+
+    def bulk_insert_impact_ratios(self, inserts: list[tuple]):
+        """
+        Batch insert multiple impact ratios.
+        inserts: list of tuples like ("damage", entity_id, taxonomy_id, im_type_id, values)
+        """
+        cur = self.connection.cursor()
+
+        for command, entity_id, taxonomy_id, im_type_id, values in inserts:
+            if command == "damage":
+                if len(values) != 5:
+                    raise ValueError("Damage requires 5 values")
+                sql_insert = """
+                    INSERT INTO ImpactRatio (
+                        entity_id, taxonomy_id, intensity_type_id,
+                        no_damage_ratio, slight_ratio, moderate_ratio,
+                        extensive_ratio, complete_ratio
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(entity_id, taxonomy_id) DO UPDATE SET
+                        no_damage_ratio = excluded.no_damage_ratio,
+                        slight_ratio = excluded.slight_ratio,
+                        moderate_ratio = excluded.moderate_ratio,
+                        extensive_ratio = excluded.extensive_ratio,
+                        complete_ratio = excluded.complete_ratio
+                """
+                cur.execute(sql_insert, (entity_id, taxonomy_id, im_type_id, *values))
+
+            elif command in ("humanloss", "buildingloss"):
+                if len(values) != 1:
+                    raise ValueError(f"{command} requires 1 value")
+                column_name = "humanloss_ratio" if command == "humanloss" else "buildingloss_ratio"
+                sql_insert = f"""
+                    INSERT INTO ImpactRatio (
+                        entity_id, taxonomy_id, intensity_type_id, {column_name}
+                    )
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(entity_id, taxonomy_id) DO UPDATE SET
+                        {column_name} = excluded.{column_name}
+                """
+                cur.execute(sql_insert, (entity_id, taxonomy_id, im_type_id, *values))
+
+            else:
+                raise ValueError(f"Unknown command '{command}'")
+
+        self.connection.commit()
+
+    def insert_impact_ratio(
+            self,
+            entity_id: int,
+            taxonomy_id: int,
+            im_type_id: int,
+            values: list[float],
+            command: str
+    ):
+        """
+        Insert or update the ImpactRatio table with damage or loss ratios.
+
+        Args:
+            entity_id (int): ID of the asset/entity.
+            taxonomy_id (int): Taxonomy ID of the asset.
+            im_type_id (int): Intensity type ID.
+            values (list[float]): List of ratios.
+                - For 'damage' command: 5 elements: [no_damage, slight, moderate, extensive, complete]
+                - For 'humanloss' or 'buildingloss': 1 element: [expected_loss_ratio]
+            command (str): Type of assessment: 'damage', 'humanloss', or 'buildingloss'.
+        """
+        if command == "damage":
+            if len(values) != 5:
+                raise ValueError(
+                    "Damage command requires 5 values: no_damage, slight, moderate, extensive, complete")
+            sql_insert = f"""
+                INSERT INTO ImpactRatio (
+                    entity_id,
+                    taxonomy_id,
+                    intensity_type_id,
+                    no_damage_ratio,
+                    slight_ratio,
+                    moderate_ratio,
+                    extensive_ratio,
+                    complete_ratio
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(entity_id, taxonomy_id) DO UPDATE SET
+                    no_damage_ratio = excluded.no_damage_ratio,
+                    slight_ratio = excluded.slight_ratio,
+                    moderate_ratio = excluded.moderate_ratio,
+                    extensive_ratio = excluded.extensive_ratio,
+                    complete_ratio = excluded.complete_ratio
+            """
+        elif command in ("humanloss", "buildingloss"):
+            # We could insert damage ratios along when comouting loss using the consequence model.
+            if len(values) != 1:
+                raise ValueError(f"{command} command requires 1 value: expected_loss_ratio")
+            column_name = "humanloss_ratio" if command == "humanloss" else "buildingloss_ratio"
+            sql_insert = f"""
+                INSERT INTO ImpactRatio (
+                    entity_id,
+                    taxonomy_id,
+                    intensity_type_id,
+                    {column_name}
+                )
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(entity_id, taxonomy_id) DO UPDATE SET
+                    {column_name} = excluded.{column_name}
+            """
+        else:
+            raise ValueError(f"Unknown command '{command}'")
+
+        # Execute the insertion
+        self.connection.execute(sql_insert, (entity_id, taxonomy_id, im_type_id, *values))
+        self.connection.commit()
+
+@staticmethod
+def reformat_imt_from_csv_vulnerabilities(raw_imt_string: str) -> str:
+    """
+    Reformats an intensity measure type string (`raw_imt_string`) into a standard format.
+    This process is done when CSV vulnerability functions (either Iacoletti's or Martin &
+    Silva's) ARE USED.
+    Examples:
+        "AvgSa(0.4s)"   ->  "SA(0.4)"
+        "SA(1.0s) [g]"  ->  "SA(1.0)"
+        "PGA [g]"       ->  "PGA"
+        "gmv_PGA"       ->  "PGA"
+
+    Args:
+        raw_imt_string (str):
+            The raw intensity measure type string from the CSV header.
+
+    Returns:
+        str:
+            A reformatted intensity measure type string in uppercase.
+    """
+    imt = raw_imt_string.strip()
+    # Remove 'gmv_' if present
+    imt = imt.replace("gmv_", "")
+    # Remove the unit. '[g]' is mentioned in the Martins & Silva (2020) CSV vulnerabilities.
+    imt = imt.replace("[g]", "").strip()
+    # Remove the 'Avg'. It is mentioned in the Iacoletti's (2023) CSV vulnerabilities.
+    imt = imt.replace("Avg", "")
+    imt = re.sub(r"s\)", ")", imt)
+    return str(imt.strip().upper())
+
+
+
+
+
+class ExposureProvider:
+    def __init__(self, exposure_filepath, spatialite_extension_filepath="mod_spatialite"):
+        self.filepath = exposure_filepath
+        self.spatialite_extension_filepath = spatialite_extension_filepath
+
+        if exposure_filepath.endswith(".csv"):
+            self.type = "csv"
+            self.df = pd.read_csv(exposure_filepath)
+            required_cols = ["id", "lon", "lat", "taxonomy", "number",
+                             "structural", "night", "id_1", "occupancy"]
+            missing = [c for c in required_cols if c not in self.df.columns]
+            if missing:
+                raise ValueError(f"Exposure CSV is missing required columns: {missing}")
+
+        elif exposure_filepath.endswith(".sqlite") or exposure_filepath.endswith(".db"):
+            self.type = "db"
+            try:
+                self.db = SpatiaLiteExposure(exposure_filepath, spatialite_extension_filepath)
+            except Exception:
+                raise ValueError(f"Exposure database {exposure_filepath} cannot be opened.")
+        else:
+            raise ValueError("Unsupported exposure file type")
+
+    def get_assets(self):
+        """
+        Return a list of asset dicts with keys:
+        'id', 'taxonomy', 'number', 'structural', 'night', 'lon', 'lat'
+        """
+        if self.type == "csv":
+            for _, row in self.df.iterrows():
+                yield {
+                    "id": row["id"],
+                    "taxonomy": row["taxonomy"],
+                    "number": row["number"],
+                    "structural": row["structural"],
+                    "night": row["night"],
+                    "lon": row["lon"],
+                    "lat": row["lat"]
+                }
+        elif self.type == "db":
+            # Query DB for assets, yield same dict
+            sql = """SELECT Asset.id, Taxonomy.taxonomy_string, Asset.number,
+                            Asset.structural, Asset.night, Asset.lon, Asset.lat
+                     FROM Asset
+                     JOIN Taxonomy ON Asset.taxonomy_id = Taxonomy.id"""
+            cursor = self.db.connection.cursor()
+            for row in cursor.execute(sql):
+                yield {
+                    "id": row[0],
+                    "taxonomy": row[1],
+                    "number": row[2],
+                    "structural": row[3],
+                    "night": row[4],
+                    "lon": row[5],
+                    "lat": row[6]
+                }
+
+    def save_results(self, results_df, command, output_path=None):
+        if self.type == "csv":
+            out_file = output_path or self.filepath.replace(".csv", f"_{command}_losses.csv")
+            results_df.to_csv(out_file, index=False)
+        elif self.type == "db":
+            # Insert into DB tables here like before
+            pass
+
+
+
+def compute_losses(exposure_provider, gm_field, fragility_model=None,
+                   vulnerability_model=None, command="buildingloss",
+                   consequence_model=None):
+    """
+    Compute losses for any exposure type via the provider interface.
+    Returns a DataFrame for CSV or directly writes to DB.
+    """
+    results = []
+
+    for asset in exposure_provider.get_assets():
+        taxonomy_str = Taxonomy(asset["taxonomy"]).get_standard_string()
+        gm_values = gm_field.interpolate_at(asset["lon"], asset["lat"])
+
+        if fragility_model:
+            prob_exceed, prob_occurrence, im_value, im_type = fragility_model(taxonomy_str, gm_values)
+            loss_ratio = None
+            if consequence_model is not None:
+                loss_ratio = fragility_model.compute_loss_ratio_from_consequence(
+                    taxonomy_str, prob_exceed, consequence_model
+                )
+        elif vulnerability_model:
+            loss_ratio, im_value, im_type = vulnerability_model(taxonomy_str, gm_values)
+
+        # Scale by exposure numbers
+        if command == "humanloss":
+            scaled_loss = loss_ratio * asset["night"]
+        elif command == "buildingloss":
+            scaled_loss = loss_ratio * asset["structural"]
+        else:
+            scaled_loss = loss_ratio
+
+        results.append({
+            "entity_id": asset["id"],
+            "taxonomy": taxonomy_str,
+            "loss": scaled_loss,
+            "im_type": im_type,
+            "im_value": im_value
+        })
+
+    df_results = pd.DataFrame(results)
+    exposure_provider.save_results(df_results, command)
+    return df_results
+
+
+
+ # @staticmethod
 def read_mapping_file(filepath: str) -> dict[str, str]:
     """
     Reads a CSV mapping file that defines a row-wise mapping between two string columns.
