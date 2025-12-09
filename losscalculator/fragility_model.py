@@ -21,7 +21,6 @@ import re
 import xml.etree.ElementTree as ETree
 from pathlib import Path
 import logging
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -43,6 +42,7 @@ DEFAULT_INTENSITY_TYPE_MAP = {
     "MMI": "MMI",
 }
 logger = logging.getLogger()
+
 
 class FragilityModel:
     """
@@ -119,7 +119,8 @@ class FragilityModel:
                 "MMI": "gmv_MMI"}
 
             taxonomy_map (dict):
-                A dictionary mapping taxonomy strings to their relevant fragility function names.
+                A dictionary mapping taxonomy strings to their relevant fragility function
+                names.
 
             asset_category (str):
                 A piece of information included mainly in the available XML-format fragility
@@ -149,14 +150,15 @@ class FragilityModel:
         self.loss_category = loss_category
         self.description = description
         self.intensity_type_map = intensity_type_map or DEFAULT_INTENSITY_TYPE_MAP
+
     # -------------------- Loaders -------------------- #
     @classmethod
     def load_from_xml(
-            cls,
-            xml_filepath: str,
-            im_types: list[str],
-            intensity_type_map_filepath: str | None = None,
-            taxonomy_map_filepath: str | None = None,
+        cls,
+        xml_filepath: str,
+        im_types: list[str],
+        intensity_type_map_filepath: str | None = None,
+        taxonomy_map_filepath: str | None = None,
     ):
         """
         Load a fragility model from an XML file (continuous functions).
@@ -168,7 +170,8 @@ class FragilityModel:
             "fragilityModel" in root.tag
         ), f"{xml_filepath} does not contain a recognized fragility model"
 
-        # Checking the limit states order. This is important as later it is inserted into the `ImpactRatio` table with the same order.
+        # Checking the limit states order. This is important as later it is inserted into the
+        # `ImpactRatio` table with the same order.
         limit_states_elem = root.find("{http://openquake.org/xmlns/nrml/0.5}limitStates")
         if limit_states_elem is not None:
             limit_states_global = limit_states_elem.text.split()
@@ -187,10 +190,11 @@ class FragilityModel:
             if tag == "description":
                 description = child.text
             elif tag == "limitStates":
-                limit_states_global = child.text.split() # limitstates in the fragilitymodel
+                limit_states_global = child.text.split()  # limitstates in the fragilitymodel
                 if limit_states_global != expected_limit_states_order:
                     raise ValueError(
-                        f"FragilityModel limit states are {limit_states_global}, but the expected order is {expected_limit_states_order}"
+                        f"""FragilityModel limit states are {limit_states_global}, but the
+                        expected order is {expected_limit_states_order}"""
                     )
                 counter += 1
             elif "fragilityFunction" in child.tag:
@@ -247,21 +251,27 @@ class FragilityModel:
             description=description,
             limit_states=limit_states_global,
         )
+
     @classmethod
     def load_from_csv_dir(
-            cls,
-            csv_dir: str,
-            im_types: list[str],
-            intensity_type_map_filepath: str | None = None,
-            taxonomy_map_filepath: str | None = None,
+        cls,
+        csv_dir: str,
+        im_types: list[str],
+        intensity_type_map_filepath: str | None = None,
+        taxonomy_map_filepath: str | None = None,
     ):
-        asset_category = "buildings"
-        loss_category = "structural"
+        # asset_category = "buildings"
+        # loss_category = "structural"
         # description = ""
         fragility_functions = {}
         # the limit states order in the fragility model
         limit_states_global = None
-        expected_limit_states_order = ["Slight_damage", "Moderate_damage", "Extensive_damage", "Complete_damage"]
+        expected_limit_states_order = [
+            "Slight_damage",
+            "Moderate_damage",
+            "Extensive_damage",
+            "Complete_damage",
+        ]
 
         for ff_filepath in Path(csv_dir).glob("*.csv"):
             limit_states = []
@@ -272,7 +282,8 @@ class FragilityModel:
                 fieldnames = reader.fieldnames
                 if not fieldnames or len(fieldnames) < 2:
                     raise ValueError(
-                        f"CSV file {ff_filepath} must have at least IMT + 1 limit state column.")
+                        f"CSV file {ff_filepath} must have at least IMT + 1 limit state column."
+                    )
 
                 imt_raw = fieldnames[0]
                 imt = cls.reformat_imt_from_csv(imt_raw)
@@ -293,16 +304,18 @@ class FragilityModel:
                 fragility_functions[taxonomy] = parameters
 
                 if any(hdr.startswith("DS") for hdr in limit_states):
-                    ################### For Iacolleti's fragiltiy functions ###################
+                    # For Iacolleti's fragiltiy functions
                     # Map DSx|Und headers to canonical names if needed
                     ds_mapping = {
-                        'DS1|Und': 'Slight_damage',
-                        'DS2|Und': 'Moderate_damage',
-                        'DS3|Und': 'Extensive_damage',
-                        'DS4|Und': 'Complete_damage'
+                        "DS1|Und": "Slight_damage",
+                        "DS2|Und": "Moderate_damage",
+                        "DS3|Und": "Extensive_damage",
+                        "DS4|Und": "Complete_damage",
                     }
 
-                    mapped_limit_states = [ds_mapping[ls] for ls in limit_states if ls in ds_mapping]
+                    mapped_limit_states = [
+                        ds_mapping[ls] for ls in limit_states if ls in ds_mapping
+                    ]
 
                     # Determine global limit states
                     if limit_states_global is None:
@@ -310,7 +323,8 @@ class FragilityModel:
                     else:
                         if mapped_limit_states != limit_states_global:
                             raise ValueError(
-                                f"Limit states in {taxonomy} differ from global limit states {limit_states_global}."
+                                f"""Limit states in {taxonomy} differ from global limit states
+                                {limit_states_global}."""
                             )
                     # Update the parameters dict to use mapped names
                     for old_ls, new_ls in zip(limit_states, mapped_limit_states):
@@ -318,18 +332,20 @@ class FragilityModel:
                             parameters[new_ls] = parameters.pop(old_ls)
 
                 else:
-                    ##################### For Martins & Silva fragility functions #########################
+                    # For Martins & Silva fragility functions
                     # Determine global limit states
                     if limit_states_global is None:
                         limit_states_global = limit_states
                         if limit_states_global != expected_limit_states_order:
                             raise ValueError(
-                                f"Global limit states {limit_states_global} do not match expected order {expected_limit_states_order}"
+                                f"""Global limit states {limit_states_global} do not match
+                                expected order {expected_limit_states_order}"""
                             )
                     else:
                         if limit_states != limit_states_global:
                             raise ValueError(
-                                f"Limit states in {taxonomy} differ from global limit states.")
+                                f"Limit states in {taxonomy} differ from global limit states."
+                            )
 
         # Load intensity type map and taxonomy map
         intensity_type_map = cls.load_intensity_map(intensity_type_map_filepath)
@@ -343,7 +359,7 @@ class FragilityModel:
             gm_type_column_map=gm_type_column_map,
             taxonomy_map=taxonomy_map,
             intensity_type_map=intensity_type_map,
-            limit_states=limit_states_global
+            limit_states=limit_states_global,
         )
 
     @staticmethod
@@ -384,6 +400,7 @@ class FragilityModel:
             for im_ff, mapped_name in intensity_map.items()
             if mapped_name in im_types_dict
         }
+
     # -------------------- Core methods -------------------- #
     def __repr__(self):
         # Informative string representation
@@ -516,8 +533,12 @@ class FragilityModel:
 
         return np.array(poes[1:5], dtype=float), poos, im_value, im_type
 
-    def compute_loss_ratio_from_consequence(self, standard_taxonomy: str, damage_probs_exceed: list,
-                              consequence_model_df: pd.DataFrame):
+    def compute_loss_ratio_from_consequence(
+        self,
+        standard_taxonomy: str,
+        damage_probs_exceed: list,
+        consequence_model_df: pd.DataFrame,
+    ):
         """
         Compute expected loss from a consequence model given PoE probabilities.
 
@@ -529,7 +550,10 @@ class FragilityModel:
         Returns:
             float: expected loss ratio
         """
-        row = consequence_model_df[consequence_model_df['Taxonomy'] == standard_taxonomy].iloc[0]
-        loss_ratio = sum(damage_probs_exceed[i] * row[f'DS{i}'] for i in range(len(damage_probs_exceed)))
+        row = consequence_model_df[consequence_model_df["Taxonomy"] == standard_taxonomy].iloc[
+            0
+        ]
+        loss_ratio = sum(
+            damage_probs_exceed[i] * row[f"DS{i}"] for i in range(len(damage_probs_exceed))
+        )
         return loss_ratio
-

@@ -559,14 +559,14 @@ async def run_scenario_from_quakeml(
             status_code=500,
             detail=f"Taxonomy map {scenario_config['taxonomy_map_filepath']} does not exist",
         )
-    try:
-        gm_field = shakemap_service.request_shakemap_data(event_quakeml)
-    except requests.exceptions.ConnectionError:
-        raise HTTPException(
-            status_code=500, detail="Loss calculator failed to connect to shakemap service"
-        )
+    # try:
+    #     gm_field = shakemap_service.request_shakemap_data(event_quakeml)
+    # except requests.exceptions.ConnectionError:
+    #     raise HTTPException(
+    #         status_code=500, detail="Loss calculator failed to connect to shakemap service"
+    #     )
 
-    intensity_map = None
+    # intensity_map = None
     # This needs to be handeled.
     # damage_calculator(
     #     intensity_measure_map_filepath=intensity_map,
