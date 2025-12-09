@@ -1,4 +1,4 @@
- #!/usr/bin/env python3
+#!/usr/bin/env python3
 
 # Copyright (c) 2022-2025:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
@@ -20,17 +20,15 @@
 import logging
 import csv
 import re
-import os
 import pandas as pd
-import sqlite3
-import numpy as np
 from exposurelib.database import SpatiaLiteExposure
 from taxonomylib import Taxonomy
 
 # TODO: This needs to be completed to work. As in the exposurelib
 logger = logging.getLogger(__name__)
-class LossLib:
 
+
+class LossLib:
     def __init__(self, connection):
         self.connection = connection
 
@@ -53,7 +51,8 @@ class LossLib:
                 - command: Type of assessment ('damage', 'buildingloss', or 'humanloss').
                 - start_time: Timestamp when the computation started.
                 - end_time: Timestamp when the computation finished.
-                - hazard_source: Name and type of hazard used (e.g., 'Turkey_M7.8_2023,earthquake').
+                - hazard_source: Name and type of hazard used
+                  (e.g., 'Turkey_M7.8_2023,earthquake').
                 - ground_motion_field: Path to the ground-motion field file used.
                 - exposure: Path to the exposure database file used.
                 - resistance_source: Path to the fragility or vulnerability model source (XML or
@@ -72,10 +71,10 @@ class LossLib:
 
         """
         # Create table `HumanLossRatio`, `BuildingLossRatio`, `DamageRatio`.
-        sql_statement = f"""
+        sql_statement = """
         CREATE TABLE IF NOT EXISTS ImpactRatio (
             entity_id           INTEGER,
-            taxonomy_id         INTEGER, 
+            taxonomy_id         INTEGER,
             intensity_type_id   INTEGER,
             humanloss_ratio     REAL,
             buildingloss_ratio  REAL,
@@ -85,9 +84,9 @@ class LossLib:
             extensive_ratio     REAL,
             complete_ratio      REAL,
             PRIMARY KEY (entity_id, taxonomy_id)
-            --FOREIGN KEY (entity_id, taxonomy_id) 
-            --    REFERENCES Asset(entity_id, taxonomy_id) 
-            --    ON DELETE CASCADE
+            # FOREIGN KEY (entity_id, taxonomy_id)
+            # REFERENCES Asset(entity_id, taxonomy_id)
+            # ON DELETE CASCADE
         );
             """
         self.connection.executescript(sql_statement)
@@ -151,7 +150,8 @@ class LossLib:
             use_avg_sa (int, optional):
                 Boolean indicator (0 or 1) whether average SA was used. Defaults to 0.
             interpolation_method (str, optional):
-                Method used to interpolate GM values: 'linear', 'cubic', 'nearest'. Defaults to 'linear'.
+                Method used to interpolate GM values: 'linear', 'cubic', 'nearest'. Defaults to
+                'linear'.
             spatialite_extension (str, optional):
                 Filepath to the spatialite extension. Defaults to 'mod_spatialite'.
 
@@ -166,26 +166,27 @@ class LossLib:
             use_avg_sa, interpolation_method, spatialite_extension
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
-        self.connection.execute(sql_insert, (
-            kwargs["assessment_source"],
-            kwargs["command"],
-            str(kwargs["start_time"]),
-            str(kwargs["end_time"]),
-            kwargs["hazard_source"],
-            kwargs["ground_motion_field"],
-            kwargs["exposure"],
-            kwargs["resistance_source"],
-            kwargs.get("taxonomy_map", None),
-            int(kwargs.get("usgs_shakemap_HDF", 0)),
-            kwargs.get("consequence_file", None),
-            kwargs.get("intensity_type_map", None),
-            int(kwargs.get("use_avg_sa", 0)),
-            kwargs["interpolation_method"],
-            kwargs["spatialite_extension"]
-        ))
+        self.connection.execute(
+            sql_insert,
+            (
+                kwargs["assessment_source"],
+                kwargs["command"],
+                str(kwargs["start_time"]),
+                str(kwargs["end_time"]),
+                kwargs["hazard_source"],
+                kwargs["ground_motion_field"],
+                kwargs["exposure"],
+                kwargs["resistance_source"],
+                kwargs.get("taxonomy_map", None),
+                int(kwargs.get("usgs_shakemap_HDF", 0)),
+                kwargs.get("consequence_file", None),
+                kwargs.get("intensity_type_map", None),
+                int(kwargs.get("use_avg_sa", 0)),
+                kwargs["interpolation_method"],
+                kwargs["spatialite_extension"],
+            ),
+        )
         self.connection.commit()
-
-
 
     def bulk_insert_impact_ratios(self, inserts: list[tuple]):
         """
@@ -217,7 +218,9 @@ class LossLib:
             elif command in ("humanloss", "buildingloss"):
                 if len(values) != 1:
                     raise ValueError(f"{command} requires 1 value")
-                column_name = "humanloss_ratio" if command == "humanloss" else "buildingloss_ratio"
+                column_name = (
+                    "humanloss_ratio" if command == "humanloss" else "buildingloss_ratio"
+                )
                 sql_insert = f"""
                     INSERT INTO ImpactRatio (
                         entity_id, taxonomy_id, intensity_type_id, {column_name}
@@ -234,12 +237,12 @@ class LossLib:
         self.connection.commit()
 
     def insert_impact_ratio(
-            self,
-            entity_id: int,
-            taxonomy_id: int,
-            im_type_id: int,
-            values: list[float],
-            command: str
+        self,
+        entity_id: int,
+        taxonomy_id: int,
+        im_type_id: int,
+        values: list[float],
+        command: str,
     ):
         """
         Insert or update the ImpactRatio table with damage or loss ratios.
@@ -249,15 +252,18 @@ class LossLib:
             taxonomy_id (int): Taxonomy ID of the asset.
             im_type_id (int): Intensity type ID.
             values (list[float]): List of ratios.
-                - For 'damage' command: 5 elements: [no_damage, slight, moderate, extensive, complete]
+                - For 'damage' command: 5 elements:
+                  [no_damage, slight, moderate, extensive, complete]
                 - For 'humanloss' or 'buildingloss': 1 element: [expected_loss_ratio]
             command (str): Type of assessment: 'damage', 'humanloss', or 'buildingloss'.
         """
         if command == "damage":
             if len(values) != 5:
                 raise ValueError(
-                    "Damage command requires 5 values: no_damage, slight, moderate, extensive, complete")
-            sql_insert = f"""
+                    """Damage command requires 5 values:
+                    no_damage, slight, moderate, extensive, complete"""
+                )
+            sql_insert = """
                 INSERT INTO ImpactRatio (
                     entity_id,
                     taxonomy_id,
@@ -277,7 +283,8 @@ class LossLib:
                     complete_ratio = excluded.complete_ratio
             """
         elif command in ("humanloss", "buildingloss"):
-            # We could insert damage ratios along when comouting loss using the consequence model.
+            # We could insert damage ratios along when computing loss using the consequence
+            # model.
             if len(values) != 1:
                 raise ValueError(f"{command} command requires 1 value: expected_loss_ratio")
             column_name = "humanloss_ratio" if command == "humanloss" else "buildingloss_ratio"
@@ -298,6 +305,7 @@ class LossLib:
         # Execute the insertion
         self.connection.execute(sql_insert, (entity_id, taxonomy_id, im_type_id, *values))
         self.connection.commit()
+
 
 @staticmethod
 def reformat_imt_from_csv_vulnerabilities(raw_imt_string: str) -> str:
@@ -330,9 +338,6 @@ def reformat_imt_from_csv_vulnerabilities(raw_imt_string: str) -> str:
     return str(imt.strip().upper())
 
 
-
-
-
 class ExposureProvider:
     def __init__(self, exposure_filepath, spatialite_extension_filepath="mod_spatialite"):
         self.filepath = exposure_filepath
@@ -341,8 +346,17 @@ class ExposureProvider:
         if exposure_filepath.endswith(".csv"):
             self.type = "csv"
             self.df = pd.read_csv(exposure_filepath)
-            required_cols = ["id", "lon", "lat", "taxonomy", "number",
-                             "structural", "night", "id_1", "occupancy"]
+            required_cols = [
+                "id",
+                "lon",
+                "lat",
+                "taxonomy",
+                "number",
+                "structural",
+                "night",
+                "id_1",
+                "occupancy",
+            ]
             missing = [c for c in required_cols if c not in self.df.columns]
             if missing:
                 raise ValueError(f"Exposure CSV is missing required columns: {missing}")
@@ -370,7 +384,7 @@ class ExposureProvider:
                     "structural": row["structural"],
                     "night": row["night"],
                     "lon": row["lon"],
-                    "lat": row["lat"]
+                    "lat": row["lat"],
                 }
         elif self.type == "db":
             # Query DB for assets, yield same dict
@@ -387,7 +401,7 @@ class ExposureProvider:
                     "structural": row[3],
                     "night": row[4],
                     "lon": row[5],
-                    "lat": row[6]
+                    "lat": row[6],
                 }
 
     def save_results(self, results_df, command, output_path=None):
@@ -399,10 +413,14 @@ class ExposureProvider:
             pass
 
 
-
-def compute_losses(exposure_provider, gm_field, fragility_model=None,
-                   vulnerability_model=None, command="buildingloss",
-                   consequence_model=None):
+def compute_losses(
+    exposure_provider,
+    gm_field,
+    fragility_model=None,
+    vulnerability_model=None,
+    command="buildingloss",
+    consequence_model=None,
+):
     """
     Compute losses for any exposure type via the provider interface.
     Returns a DataFrame for CSV or directly writes to DB.
@@ -414,7 +432,9 @@ def compute_losses(exposure_provider, gm_field, fragility_model=None,
         gm_values = gm_field.interpolate_at(asset["lon"], asset["lat"])
 
         if fragility_model:
-            prob_exceed, prob_occurrence, im_value, im_type = fragility_model(taxonomy_str, gm_values)
+            prob_exceed, prob_occurrence, im_value, im_type = fragility_model(
+                taxonomy_str, gm_values
+            )
             loss_ratio = None
             if consequence_model is not None:
                 loss_ratio = fragility_model.compute_loss_ratio_from_consequence(
@@ -431,21 +451,22 @@ def compute_losses(exposure_provider, gm_field, fragility_model=None,
         else:
             scaled_loss = loss_ratio
 
-        results.append({
-            "entity_id": asset["id"],
-            "taxonomy": taxonomy_str,
-            "loss": scaled_loss,
-            "im_type": im_type,
-            "im_value": im_value
-        })
+        results.append(
+            {
+                "entity_id": asset["id"],
+                "taxonomy": taxonomy_str,
+                "loss": scaled_loss,
+                "im_type": im_type,
+                "im_value": im_value,
+            }
+        )
 
     df_results = pd.DataFrame(results)
     exposure_provider.save_results(df_results, command)
     return df_results
 
 
-
- # @staticmethod
+# @staticmethod
 def read_mapping_file(filepath: str) -> dict[str, str]:
     """
     Reads a CSV mapping file that defines a row-wise mapping between two string columns.

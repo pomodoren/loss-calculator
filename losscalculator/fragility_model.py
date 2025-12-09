@@ -21,6 +21,7 @@ import re
 import xml.etree.ElementTree as ETree
 from pathlib import Path
 import logging
+from typing import Optional
 
 import numpy as np
 import pandas as pd

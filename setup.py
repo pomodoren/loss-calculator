@@ -56,5 +56,5 @@ setup(
             # "taxonomyfinder = utils.unmapped_taxonomy_string_finder:command_line_interface",
         ]
     },
-    python_requires=">=3.8",
+    python_requires=">=3.10",
 )
