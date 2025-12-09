@@ -1,4 +1,4 @@
- #!/usr/bin/env python3
+#!/usr/bin/env python3
 
 # Copyright (c) 2022-2025:
 #   Helmholtz-Zentrum Potsdam Deutsches GeoForschungsZentrum GFZ
@@ -24,7 +24,6 @@ import os
 import numpy as np
 import pandas as pd
 import sqlite3
-from contextlib import redirect_stdout
 from importlib.metadata import version
 import shutil
 from pathlib import Path
@@ -36,7 +35,7 @@ from losscalculator.vulnerability_model import VulnerabilityModel
 from losscalculator.ground_motion import GMField, get_full_gm_field
 from losscalculator.losslib import LossLib
 
- # Get the current logger
+# Get the current logger
 logger = logging.getLogger()
 
 
@@ -55,49 +54,57 @@ def input_monitor(args):
 
     # Validate command
     if arg_dict.get("command") not in ["buildingloss", "humanloss", "damage"]:
-        raise ValueError(f"""Command {arg_dict.get("command")} is unknown. Should be either of
-        `buildingloss`, `humanloss`, `damage`. Exiting.""")
+        raise ValueError(
+            f"""Command {arg_dict.get("command")} is unknown. Should be either of
+        `buildingloss`, `humanloss`, `damage`. Exiting."""
+        )
 
     # Does output filepath exist?
     output_filepath = arg_dict.get("output_filepath")
     if not output_filepath:
         raise ValueError(
-            f"""No output filepath provided. Please use the -o/--output-filepath option to
+            """No output filepath provided. Please use the -o/--output-filepath option to
             provide a filepath to write the computations results to; It should match the
             extension of the given exposure input."""
         )
     else:
         output_extension = os.path.splitext(output_filepath)[1]
-        exposure_extension =  os.path.splitext(arg_dict.get("exposure"))[1]
+        exposure_extension = os.path.splitext(arg_dict.get("exposure"))[1]
         if output_extension != exposure_extension:
             raise ValueError(
                 "The exposure model and the output should have matching filepath extension."
             )
         else:
-            # This makes sure one doesn't run multiple loss/damage assessments when using a CSV exposure file, as the CSV file becomes too large.
-            if exposure_extension == '.csv' and os.path.exists(output_filepath) and os.path.getsize(output_filepath) > 0:
-                raise ValueError(
-                    "The output filepath already exists and include information."
-                )
+            # This makes sure one doesn't run multiple loss/damage assessments when using a CSV
+            # exposure file, as the CSV file becomes too large.
+            if (
+                exposure_extension == ".csv"
+                and os.path.exists(output_filepath)
+                and os.path.getsize(output_filepath) > 0
+            ):
+                raise ValueError("The output filepath already exists and include information.")
 
     # Validate ground-motion field
     if not arg_dict.get("ground_motion_field"):
         raise ValueError(
-            f"""No ground-motion field provided. Please use the -g/--ground-motion-field option
+            """No ground-motion field provided. Please use the -g/--ground-motion-field option
             to provide a ground-motion field file in either CSV or HDF format."""
         )
     else:
-        if not arg_dict.get("ground_motion_field").lower().endswith(
-                (".csv", ".hdf", ".h5", ".hdf5")):
+        if (
+            not arg_dict.get("ground_motion_field")
+            .lower()
+            .endswith((".csv", ".hdf", ".h5", ".hdf5"))
+        ):
             raise ValueError(
-                f"""Ground-motion field (option -g/--ground-motion-field must be either a CSV 
+                """Ground-motion field (option -g/--ground-motion-field must be either a CSV
                 (.csv) or HDF (.hdf, .h5, .hdf5) file."""
             )
     # Validate exposure file
     exposure_filepath = arg_dict.get("exposure")
     if not exposure_filepath:
         raise ValueError(
-            f"""No exposure data provided. Please use the -e/--exposure option to provide an
+            """No exposure data provided. Please use the -e/--exposure option to provide an
             exposure file as either database or CSV format."""
         )
     if not exposure_filepath.endswith((".db", ".sqlite", ".csv")):
@@ -113,8 +120,10 @@ def input_monitor(args):
             "-r/--resistance-source option to provide either an XML file or a directory "
             "containing CSV functions."
         )
-    if not ((os.path.isfile(resistance_source) and resistance_source.endswith(".xml"))
-            or os.path.isdir(resistance_source)):
+    if not (
+        (os.path.isfile(resistance_source) and resistance_source.endswith(".xml"))
+        or os.path.isdir(resistance_source)
+    ):
         raise ValueError(
             f"Invalid vulnerability/fragility source: {resistance_source}. "
             "Expected either an XML file or a directory containing CSV files."
@@ -123,11 +132,10 @@ def input_monitor(args):
     # Validate consequence model; this is not a required input.
     if arg_dict.get("consequence_model"):
         if not arg_dict.get("consequence_model").endswith(".csv"):
-            raise ValueError(
-                "Only CSV format consequence models are supported."
-            )
+            raise ValueError("Only CSV format consequence models are supported.")
 
     return arg_dict
+
 
 def load_exposure_file(exposure_filepath, spatialite_extension_filepath="mod_spatialite"):
     """
@@ -139,8 +147,15 @@ def load_exposure_file(exposure_filepath, spatialite_extension_filepath="mod_spa
     if suffix == ".csv":
         exposure = pd.read_csv(exposure_filepath)
         REQUIRED_CSV_COLS = [
-            "id", "lon", "lat", "taxonomy", "number", "structural",
-            "night", "id_1", "occupancy"
+            "id",
+            "lon",
+            "lat",
+            "taxonomy",
+            "number",
+            "structural",
+            "night",
+            "id_1",
+            "occupancy",
         ]
         missing = [c for c in REQUIRED_CSV_COLS if c not in exposure.columns]
         if missing:
@@ -157,29 +172,35 @@ def load_exposure_file(exposure_filepath, spatialite_extension_filepath="mod_spa
 
     else:
         raise ValueError(
-            f"Unsupported exposure file type: {suffix}. Must be CSV or SpatiaLite DB (.sqlite/.db)."
+            f"""Unsupported exposure file type: {suffix}. Must be CSV or SpatiaLite DB
+            (.sqlite/.db)."""
         )
 
     return source_type, exposure
 
-def process_csv_exposure(exposure_df, fragility_model, vulnerability_model, consequence_model,
-                          gm_field, command):
+
+def process_csv_exposure(
+    exposure_df, fragility_model, vulnerability_model, consequence_model, gm_field, command
+):
     """
     Vectorized processing of CSV exposures.
     Returns pending inserts and aggregated losses.
     """
+    # limit exposure assets to the ground motion hull
+    filtered_exposure = GMField.filter_csv_exposure_to_gmf(exposure_df, gm_field)
+    filtered_exposure.to_csv("filtered_exposure.csv", index=False)
 
     pending_inserts = []
-    entity_data = exposure_df[["lon", "lat", "id"]].to_numpy()
+    entity_data = filtered_exposure[["lon", "lat", "id"]].to_numpy()
     full_gm_field = get_full_gm_field(gm_field, entity_data, method="linear")
     assets_gm_values = full_gm_field[:, 3:]
     # Find index of 'lat' column to insert after lon/lat
-    lat_idx = exposure_df.columns.get_loc("lat")
+    lat_idx = filtered_exposure.columns.get_loc("lat")
     # Insert ground motion values of all types into the exposure dataframe.
     for i, col in enumerate(gm_field.im_types):
-        exposure_df.insert(lat_idx + 1 + i, col, assets_gm_values[:, i])
-    command_col = {"humanloss":"night", "buildingloss":"structural", "damage":"number"}
-    for idx, row in exposure_df.iterrows():
+        filtered_exposure.insert(lat_idx + 1 + i, col, assets_gm_values[:, i])
+    command_col = {"humanloss": "night", "buildingloss": "structural", "damage": "number"}
+    for idx, row in filtered_exposure.iterrows():
         taxonomy = Taxonomy(row["taxonomy"]).get_standard_string()
         asset_gm_values = assets_gm_values[idx, :]
 
@@ -189,8 +210,9 @@ def process_csv_exposure(exposure_df, fragility_model, vulnerability_model, cons
             )
 
             # Construct the column headers for prob_of_occurrence
-            damage_state_cols = ["no_damage"] + [f"{state}_damage" for state in
-                                                 fragility_model.limit_states]
+            damage_state_cols = ["no_damage"] + [
+                f"{state}_damage" for state in fragility_model.limit_states
+            ]
 
             if consequence_model is not None:
                 loss_ratio = fragility_model.compute_loss_ratio_from_consequence(
@@ -203,8 +225,10 @@ def process_csv_exposure(exposure_df, fragility_model, vulnerability_model, cons
                     "im_type": im_type,
                     "im_value": im_value,
                     "loss_value": loss_ratio * row[command_col[f"{command}"]],
-                    **{col: val * row[command_col[f"{command}"]] for col, val in
-                       zip(damage_state_cols, prob_of_occurrence)}
+                    **{
+                        col: val * row[command_col[f"{command}"]]
+                        for col, val in zip(damage_state_cols, prob_of_occurrence)
+                    },
                 }
 
                 pending_inserts.append(row_dict_expanded)
@@ -216,8 +240,10 @@ def process_csv_exposure(exposure_df, fragility_model, vulnerability_model, cons
                     "command": command,
                     "im_type": im_type,
                     "im_value": im_value,
-                    **{col: val * row[command_col[f"{command}"]] for col, val in
-                       zip(damage_state_cols, prob_of_occurrence)}
+                    **{
+                        col: val * row[command_col[f"{command}"]]
+                        for col, val in zip(damage_state_cols, prob_of_occurrence)
+                    },
                 }
 
                 pending_inserts.append(row_dict_expanded)
@@ -230,15 +256,24 @@ def process_csv_exposure(exposure_df, fragility_model, vulnerability_model, cons
                 "command": command,
                 "im_type": im_type,
                 "im_value": im_value,
-                "loss_value": loss_ratio * row[command_col[f"{command}"]]
+                "loss_value": loss_ratio * row[command_col[f"{command}"]],
             }
             pending_inserts.append(row_dict_expanded)
 
     return pending_inserts
 
 
-def process_db_exposure(db, fragility_model, vulnerability_model, consequence_model,
-                        gm_field, command, assessment_source, hazard_source, interpolation_method):
+def process_db_exposure(
+    db,
+    fragility_model,
+    vulnerability_model,
+    consequence_model,
+    gm_field,
+    command,
+    assessment_source,
+    hazard_source,
+    interpolation_method,
+):
     """
     Processes DB exposures with batch inserts.
     """
@@ -263,7 +298,7 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
 
     logger.debug("Inserting info into the `HazardSource` table using `insert_hazard_source()`.")
 
-    hazard_name, hazard_type = hazard_source.split(',')
+    hazard_name, hazard_type = hazard_source.split(",")
     # Check if this exact hazard source already exists
     hazard_source_id = db.get_hazard_source_id(hazard_name)
     if hazard_source_id is None:
@@ -331,7 +366,7 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
     # intensity (for all desired types) asset experiences at its location. Query output example:
     # entity_id,	asset_count,	id,	taxonomy_string	night,	type1,	type2,	...
     # 9, 60, 4268, #/CR/LDUAL+CDH+LFC:13.0/HBET:1-3//COM////////, 0.0002467, 0.04317, 0.092, ...
-    sql_statement = f"""
+    sql_statement = """
          SELECT entity_id, asset_count, id, taxonomy_string, number, night, structural
          """
     for intensity_type_index in intensity_type_map:
@@ -343,7 +378,7 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
             ) AS type{intensity_type_map[intensity_type_index][0]}
             """
         sql_statement += sql_line
-    sql_statement += f"""
+    sql_statement += """
         FROM
         (
             SELECT Asset.entity_id, AssetCount.asset_count, Taxonomy.id,
@@ -381,14 +416,14 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
     else:
         probabilities_per_asset = None  # or skip entirely for vulnerability_model
     for (
-            entity_id,
-            number_of_assets,
-            taxonomy_id,
-            expanded_taxonomy,
-            number,
-            night,
-            structural,
-            *asset_gm_values,
+        entity_id,
+        number_of_assets,
+        taxonomy_id,
+        expanded_taxonomy,
+        number,
+        night,
+        structural,
+        *asset_gm_values,
     ) in asset_cursor.execute(sql_statement):
 
         taxonomy = Taxonomy(expanded_taxonomy)
@@ -399,16 +434,25 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
             continue
 
         if fragility_model:
-            prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(standard_taxonomy, asset_gm_values)
+            prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(
+                standard_taxonomy, asset_gm_values
+            )
+            # When the losses are computed using a consequence model, both damage and loss
+            # assessments are done; meaning there will be two `assessment_source`s in the
+            # database.
             if consequence_model is not None:
-                loss_ratio = fragility_model.compute_loss_ratio_from_consequence(standard_taxonomy, prob_of_exceed, consequence_model)
+                loss_ratio = fragility_model.compute_loss_ratio_from_consequence(
+                    standard_taxonomy, prob_of_exceed, consequence_model
+                )
 
             probabilities_per_asset += prob_of_occurrence * number
         elif vulnerability_model:
             # print(f"Entity {entity_id}, taxonomy {standard_taxonomy}")
             # print("GM values passed to model:", asset_gm_values)
 
-            loss_ratio, im_value, im_type = vulnerability_model(standard_taxonomy, asset_gm_values)
+            loss_ratio, im_value, im_type = vulnerability_model(
+                standard_taxonomy, asset_gm_values
+            )
 
         im_type_id = db.get_intensity_type_id(im_type)
 
@@ -417,10 +461,13 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
         elif command == "buildingloss":
             losses_per_asset.append(loss_ratio * structural)
 
-        existing = db.connection.execute("""
+        existing = db.connection.execute(
+            """
                             SELECT intensity_type_id FROM ImpactRatio
                             WHERE entity_id=? AND taxonomy_id=?
-                        """, (entity_id, taxonomy_id)).fetchall()
+                        """,
+            (entity_id, taxonomy_id),
+        ).fetchall()
         if existing and any(row[0] != im_type_id for row in existing):
             raise ValueError(
                 f"Conflict: entity {entity_id}, taxonomy {taxonomy_id} "
@@ -435,24 +482,25 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
         # Elif is not used here, because with a loss command and a --consequence-model, both the
         # damage and loss ratios need to be inserted.
         if vulnerability_model is not None or consequence_model is not None:
-            pending_inserts.append(
-                (command, entity_id, taxonomy_id, im_type_id, [loss_ratio])
-            )
+            pending_inserts.append((command, entity_id, taxonomy_id, im_type_id, [loss_ratio]))
         asset_count += 1
         if number_of_assets == asset_count:
             if fragility_model:
                 damage = np.atleast_1d(np.array(probabilities_per_asset).sum(axis=0))
-                db.insert_complete_damage_assessment(entity_id, assessment_source_id,
-                                                 damage, damage_states)
+                db.insert_complete_damage_assessment(
+                    entity_id, assessment_source_id, damage, damage_states
+                )
             if vulnerability_model is not None or consequence_model is not None:
                 # Aggregate the values for the entity
                 loss = np.array(losses_per_asset).sum(axis=0)
                 if command == "buildingloss":
-                    db.insert_complete_building_loss_assessment(entity_id,
-                                                                assessment_source_id, loss)
+                    db.insert_complete_building_loss_assessment(
+                        entity_id, assessment_source_id, loss
+                    )
                 elif command == "humanloss":
-                    db.insert_complete_human_loss_assessment(entity_id,
-                                                             assessment_source_id, loss)
+                    db.insert_complete_human_loss_assessment(
+                        entity_id, assessment_source_id, loss
+                    )
 
             # Reset values for next entity
             asset_count = 0
@@ -460,8 +508,9 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
             losses_per_asset = []
 
             if fragility_model is not None:
-                probabilities_per_asset = np.zeros(len(fragility_model.limit_states) + 1,
-                                                   dtype=float)
+                probabilities_per_asset = np.zeros(
+                    len(fragility_model.limit_states) + 1, dtype=float
+                )
 
             if entity_count % 1000 == 0:
                 logger.info(f"Entity {entity_count} computed at {datetime.datetime.now()}.")
@@ -473,6 +522,7 @@ def process_db_exposure(db, fragility_model, vulnerability_model, consequence_mo
 
     return pending_inserts, losses_per_asset
 
+
 def command_line_interface():
     parser = argparse.ArgumentParser(
         description="""This program computes damage/loss for a scenario earthquake, given a
@@ -480,7 +530,7 @@ def command_line_interface():
         exposure model representing the assets in the region of interest and
         vulnerability/fragility functions (XML file or a directory of CSV functions) that show
         the ratio of loss given an intensity measure level. In absence of a resistance model
-        (vulnerability/fragility) a human or building loss can be computed provided a CSV 
+        (vulnerability/fragility) a human or building loss can be computed provided a CSV
         consequence file."""
     )
     parser.add_argument(
@@ -528,9 +578,9 @@ def command_line_interface():
         type=str,
         default="Default",
         help="It is a string to name the specific event and its type, separated by comma. Best"
-             "if in the format of '{capital_country_name}_M{magnitude}_{year}."
-             "{month in two character format}.{day in two character format},earthquake'."
-             "For example: 'Turkey_M7.8_2023.02.06,earthquake'",
+        "if in the format of '{capital_country_name}_M{magnitude}_{year}."
+        "{month in two character format}.{day in two character format},earthquake'."
+        "For example: 'Turkey_M7.8_2023.02.06,earthquake'",
     )
     parser.add_argument(
         "-r",
@@ -538,7 +588,7 @@ def command_line_interface():
         required=False,
         type=str,
         help="""Filepath to a either a fragility or vulnerability source as either an XML file
-        or a folder containing CSV file functions."""
+        or a folder containing CSV file functions.""",
     )
     parser.add_argument(
         "-c",
@@ -546,7 +596,7 @@ def command_line_interface():
         required=False,
         type=str,
         help="""Filepath to the consequence file used to create the vulnerability model from
-        fragility model in order to perform a loss assessment."""
+        fragility model in order to perform a loss assessment.""",
     )
     parser.add_argument(
         "-m",
@@ -613,7 +663,7 @@ def command_line_interface():
         "--output-filepath",
         required=True,
         type=str,
-            help="Path the file that includes the loss/damage assessment results."
+        help="Path the file that includes the loss/damage assessment results.",
     )
     args = parser.parse_args()
 
@@ -649,13 +699,12 @@ def command_line_interface():
     logging.basicConfig(level=logging.DEBUG if command == "damage" else logging.INFO)
 
     if exposure_filepath.endswith((".db", ".sqlite")):
-        shutil.copy(
-            exposure_filepath,
-            output_filepath
-        )
+        shutil.copy(exposure_filepath, output_filepath)
         exposure_filepath = output_filepath
 
-    exposure_type, exposure_data = load_exposure_file(exposure_filepath, spatialite_extension_filepath)
+    exposure_type, exposure_data = load_exposure_file(
+        exposure_filepath, spatialite_extension_filepath
+    )
     consequence_model = pd.read_csv(consequence_model) if consequence_model else None
 
     if usgs_shakemap:
@@ -665,11 +714,10 @@ def command_line_interface():
     else:
         gm_field = GMField.load_openquake_gmf(gm_field_filepath)
 
-
     fragility_model = None
     vulnerability_model = None
 
-    if command == 'damage' or consequence_model is not None:
+    if command == "damage" or consequence_model is not None:
         if resistance_source.endswith(".xml"):
 
             fragility_model = FragilityModel.load_from_xml(
@@ -678,10 +726,6 @@ def command_line_interface():
                 intensity_type_map_filepath=intensity_type_map_filepath,
                 taxonomy_map_filepath=taxonomy_map_filepath,
             )
-            print('$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$444')
-            print(fragility_model.asset_category)
-            print(fragility_model.limit_states)
-            print(fragility_model.fragility_functions)
 
         else:
             fragility_model = FragilityModel.load_from_csv_dir(
@@ -697,39 +741,47 @@ def command_line_interface():
                 xml_filepath=resistance_source,
                 im_types=gm_field.im_types,
                 intensity_measure_map_filepath=intensity_type_map_filepath,
-                taxonomy_map_filepath=taxonomy_map_filepath
+                taxonomy_map_filepath=taxonomy_map_filepath,
             )
         else:
             vulnerability_model = VulnerabilityModel.load_from_csv_dir(
                 csv_dir=resistance_source,
                 im_types=gm_field.im_types,
                 intensity_measure_map_filepath=intensity_type_map_filepath,
-                taxonomy_map_filepath=taxonomy_map_filepath
+                taxonomy_map_filepath=taxonomy_map_filepath,
             )
 
-    #################################### DATABASE EXPOSURE #####################################
-    if exposure_type == "db" :
+    # Database Exposure
+    if exposure_type == "db":
         print("Exposure type:", exposure_type)
         loss_lib = LossLib(exposure_data.connection)
         loss_lib.create_tables()
-        pending_inserts, losses_per_asset = process_db_exposure(exposure_data,
-                                                                fragility_model,
-                                                                vulnerability_model,
-                                                                consequence_model, gm_field,
-                                                                command, assessment_source, hazard_source, interpolation_method)
+        pending_inserts, losses_per_asset = process_db_exposure(
+            exposure_data,
+            fragility_model,
+            vulnerability_model,
+            consequence_model,
+            gm_field,
+            command,
+            assessment_source,
+            hazard_source,
+            interpolation_method,
+        )
         loss_lib.bulk_insert_impact_ratios(pending_inserts)
         exposure_data.connection.commit()
         exposure_data.close()
 
-    #################################### CSV EXPOSURE ##########################################
+    # CSV Exposure
     else:
         print("Exposure type:", exposure_type)
-        pending_inserts = process_csv_exposure(exposure_data,
-                                                             fragility_model,
-                                                             vulnerability_model,
-                                                             consequence_model,
-                                                             gm_field,
-                                                             command)
+        pending_inserts = process_csv_exposure(
+            exposure_data,
+            fragility_model,
+            vulnerability_model,
+            consequence_model,
+            gm_field,
+            command,
+        )
         result_df = pd.DataFrame(pending_inserts)
 
         # Inputs used to be written at the top of the loss/damage CSV result file.
@@ -738,7 +790,7 @@ def command_line_interface():
             "hazard_source": hazard_source,
             "gm_field_file": gm_field_filepath,
             "exposure_file": exposure_filepath,
-            "resistance_source": resistance_source
+            "resistance_source": resistance_source,
         }
 
         with open(output_filepath, "w") as f:
@@ -749,8 +801,10 @@ def command_line_interface():
             # Write the DataFrame below the comments
             result_df.to_csv(f, index=False)
 
-    logger.info(f"""Execution time to compute {command}: {(datetime.datetime.now() - start_time)
-    }""")
+    logger.info(
+        f"""Execution time to compute {command}: {(datetime.datetime.now() - start_time)
+    }"""
+    )
 
 
 if __name__ == "__main__":
