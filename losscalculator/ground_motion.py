@@ -23,6 +23,8 @@ import numpy as np
 import h5py
 import re
 from scipy.interpolate import griddata
+from shapely.geometry import MultiPoint, Point
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +88,7 @@ class GMField:
 
         with open(in_filepath) as gmf:
             header = gmf.readline().strip().split(delimiter)
+            header = [h.replace("gmv_", "") for h in header]
             im_types = header[2:]
 
         data = np.loadtxt(in_filepath, delimiter=delimiter, skiprows=1)
@@ -243,6 +246,8 @@ class GMField:
         return np.exp(interpolated)
 
     @classmethod
+    # TODO: currently only from hdf Iacolleti's all SA periods can be interpolated. should make
+    #  sure from the csv the same interpolation can also run.
     def load_usgs_shakemap(cls, in_filepath: str, use_avg_sa: bool = False):
         """
         Loads a ground-motion field from a USGS ShakeMap (in HDF5 format) and computes spectral
@@ -319,13 +324,14 @@ class GMField:
         result_data = {
             "lon": lon_vals,
             "lat": lat_vals,
-            "gmv_PGA": np.exp(pga_mean.flatten(order="F")),
+            "PGA": np.exp(pga_mean.flatten(order="F")),
         }
 
         available_periods = sorted(shakemap_ln_sa_values_flat.keys())
 
         for target_period in target_periods:
             key = f"gmv_SA({target_period})"
+            key = f"SA({target_period})"
             ln_target_period = np.log(target_period)
 
             # All the interpolations and extrapolations are linear in log-log space.
@@ -466,6 +472,33 @@ class GMField:
         exposure_database.cursor.execute(sql_statement)
         entity_locations = np.array(exposure_database.cursor.fetchall())
         return entity_locations
+
+    @staticmethod
+    def filter_csv_exposure_to_gmf(exposure_df: pd.DataFrame, gm_field) -> pd.DataFrame:
+        """
+        Filters a pandas DataFrame of exposure points to only keep rows inside the GMField
+        convex hull.
+
+        Args:
+            exposure_df (pd.DataFrame):
+                DataFrame of exposure data with at least 'lon' and 'lat' columns.
+            gm_field (GMField):
+                Ground-motion field object containing .data[:,0] (longitude) and .data[:,1]
+                (latitude).
+
+        Returns:
+            pd.DataFrame:
+                Subset of exposure_df that falls inside the GMField convex hull, with the index
+                reset.
+        """
+        gm_points = MultiPoint([tuple(pt) for pt in gm_field.data[:, 0:2]])
+        gm_hull = gm_points.convex_hull
+        mask_inside = exposure_df.apply(
+            lambda row: gm_hull.covers(Point(row["lon"], row["lat"])), axis=1
+        )
+        # filtered_filepath = "filtered_exposure_func.csv"  # or any path you want
+        # exposure_df.to_csv(filtered_filepath, index=False)
+        return exposure_df[mask_inside].reset_index(drop=True)
 
 
 def get_full_gm_field(gm_field, entity_data, method="linear"):

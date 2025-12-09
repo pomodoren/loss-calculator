@@ -11,7 +11,7 @@ from obspy.io.quakeml.core import Unpickler, Pickler
 from exposurelib.database import SpatiaLiteExposure
 from pydantic import BaseModel
 
-from losscalculator.damage_calculator import damage_calculator
+# from losscalculator.damage_calculator import damage_calculator
 from losscalculator.shakemapservice import ShakemapiService
 
 logger = logging.getLogger(__name__)
@@ -559,20 +559,21 @@ async def run_scenario_from_quakeml(
             status_code=500,
             detail=f"Taxonomy map {scenario_config['taxonomy_map_filepath']} does not exist",
         )
-    try:
-        gm_field = shakemap_service.request_shakemap_data(event_quakeml)
-    except requests.exceptions.ConnectionError:
-        raise HTTPException(
-            status_code=500, detail="Loss calculator failed to connect to shakemap service"
-        )
+    # try:
+    #     gm_field = shakemap_service.request_shakemap_data(event_quakeml)
+    # except requests.exceptions.ConnectionError:
+    #     raise HTTPException(
+    #         status_code=500, detail="Loss calculator failed to connect to shakemap service"
+    #     )
 
-    intensity_map = None
-    damage_calculator(
-        intensity_measure_map_filepath=intensity_map,
-        gm_field=gm_field,
-        assessment_source=assessment_source,
-        **scenario_config,
-    )
+    # intensity_map = None
+    # This needs to be handeled.
+    # damage_calculator(
+    #     intensity_measure_map_filepath=intensity_map,
+    #     gm_field=gm_field,
+    #     assessment_source=assessment_source,
+    #     **scenario_config,
+    # )
     return {}
 
 
