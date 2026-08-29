@@ -1,20 +1,47 @@
-*.pyc
-*.log
-*.pkl
-*.egg-info
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
 Pipfile
 Pipfile.lock
 
-__pycache__
-.cache
+# --- Virtualenvs ---
+env/
+venv/
+.venv/
 
-build
-dist
-env
-venv
-.venv
-
-# PyCharm
-.idea
-
+# --- Build / distribution artifacts ---
+build/
+dist/
+# Written by setuptools_scm
 losscalculator/__version__.py
+
+# --- Tooling caches ---
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Editors / OS ---
+.idea/
+*.swp
+*.orig
+.DS_Store
+
+# --- Generated docs ---
+site/
+
+# --- Local API database credentials ---
+config.json
+
+# --- Andorra scenario data too large to track ---
+# The source exposure database and the bulky regenerated CSVs. The small tracked
+# reference artifacts under docs/examples/countries/*/outputs/
+# (ground_motion_mw*.csv, taxonomy_mapping.csv, asset_vulnerability.csv,
+# reference_summary.txt) are kept. Regenerate with `make run-andorra-risk`.
+docs/examples/countries/*/data/exposure.sqlite
+docs/examples/countries/*/outputs/exposure.csv
+docs/examples/countries/*/outputs/structural_loss_mw*.csv

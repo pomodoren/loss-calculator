@@ -2,7 +2,6 @@ import argparse
 import json
 import logging
 import os
-import requests
 
 from typing import Union, List
 from fastapi import FastAPI, Body, HTTPException, File
@@ -285,10 +284,8 @@ class LosscalculatorApi(FastAPI):
             "exposure_database_filepath"
         ]
         if not os.path.exists(exposure_database_filepath):
-            logger.debug(
-                f"Exposure database of scenario {name} does not exists.\n \
-                Filepath is {exposure_database_filepath}."
-            )
+            logger.debug(f"Exposure database of scenario {name} does not exists.\n \
+                Filepath is {exposure_database_filepath}.")
             return False
 
         return True
@@ -546,7 +543,6 @@ async def run_scenario_from_quakeml(
         raise HTTPException(status_code=500, detail=f"Scenario {scenario} not yet created")
 
     scenario_config = app.get_scenario_config(scenario)
-    shakemap_service = ShakemapiService()
 
     if not os.path.exists(scenario_config["fragility_source"]):
         raise HTTPException(
@@ -1097,7 +1093,7 @@ def command_line_interface():
 
     shakemap_service = ShakemapiService()
     gm_field = shakemap_service.request_shakemap_data(event_quakeml)
-    gm_field.save_to_csv(args.out_filename)
+    gm_field.save_to_csv(args.out_filepath)
 
 
 if __name__ == "__main__":

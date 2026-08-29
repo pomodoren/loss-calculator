@@ -50,7 +50,7 @@ for information on how to use the program input options.
 **`-e`, `--exposure=filepath`**  
 Defines the filepath to the database exposure model.  
 
-An exposure database can be created with the [preprocessor.py](../utils/preprocessor.py) using a CSV exposure model with the format given as the example below:  
+An exposure database can be created with `utils/preprocessor.py` using a CSV exposure model with the format given as the example below:
 
     "id","lon","lat","taxonomy","number","structural","night","occupancy","admin_name","admin_ID","tile_id"
     "GDE_Ind_65386",23.6317973417,38.063296952,"CR/LFINF+CDM/H:2",0.224973135611,401840.352396,0.0,"Ind","Aspropyrgos","GR_3515002","tile_1111111111"
@@ -156,8 +156,9 @@ In addition to the `import` command (which use is explained above), the `preproc
 
 ## Usage 
 
-To know further on how to import an input CSV exposure model file to a database, check out the [import preprocessor example](../examples/example_preprocessor/import).  
-To know further on how to export a database exposure model into CSV format, check out the [export preprocessor example](../examples/example_preprocessor/export).   
+To learn how to import an input CSV exposure model into a database, see
+`docs/examples/example_preprocessor/`.
+The same example also demonstrates exporting an exposure database to CSV.
 
 ## Program input parameters
 
@@ -242,7 +243,7 @@ uvicorn losscalculator.api:app
 
 ### API workflow
 
-All functions referenced in this section can be found in [examples/api-use/api-example.py](../examples/api-use/api-example.py).
+All functions referenced in this section can be found in `docs/examples/api-use/`.
 
 **Creating a first scenario**
 
@@ -270,4 +271,4 @@ that are visited).
 
 ### Running the API in a docker container
 
-The API can be hosted using the shipped [Dockerfile](../Dockerfile).
+The API can be hosted using the `Dockerfile` shipped at the repository root.

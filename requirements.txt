@@ -1,0 +1,3 @@
+# Install the project and all repository development tooling.
+-e .[tests,linters,docs]
+-r oxm-web/requirements.txt

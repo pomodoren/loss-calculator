@@ -30,10 +30,10 @@ from pathlib import Path
 
 from exposurelib.database import SpatiaLiteExposure
 from taxonomylib import Taxonomy
-from losscalculator.fragility_model import FragilityModel
-from losscalculator.vulnerability_model import VulnerabilityModel
-from losscalculator.ground_motion import GMField, get_full_gm_field
-from losscalculator.losslib import LossLib
+from losscalculator.core.fragility_model import FragilityModel
+from losscalculator.core.vulnerability_model import VulnerabilityModel
+from losscalculator.core.ground_motion import GMField, get_full_gm_field
+from losscalculator.core.losslib import LossLib
 
 # Get the current logger
 logger = logging.getLogger()
@@ -54,10 +54,8 @@ def input_monitor(args):
 
     # Validate command
     if arg_dict.get("command") not in ["buildingloss", "humanloss", "damage"]:
-        raise ValueError(
-            f"""Command {arg_dict.get("command")} is unknown. Should be either of
-        `buildingloss`, `humanloss`, `damage`. Exiting."""
-        )
+        raise ValueError(f"""Command {arg_dict.get("command")} is unknown. Should be either of
+        `buildingloss`, `humanloss`, `damage`. Exiting.""")
 
     # Does output filepath exist?
     output_filepath = arg_dict.get("output_filepath")
@@ -130,8 +128,8 @@ def input_monitor(args):
         )
 
     # Validate consequence model; this is not a required input.
-    if arg_dict.get("consequence_model"):
-        if not arg_dict.get("consequence_model").endswith(".csv"):
+    if arg_dict.get("consequence_file"):
+        if not arg_dict.get("consequence_file").endswith(".csv"):
             raise ValueError("Only CSV format consequence models are supported.")
 
     return arg_dict
@@ -188,7 +186,6 @@ def process_csv_exposure(
     """
     # limit exposure assets to the ground motion hull
     filtered_exposure = GMField.filter_csv_exposure_to_gmf(exposure_df, gm_field)
-    filtered_exposure.to_csv("filtered_exposure.csv", index=False)
 
     pending_inserts = []
     entity_data = filtered_exposure[["lon", "lat", "id"]].to_numpy()
@@ -284,7 +281,6 @@ def process_db_exposure(
     loss_ratio = []
     entity_count = 0
     asset_count = 0
-    allowed_entities = {35253}
 
     logger.debug(
         """Inserting info in the `AssessmentSource` table if it doesn't already exist, using
@@ -334,10 +330,8 @@ def process_db_exposure(
     )
 
     full_gm_field = get_full_gm_field(gm_field, entity_data, interpolation_method)
-    logger.debug(
-        """Going Through each line in the interpolated gm values and filling the
-        `HazardFieldNode` table with`insert_hazard_field_intensity()`."""
-    )
+    logger.debug("""Going Through each line in the interpolated gm values and filling the
+        `HazardFieldNode` table with`insert_hazard_field_intensity()`.""")
     for longitude, latitude, entity_id, *ground_motion_data in full_gm_field:
         hazard_field_node_id = db.insert_hazard_field_node(
             hazard_source_id,
@@ -430,9 +424,8 @@ def process_db_exposure(
         taxonomy.set_section("occupancy", "")
         standard_taxonomy = taxonomy.get_standard_string()
         taxonomy_updates.append((standard_taxonomy, taxonomy_id))
-        if entity_id not in allowed_entities:
-            continue
-
+        im_value = None
+        im_type = None
         if fragility_model:
             prob_of_exceed, prob_of_occurrence, im_value, im_type = fragility_model(
                 standard_taxonomy, asset_gm_values
@@ -801,10 +794,7 @@ def command_line_interface():
             # Write the DataFrame below the comments
             result_df.to_csv(f, index=False)
 
-    logger.info(
-        f"""Execution time to compute {command}: {(datetime.datetime.now() - start_time)
-    }"""
-    )
+    logger.info(f"Execution time to compute {command}: {datetime.datetime.now() - start_time}")
 
 
 if __name__ == "__main__":

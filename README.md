@@ -6,7 +6,9 @@ earthquakes, given a ground-motion field, a database exposure model representing
 region of interest and vulnerability/fragility functions.  
 Fragility functions model the probability of exceeding different damage states given an intensity measure level and are used in damage calculations.  
 Vulnerability functions model the ratio of loss given an intensity measure value.  
-For more information and input examples, please read the [manual](docs/manual.md).    
+For installation, concepts, runnable examples, and the detailed reference, read the
+[documentation](docs/index.md). Build the MkDocs site with `make docs` or preview it with
+`make docs-serve`.
 
 ## Prerequisites
 
@@ -26,7 +28,8 @@ Install the loss calculator:
 The `losscalculator` is able to compute fatalities, structural loss and damage for earthquakes 
 with the commands `humanloss`, `buildingloss` and `damage` respectively.  
 To run the program, please call:  
-For practical examples and detailed usage, please refer to the files in the [examples](examples) folder.
+For practical examples and detailed usage, see the
+[Exposure Playground](exposure-playground/README.md).
 To check the version, please execute: `losscalculator --version`
 
 ### Required Parameters

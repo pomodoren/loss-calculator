@@ -69,9 +69,9 @@ To overwrite an existing exposure model file.
 
 How to execute:
 ---------------
-Please check out `../examples/example_preprocessor/import/run_preprocessor_import.sh` and
-`../examples/example_preprocessor/import/run_preprocessor_export.sh` files for examples on
-how to run `import` and `export` commands of the `preprocessor`, respectively.
+Please check out `docs/examples/example_preprocessor/import/run_preprocessor_import.sh`
+and `docs/examples/example_preprocessor/export/run_preprocessor_export.sh` for examples
+on how to run the `import` and `export` commands of the `preprocessor`, respectively.
 """
 
 import logging
@@ -80,7 +80,6 @@ import os
 import argparse
 import sqlite3
 from exposurelib.database import SpatiaLiteExposure
-
 
 # Add a logger printing error, warning, info and debug messages to the screen
 logger = logging.getLogger()
@@ -205,4 +204,5 @@ def main():
         db.export_augmented_exposure_to_csv(export_filepath)
 
 
-main()
+if __name__ == "__main__":
+    main()

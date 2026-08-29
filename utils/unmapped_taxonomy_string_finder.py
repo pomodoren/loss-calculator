@@ -1,4 +1,4 @@
-#!/env/python
+#!/usr/bin/env python3
 import argparse
 import logging
 import sys
@@ -95,9 +95,9 @@ def command_line_interface():
         required=False,
         type=str,
         help="Filepath to write the unmapped taxonomy strings to. Unmapped taxonomy strings "
-             + "refer to the strings that exist in the exposure database, but not in the taxonomy "
-             + "mapping file; therefore they cannot be paired with any available vulnerability "
-             + "function. If not set, the strings will be printed to stdout."
+             + "refer to the strings that exist in the exposure database, but not in the "
+             + "taxonomy mapping file; therefore they cannot be paired with any available "
+             + "vulnerability function. If not set, the strings will be printed to stdout."
     )
     parser.add_argument(
         "-t",

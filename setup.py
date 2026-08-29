@@ -21,6 +21,7 @@ from setuptools import setup, find_packages
 
 tests_require = ["pytest"]
 linters_require = ["black", "pylint", "flake8", "pytest"]
+docs_require = ["mkdocs-material>=9.5,<10"]
 
 setup(
     name="losscalculator",
@@ -28,27 +29,32 @@ setup(
     + "scenario earthquakes",
     license="AGPLv3+",
     install_requires=[
-        "pandas~=1.4.1",
-        "numpy~=1.22",
-        "scipy~=1.8",
-        "shapely~=1.8",
-        "pyproj~=3.3",
-        "pygeotile~=1.0",
-        "geopandas~=0.10",
-        "fiona<=1.8.21",
-        "fastapi~=0.70",
-        "requests~=2.30",
-        "uvicorn~=0.15",
-        "obspy~=1.3",
-        "geopy~=2.2.0",
-        "aiohttp~=3.9.1",
-        "python-multipart~=0.0.5",
-        "h5py~=3.8.0",
-        "exposurelib>=2.3.0,<25.1",
-        "taxonomylib>=1.1.7",
-        "httpx~=0.24",
+        "pandas>=2.1,<3",
+        "numpy>=1.26,<3",
+        "scipy>=1.11,<2",
+        "shapely>=2,<3",
+        "pyproj>=3.6,<4",
+        "pygeotile>=1,<2",
+        "geopandas>=0.14,<2",
+        "fiona>=1.9,<2",
+        "fastapi>=0.110,<1",
+        "requests>=2.31,<3",
+        "uvicorn>=0.27,<1",
+        "obspy>=1.4,<2",
+        "geopy>=2.4,<3",
+        "aiohttp>=3.9,<4",
+        "python-multipart>=0.0.9,<1",
+        "h5py>=3.10,<4",
+        "exposurelib>=2.3,<26",
+        "databaselib>=24.7,<25",
+        "taxonomylib>=1.1.7,<26",
+        "httpx>=0.27,<1",
     ],
-    extras_require={"tests": tests_require, "linters": linters_require},
+    extras_require={
+        "tests": tests_require,
+        "linters": linters_require,
+        "docs": docs_require,
+    },
     packages=find_packages(),
     entry_points={
         "console_scripts": [
