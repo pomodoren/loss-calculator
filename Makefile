@@ -4,6 +4,7 @@ LENGTH := 96
 PYTHON ?= python3
 LOSS_CALCULATOR ?= $(PYTHON) main.py
 MKDOCS ?= $(PYTHON) -m mkdocs
+OPENQUAKE ?= .venv-openquake/bin/oq
 
 EXAMPLE_DIR := docs/examples/example_tile/damage_calculation
 EXPOSURE ?= docs/examples/example_tile/preprocessing/reference_exposure_tile.db
@@ -24,7 +25,12 @@ ANDORRA_IMPORT_MW ?= 7
 
 .PHONY: check check-code check-data-sources test format run example-andorra \
 	run-andorra-risk scenario-registry andorra-release import-andorra-risk \
-	web-serve docs docs-serve clean-example
+	plot-andorra-sources scenario-report openquake-check andorra-openquake-hazard \
+	earthquake-prepare earthquake-generate earthquake-validate-plots andorra-reproduce \
+	andorra-fault-scenario andorra-workshop-plots web-serve docs docs-serve clean-example
+
+SCENARIO_DIAGNOSTICS ?= build/scenario-diagnostics
+SCENARIO_NOTEBOOK := docs/examples/scenario_exploration/scenario_exploration.ipynb
 
 check: check-code test check-data-sources
 
@@ -43,6 +49,82 @@ check-data-sources:
 		--ground-motion "$(GROUND_MOTION)" \
 		--resistance "$(RESISTANCE)" \
 		--taxonomy-map "$(TAXONOMY_MAP)"
+
+# Exploratory graphs comparing the Andorra scenario's exposure, vulnerability and
+# ground-motion inputs. Run before run-andorra-risk; writes PNGs, changes nothing.
+plot-andorra-sources:
+	$(PYTHON) utils/plot_scenario_sources.py \
+		--exposure "$(ANDORRA_OUTPUTS)/exposure.csv" \
+		--ground-motion "$(ANDORRA_OUTPUTS)/ground_motion_mw6.csv" \
+		--ground-motion "$(ANDORRA_OUTPUTS)/ground_motion_mw7.csv" \
+		--ground-motion "$(ANDORRA_OUTPUTS)/ground_motion_mw8.csv" \
+		--vulnerability "$(COUNTRIES_DIR)/andorra/data/vulnerability_structural.xml" \
+		--taxonomy-map "$(ANDORRA_OUTPUTS)/taxonomy_mapping.csv" \
+		--runs-csv "$(COUNTRIES_DIR)/registry/runs.csv" \
+		--out "$(SCENARIO_DIAGNOSTICS)"
+
+# Run the scenario-exploration notebook headless and export a shareable HTML
+# report (narrative + diagnostic panels + Leaflet map + findings table). With no
+# overrides it profiles the Andorra scenario already on disk.
+scenario-report:
+	$(PYTHON) -m ipykernel install --user --name python3 >/dev/null 2>&1 || true
+	$(PYTHON) utils/run_scenario_report.py $(SCENARIO_REPORT_ARGS)
+
+# OpenQuake is deliberately isolated from the calculator environment because it
+# pins its own NumPy/GDAL stack. This verifies both the executable and GSIM registry.
+openquake-check:
+	test -x "$(OPENQUAKE)"
+	MPLCONFIGDIR=/tmp/openquake-mpl "$(OPENQUAKE)" --version
+	MPLCONFIGDIR=/tmp/openquake-mpl "$(OPENQUAKE)" info gsims >/dev/null
+
+earthquake-prepare:
+	$(PYTHON) earthquake-gen/generate.py all
+
+earthquake-generate: openquake-check
+	$(PYTHON) earthquake-gen/run.py all --oq "$(OPENQUAKE)"
+
+earthquake-validate-plots:
+	MPLCONFIGDIR=/tmp/earthquake-gen-mpl $(PYTHON) earthquake-gen/plot_validation.py \
+		--input earthquake-gen/outputs \
+		--output docs/earthquake-gen/images
+
+andorra-workshop-plots:
+	MPLCONFIGDIR=/tmp/earthquake-gen-mpl $(PYTHON) earthquake-gen/plot_andorra_workshop.py \
+		--ground-motion earthquake-gen/outputs/andorra/ground_motion_fault-mw7.csv \
+		--loss build/andorra-fault-mw7-loss.csv \
+		--rupture earthquake-gen/scenarios/andorra/rupture_fault-mw7.xml \
+		--output docs/earthquake-gen/images
+
+# Run only Andorra's mapped-fault Mw 7 case, validate its inputs, calculate
+# asset-level structural loss, and refresh the workshop figures.
+andorra-fault-scenario: openquake-check
+	$(PYTHON) earthquake-gen/run.py andorra --event fault-mw7 --oq "$(OPENQUAKE)"
+	$(PYTHON) utils/check_data_sources.py \
+		--exposure "$(ANDORRA_OUTPUTS)/exposure.csv" \
+		--ground-motion earthquake-gen/outputs/andorra/ground_motion_fault-mw7.csv \
+		--resistance "$(COUNTRIES_DIR)/andorra/data/vulnerability_structural.xml" \
+		--taxonomy-map "$(ANDORRA_OUTPUTS)/taxonomy_mapping.csv"
+	mkdir -p build
+	$(LOSS_CALCULATOR) buildingloss \
+		--exposure "$(ANDORRA_OUTPUTS)/exposure.csv" \
+		--ground-motion-field earthquake-gen/outputs/andorra/ground_motion_fault-mw7.csv \
+		--resistance-source "$(COUNTRIES_DIR)/andorra/data/vulnerability_structural.xml" \
+		--taxonomy-map "$(ANDORRA_OUTPUTS)/taxonomy_mapping.csv" \
+		--output-filepath build/andorra-fault-mw7-loss.csv \
+		--assessment-type andorra_fault_mw7_openquake \
+		--hazard-source AND_fault_mw7_openquake,earthquake
+	$(MAKE) andorra-workshop-plots
+
+andorra-openquake-hazard: openquake-check
+	$(PYTHON) earthquake-gen/run.py andorra --oq "$(OPENQUAKE)"
+	cp earthquake-gen/outputs/andorra/ground_motion_mw6.csv \
+		earthquake-gen/outputs/andorra/ground_motion_mw6.metadata.json "$(ANDORRA_OUTPUTS)"
+	cp earthquake-gen/outputs/andorra/ground_motion_mw7.csv \
+		earthquake-gen/outputs/andorra/ground_motion_mw7.metadata.json "$(ANDORRA_OUTPUTS)"
+	cp earthquake-gen/outputs/andorra/ground_motion_mw8.csv \
+		earthquake-gen/outputs/andorra/ground_motion_mw8.metadata.json "$(ANDORRA_OUTPUTS)"
+
+andorra-reproduce: check-data-sources andorra-openquake-hazard run-andorra-risk scenario-report
 
 run: check-data-sources
 	mkdir -p "$(dir $(OUTPUT))"

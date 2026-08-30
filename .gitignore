@@ -10,6 +10,10 @@ Pipfile.lock
 env/
 venv/
 .venv/
+.venv-openquake/
+.openquake/
+earthquake-gen/outputs/
+earthquake-gen/scenarios/*/exports/
 
 # --- Build / distribution artifacts ---
 build/
@@ -33,6 +37,11 @@ htmlcov/
 
 # --- Generated docs ---
 site/
+
+# --- Scenario exploration report (regenerate with `make scenario-report`) ---
+docs/examples/scenario_exploration/_panels/
+docs/examples/scenario_exploration/*.html
+docs/examples/scenario_exploration/*.executed.ipynb
 
 # --- Local API database credentials ---
 config.json

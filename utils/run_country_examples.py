@@ -115,6 +115,9 @@ def _registry_rows(
     run_rows, result_rows = [], []
     for magnitude, metrics in metrics_by_magnitude:
         tag = mw_tag(magnitude)
+        ground_motion = outputs / f"ground_motion_{tag}.csv"
+        is_openquake = ground_motion.with_suffix(".metadata.json").is_file()
+        hazard_kind = "openquake" if is_openquake else "synthetic"
         identifier = scenario_registry.run_id(slug, magnitude)
         run_rows.append(
             {
@@ -129,13 +132,11 @@ def _registry_rows(
                 "epicenter_lat": f"{epicenter[1]:.6f}",
                 "epicenter_basis": epicenter_basis,
                 "interpolation": "linear",
-                "assessment_source": f"{slug.replace('-', '_')}_{tag}_synthetic",
-                "hazard_source": f"{country.iso3}_M{magnitude:g}_synthetic,earthquake",
+                "assessment_source": f"{slug.replace('-', '_')}_{tag}_{hazard_kind}",
+                "hazard_source": f"{country.iso3}_M{magnitude:g}_{hazard_kind},earthquake",
                 "calculator_version": CALCULATOR_VERSION,
                 "exposure_input": scenario_registry.rel_path(outputs / "exposure.csv"),
-                "ground_motion_input": scenario_registry.rel_path(
-                    outputs / f"ground_motion_{tag}.csv"
-                ),
+                "ground_motion_input": scenario_registry.rel_path(ground_motion),
                 "vulnerability_input": scenario_registry.rel_path(vulnerability),
                 "taxonomy_map_input": scenario_registry.rel_path(
                     outputs / "taxonomy_mapping.csv"
@@ -147,7 +148,8 @@ def _registry_rows(
                     outputs / f"structural_loss_{tag}.csv"
                 ),
                 "summary_output": scenario_registry.rel_path(summary_path),
-                "notes": country.note,
+                "notes": country.note
+                + ("; OpenQuake 3.26.2 KothaEtAl2020Site median field" if is_openquake else ""),
             }
         )
         result_rows.append(
@@ -191,6 +193,12 @@ def _run_pipeline(slug, country, outputs, database, vulnerability):
             "--epicenter-lat",
             country.epicenter[1],
         ]
+    openquake_hazard = all(
+        (outputs / f"ground_motion_{mw_tag(magnitude)}.metadata.json").is_file()
+        for magnitude in MAGNITUDES
+    )
+    if openquake_hazard:
+        prepare.append("--skip-ground-motion")
     run(prepare)
 
     metrics_by_magnitude = []
@@ -198,6 +206,7 @@ def _run_pipeline(slug, country, outputs, database, vulnerability):
         tag = mw_tag(magnitude)
         ground_motion = outputs / f"ground_motion_{tag}.csv"
         result = outputs / f"structural_loss_{tag}.csv"
+        hazard_kind = "openquake" if openquake_hazard else "synthetic"
 
         run(
             [
@@ -231,9 +240,9 @@ def _run_pipeline(slug, country, outputs, database, vulnerability):
                 "-o",
                 result,
                 "-S",
-                f"{slug.replace('-', '_')}_{tag}_synthetic",
+                f"{slug.replace('-', '_')}_{tag}_{hazard_kind}",
                 "-z",
-                f"{country.iso3}_M{magnitude:g}_synthetic,earthquake",
+                f"{country.iso3}_M{magnitude:g}_{hazard_kind},earthquake",
             ]
         )
         metrics_by_magnitude.append(
@@ -285,11 +294,23 @@ def run_country(slug: str, from_existing: bool = False) -> None:
             return
     else:
         metrics_by_magnitude = _run_pipeline(slug, country, outputs, database, vulnerability)
-        title = f"{country.name} synthetic structural-loss scenarios"
+        openquake_hazard = all(
+            (outputs / f"ground_motion_{mw_tag(magnitude)}.metadata.json").is_file()
+            for magnitude in MAGNITUDES
+        )
+        hazard_label = "OpenQuake" if openquake_hazard else "synthetic"
+        note = (
+            "OpenQuake 3.26.2 KothaEtAl2020Site median scenario fields; "
+            "illustrative, not calibrated."
+            if openquake_hazard
+            else None
+        )
+        title = f"{country.name} {hazard_label} structural-loss scenarios"
         summary_path.write_text(
             summarize_country_loss.combined_report_from_metrics(
                 title,
                 ((f"Mw {magnitude:g}", metrics) for magnitude, metrics in metrics_by_magnitude),
+                note=note,
             ),
             encoding="utf-8",
         )

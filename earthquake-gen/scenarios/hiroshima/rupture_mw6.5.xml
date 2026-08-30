@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<nrml xmlns:gml="http://www.opengis.net/gml"
+      xmlns="http://openquake.org/xmlns/nrml/0.5">
+  <simpleFaultRupture>
+    <magnitude>6.5</magnitude>
+    <rake>0</rake>
+    <hypocenter lat="34.3853" lon="132.4553" depth="13.5"/>
+    <simpleFaultGeometry>
+      <gml:LineString><gml:posList>
+        132.555486 34.385300
+        132.355114 34.385300
+      </gml:posList></gml:LineString>
+      <dip>90</dip>
+      <upperSeismoDepth>2</upperSeismoDepth>
+      <lowerSeismoDepth>25</lowerSeismoDepth>
+    </simpleFaultGeometry>
+  </simpleFaultRupture>
+</nrml>

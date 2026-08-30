@@ -19,6 +19,7 @@ cache:
 stages:
   - tests
   - release
+  - deploy
 
 linters:
   <<: *test-before-script
@@ -35,6 +36,20 @@ tests:
   script:
     - pip3 install .[tests]
     - pytest tests
+
+pages:
+  <<: *test-before-script
+
+  stage: deploy
+  interruptible: true
+  script:
+    - pip3 install "mkdocs-material>=9.5,<10"
+    - mkdocs build --strict --site-dir public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 build:
   stage: release

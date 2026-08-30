@@ -196,3 +196,9 @@ def test_reference_summaries_on_disk_parse(country_reference_summary):
     for metrics in parsed.values():
         assert metrics["entity_function_results"] > 0
         assert 0 < metrics["portfolio_loss_ratio"] <= 1
+
+
+def test_andorra_reference_summary_records_openquake_provenance(country_reference_summary):
+    first_two = country_reference_summary.read_text().splitlines()[:2]
+    assert "OpenQuake" in first_two[0]
+    assert "KothaEtAl2020Site" in first_two[1]

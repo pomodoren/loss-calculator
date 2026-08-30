@@ -1,1 +1,9 @@
 -e ..
+
+# For utils/plot_scenario_sources.py and the scenario-exploration notebook/report.
+matplotlib
+folium
+nbformat
+nbclient
+nbconvert
+ipykernel

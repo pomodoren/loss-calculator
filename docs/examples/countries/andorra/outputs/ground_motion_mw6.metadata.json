@@ -1,0 +1,17 @@
+{
+  "hazard": {
+    "engine": "OpenQuake Engine",
+    "description": "Scenario ground-motion field exported by OpenQuake",
+    "gmf_export": "earthquake-gen/scenarios/andorra/exports/mw6/gmf-data_8.csv",
+    "site_mesh_export": "earthquake-gen/scenarios/andorra/exports/mw6/sitemesh_8.csv",
+    "event_id": "0",
+    "realization": null,
+    "intensity_measure_types": [
+      "PGA",
+      "SA(0.3)",
+      "SA(0.6)",
+      "SA(1.0)"
+    ],
+    "site_count": 81
+  }
+}

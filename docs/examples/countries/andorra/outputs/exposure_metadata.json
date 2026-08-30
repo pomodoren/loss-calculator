@@ -1,0 +1,13 @@
+{
+  "dataset_description": "Andorra exposure-share model aggregated to entity/vulnerability-function rows; values derive from CST and people from OPN night occupancy.",
+  "currency": "(currency and valuation basis unspecified)",
+  "reference_population": 87486,
+  "reference_population_label": "Andorra estimated resident population, 28 February 2025",
+  "reference_population_date": "2025-02-28",
+  "reference_population_url": "https://sig.govern.ad/SIGDDE.Public/Files/Documents/Notes_premsa_noticies/A001_20250313_A.pdf",
+  "notes": [
+    "Structural value is sum(number multiplied by asset CST); it is not independently appraised replacement cost.",
+    "Night population is sum(number multiplied by asset OPN); it is a model allocation, not a census count.",
+    "The population discrepancy must be reviewed, not automatically rescaled."
+  ]
+}

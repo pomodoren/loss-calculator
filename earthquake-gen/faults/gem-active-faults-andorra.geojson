@@ -1,0 +1,34 @@
+{
+  "type": "FeatureCollection",
+  "name": "GEM GAF-DB subset for the Andorra workshop",
+  "source": "https://github.com/GEMScienceTools/gem-global-active-faults",
+  "license": "CC-BY-SA-4.0",
+  "retrieved": "2026-08-30",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "average_dip": "(60.0,50,70)",
+        "average_rake": "(-70,-80,-60)",
+        "catalog_id": "EUR_FRCS007",
+        "catalog_name": "SHARE",
+        "lower_seis_depth": "(15.0,,)",
+        "net_slip_rate": "(0.1,0.01,0.1)",
+        "slip_type": "Normal",
+        "upper_seis_depth": "(1.0,,)"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [1.637902, 42.328145], [1.704114, 42.326732], [1.770325, 42.325318],
+          [1.812759, 42.329497], [1.858062, 42.348121], [1.910615, 42.380625],
+          [1.932165, 42.394230], [2.005714, 42.417468], [2.041854, 42.443473],
+          [2.093612, 42.463770], [2.145370, 42.484066], [2.231683, 42.510705],
+          [2.274172, 42.531646], [2.325014, 42.555631], [2.379921, 42.582703],
+          [2.431718, 42.596879], [2.481835, 42.614127], [2.546878, 42.641592],
+          [2.595276, 42.657754]
+        ]
+      }
+    }
+  ]
+}

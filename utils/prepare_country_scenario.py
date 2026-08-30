@@ -190,6 +190,13 @@ def prepare(args):
         writer.writerow(["taxonomy", "conversion"])
         writer.writerows((standard_taxonomy(item), item) for item in used_functions)
 
+    if args.skip_ground_motion:
+        print(
+            f"Prepared {args.iso3}: {len(rows):,} entity/function rows, "
+            f"{len(function_by_asset)} assets; preserved externally generated ground motion"
+        )
+        return
+
     lons, lats = [key[1] for key in rows], [key[2] for key in rows]
     bounds = min(lons) - 0.04, min(lats) - 0.04, max(lons) + 0.04, max(lats) + 0.04
     epicenter = (
@@ -214,9 +221,7 @@ def prepare(args):
                 ["lon", "lat", "gmv_PGA", "gmv_SA(0.3)", "gmv_SA(0.6)", "gmv_SA(1.0)"]
             )
             for lon, lat in grid:
-                writer.writerow(
-                    [lon, lat, *scenario_motion(lon, lat, epicenter, magnitude)]
-                )
+                writer.writerow([lon, lat, *scenario_motion(lon, lat, epicenter, magnitude)])
     magnitudes = ", ".join(f"Mw {m:g}" for m in args.magnitude)
     print(
         f"Prepared {args.iso3}: {len(rows):,} entity/function rows, "
@@ -239,6 +244,11 @@ def main():
     )
     parser.add_argument("--epicenter-lon", type=float)
     parser.add_argument("--epicenter-lat", type=float)
+    parser.add_argument(
+        "--skip-ground-motion",
+        action="store_true",
+        help="write exposure/mappings but preserve externally generated hazard files",
+    )
     args = parser.parse_args()
     if (args.epicenter_lon is None) != (args.epicenter_lat is None):
         parser.error("epicenter longitude and latitude must be supplied together")

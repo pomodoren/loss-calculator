@@ -1,8 +1,8 @@
 # Andorra structural-loss scenario
 
-This example runs synthetic Mw 6.0, 7.0 and 8.0 earthquakes centered near Andorra
-la Vella on the Andorra exposure extent and uses GEM's country-specific Andorra
-structural vulnerability model.
+This example runs illustrative OpenQuake Mw 6.0, 7.0 and 8.0 scenarios centred near Andorra
+la Vella on the Andorra exposure extent and uses GEM's country-specific Andorra structural
+vulnerability model.
 
 ```bash
 . .venv/bin/activate
@@ -14,11 +14,11 @@ value of 788,571,584.22:
 
 | Scenario | Scenario structural loss | Portfolio loss ratio |
 | --- | --- | --- |
-| Mw 6.0 | 73,393,837.59 | 9.3072% |
-| Mw 7.0 | 117,705,926.57 | 14.9265% |
-| Mw 8.0 | 129,909,655.68 | 16.4740% |
+| Mw 6.0 | 2,645,566.31 | 0.3355% |
+| Mw 7.0 | 14,988,872.88 | 1.9008% |
+| Mw 8.0 | 80,568,699.26 | 10.2170% |
 
-These are illustrative synthetic scenarios, not calibrated loss estimates.
+These are illustrative OpenQuake scenarios, not calibrated loss estimates.
 
 Vulnerability source: [GEM Global Vulnerability Model — Andorra](https://github.com/gem/global_vulnerability_model/tree/main/Europe/Andorra),
 CC BY-NC-SA 4.0. The bundled copy and its provenance are under
@@ -32,9 +32,8 @@ magnitudes:
 1. **Prepare** — `utils/prepare_country_scenario.py` reads `data/exposure.sqlite`
    and writes the calculator inputs to `outputs/`: `exposure.csv` (one row per
    entity/function), `taxonomy_mapping.csv` and `asset_vulnerability.csv` (the
-   scored GEM-archetype mapping), and one deterministic synthetic
-   `ground_motion_mw<m>.csv` per magnitude (a 9×9 PGA/SA grid decaying from the
-   epicentre — not a calibrated GMPE).
+   scored GEM-archetype mapping). The current ground-motion files are converted OpenQuake median
+   GMFs; the full reproduction command regenerates them first.
 2. **Validate** — `utils/check_data_sources.py` checks the file types, CSV
    headers and exposure schema before each run.
 3. **Compute** — `main.py buildingloss` runs once per magnitude and writes
@@ -73,18 +72,23 @@ make example-andorra
 That opens the database read-only, runs SQLite's integrity check, identifies the
 schema and prints entity/asset/taxonomy counts without modifying anything.
 
+The generated calculator exposure contains 7,406 modelled buildings, a structural value of
+788,571,584.22 in an unspecified currency/valuation basis, and 36,872 people allocated inside at
+night. The dated comparison in `outputs/exposure_metadata.json` is Andorra's official estimated
+resident population of 87,486 on 28 February 2025. The exposure is therefore 50,614 people lower
+(-57.9%). This is a discrepancy to investigate—not a correction factor: OPN may represent a
+different vintage, coverage, occupancy concept, or allocation method than the resident estimate.
+
 ## Scenario assumptions
 
 This is a reproducible teaching scenario, not a hazard forecast or calibrated
 engineering study (`utils/prepare_country_scenario.py` → `buildingloss` →
 `utils/summarize_country_loss.py`):
 
-- The events are synthetic Mw 6.0 / 7.0 / 8.0 earthquakes centered at
-  (1.5218, 42.5078), Andorra la Vella, with an assumed 8 km effective depth.
-- PGA and spectral acceleration come from a deterministic distance-decay function
-  in `utils/prepare_country_scenario.py`, not a peer-reviewed ground-motion model.
-  The per-type caps mean that on a small exposure extent the Mw 7 and Mw 8 fields
-  can saturate to nearly the same values.
+- The events are hypothetical Mw 6.0 / 7.0 / 8.0 reverse ruptures centred at Andorra la Vella.
+- PGA and spectral acceleration are OpenQuake 3.26.2 median fields using
+  `KothaEtAl2020Site`, uniform inferred Vs30 760 m/s and the assumptions documented under
+  `earthquake-gen/scenarios/andorra/`. Mw 8 is a stress test, not a validated local rupture.
 - Structural value is the exposure database's `CST` attribute times the
   entity-asset count.
 - The exposure-share taxonomy omits some attributes the vulnerability model
@@ -102,12 +106,16 @@ planning, insurance pricing, or financial decisions.
 
 A decision-grade Andorra loss calculation should replace or review:
 
-1. the synthetic field with a ShakeMap, physics-based scenario, or a suitable
-   GMPE and site model;
+1. the illustrative uniform-site OpenQuake field with a locally reviewed rupture,
+   GMPE logic tree and measured or inferred spatial site model;
 2. the scored archetype mapping with one validated for this exact exposure
    release;
 3. the interpretation and currency basis of `CST`;
 4. model and exposure-inventory uncertainty.
+
+The preferred hazard path is an OpenQuake `scenario` calculation. Export `gmf_data` and
+`sitemesh`, then use `earthquake-gen/import_gmf.py` to select one event/realization and produce
+the calculator CSV plus provenance sidecar. See the scenario-exploration README for the command.
 
 The [tile example](../../example_tile/index.md) ships four mutually compatible
 calculation inputs and remains the complete loss-calculation demonstration.

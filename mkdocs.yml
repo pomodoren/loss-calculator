@@ -37,9 +37,21 @@ nav:
           - Hazard: theory/hazard.md
           - Risk: theory/risk.md
           - Reference manual: manual.md
+  - Hazard Gen:
+      - Earthquake Gen:
+        - Overview: earthquake-gen/index.md
+        - Theory: earthquake-gen/theory.md
+        - Configure scenarios: earthquake-gen/configuration.md
+        - Generate and use fields: earthquake-gen/workflow.md
+        - Validate a scenario: earthquake-gen/validation.md
+        - Andorra building workshop: earthquake-gen/andorra-workshop.md
+      - Flood Gen:
+          - Deferred flood-risk plan: floods.md
   - Examples:
       - Overview: examples/index.md
-      - Andorra scenario: examples/countries/andorra/index.md
+      - Andorra scenario:
+          - Overview: examples/countries/andorra/index.md
+          - Reproduce the processing chain: examples/countries/andorra/reproduction.md
       - Baseline:
         - Tile damage calculation: examples/example_tile/index.md
         - Exposure preprocessor: examples/example_preprocessor/index.md
@@ -68,3 +80,9 @@ markdown_extensions:
   - attr_list
   - def_list
   - tables
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

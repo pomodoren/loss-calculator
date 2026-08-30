@@ -1,0 +1,47 @@
+{
+  "andorra": {
+    "name": "Andorra", "center": [1.5218, 42.5078],
+    "bounds": [1.3862955714287297, 42.39328425000001, 1.7742427794930304, 42.685745849999996],
+    "grid": [9, 9], "gsim": "KothaEtAl2020Site", "vs30": 760,
+    "rupture_scaling": "reverse",
+    "fault": {
+      "file": "faults/gem-active-faults-andorra.geojson",
+      "id_property": "catalog_id",
+      "id": "EUR_FRCS007"
+    },
+    "events": [
+      {"id": "mw6", "magnitude": 6.0, "rake": 90, "dip": 45},
+      {"id": "mw7", "magnitude": 7.0, "rake": 90, "dip": 45},
+      {"id": "mw8", "magnitude": 8.0, "rake": 90, "dip": 45},
+      {"id": "fault-mw7", "magnitude": 7.0, "use_fault": true,
+       "rupture_scaling": "generic"}
+    ]
+  },
+  "durres": {
+    "name": "Durrës", "center": [19.445, 41.381],
+    "bounds": [19.20, 41.15, 19.75, 41.55],
+    "grid": [9, 9], "gsim": "KothaEtAl2020Site", "vs30": 760,
+    "rupture_scaling": "reverse",
+    "events": [{"id": "mw6.4", "magnitude": 6.4, "rake": 90, "dip": 45}]
+  },
+  "hiroshima": {
+    "name": "Hiroshima", "center": [132.4553, 34.3853],
+    "bounds": [132.30, 34.22, 132.62, 34.55],
+    "grid": [9, 9], "gsim": "MorikawaFujiwara2013Crustal", "vs30": 760,
+    "z1pt4": 250,
+    "events": [{"id": "mw6.5", "magnitude": 6.5, "rake": 0, "dip": 90}]
+  },
+  "tokyo": {
+    "name": "Tokyo", "center": [139.6917, 35.6895],
+    "bounds": [139.45, 35.45, 139.95, 35.90],
+    "grid": [9, 9], "gsim": "MorikawaFujiwara2013Crustal", "vs30": 760,
+    "z1pt4": 250,
+    "events": [{"id": "mw7.3", "magnitude": 7.3, "rake": 90, "dip": 45}]
+  },
+  "istanbul": {
+    "name": "Istanbul", "center": [28.9784, 41.0082],
+    "bounds": [28.60, 40.75, 29.35, 41.30],
+    "grid": [9, 9], "gsim": "AkkarEtAlRjb2014", "vs30": 760,
+    "events": [{"id": "mw7.2", "magnitude": 7.2, "rake": 0, "dip": 90}]
+  }
+}

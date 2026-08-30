@@ -48,11 +48,11 @@ def summarize(result_path):
     return format_metrics(summarize_metrics(result_path))
 
 
-def _report(title, sections):
+def _report(title, sections, note=None):
     """``sections`` is an iterable of ``(label, [line, ...])`` pairs."""
     lines = [
         f"# {title}",
-        "# Deterministic synthetic ground-motion fields; illustrative, not calibrated.",
+        f"# {note or 'Deterministic synthetic ground-motion fields; illustrative, not calibrated.'}",
         "",
     ]
     for label, body in sections:
@@ -62,13 +62,13 @@ def _report(title, sections):
     return "\n".join(lines).rstrip() + "\n"
 
 
-def combined_report(title, entries):
+def combined_report(title, entries, note=None):
     """Build a multi-scenario summary.
 
     ``entries`` is an iterable of ``(label, result_csv_path)`` pairs; each becomes
     a ``## <label>`` section holding the :func:`summarize` block for that result.
     """
-    return _report(title, ((label, summarize(path)) for label, path in entries))
+    return _report(title, ((label, summarize(path)) for label, path in entries), note)
 
 
 _SUMMARY_KEYS = {
@@ -105,14 +105,14 @@ def parse_reference_summary(text):
     return {key: value for key, value in sections.items() if len(value) == len(_SUMMARY_KEYS)}
 
 
-def combined_report_from_metrics(title, entries):
+def combined_report_from_metrics(title, entries, note=None):
     """Like :func:`combined_report` but from already-computed metric dicts.
 
     ``entries`` is an iterable of ``(label, metrics_dict)`` pairs. Lets a caller
     that already ran :func:`summarize_metrics` (e.g. to fill the run registry)
     build the same text without reading each result CSV a second time.
     """
-    return _report(title, ((label, format_metrics(m)) for label, m in entries))
+    return _report(title, ((label, format_metrics(m)) for label, m in entries), note)
 
 
 def main():

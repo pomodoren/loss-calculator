@@ -103,7 +103,9 @@ def _sort_key(row):
 def _write(path, fields, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(
+            handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n"
+        )
         writer.writeheader()
         for row in sorted(rows, key=_sort_key):
             writer.writerow({key: row.get(key, "") for key in fields})
