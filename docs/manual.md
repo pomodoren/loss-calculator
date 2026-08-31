@@ -1,274 +1,309 @@
-# losscalculator
+# Loss Calculator reference manual
 
-This program computes the probabilities of occurrence (PoE) of damage states for real or scenario
-earthquakes, given a ground-motion field, an exposure model representing the assets in the
-region of interest and fragility functions that model the probability of exceeding defined
-damage states given a set of ground-motion values of a specific type.  
+Loss Calculator evaluates a scenario earthquake from four compatible inputs:
 
-## Terminology
+> hazard field + exposure model + resistance model + taxonomy mapping → damage or loss
 
-**Asset:**  
-An asset is something of value, which can include buildings and population. For example, an asset can include an individual building at a given location, or a number of buildings that are grouped and co-located at a single location and are classified with the same taxonomy. Please note that, due to probabilistic assessment of building types, each building’s structural types can be represented by a different asset with the respective frequency.  
+This is the technical reference shared by every example. For a guided workflow, start with
+[Practical Info](workshop/workshop.md). Andorra demonstrates the complete chain; Tokyo, Hiroshima
+and Istanbul currently demonstrate hazard and define the downstream data still needed.
 
-**Exposure model:**  
-A set of assets grouped together, according to their geographical location, taxonomy and value. Each line of the exposure model file represents information for an asset.  
+## Commands
 
-**Fragility function:**  
-The probability of exceeding a set of damage states, given a set of ground-motion values of a specific type. These functions are defined in csv files.  
+The CLI provides three assessment types:
 
-**Ground-motion field:**  
-The geographic distribution of ground-motion values (of a real or scenario earthquake).  
+| Command | Resistance input | Exposure quantity | Result |
+| --- | --- | --- | --- |
+| `damage` | fragility functions | `number` | probability or expected count by damage state |
+| `buildingloss` | vulnerability, or fragility plus consequence | `structural` | expected structural loss |
+| `humanloss` | vulnerability, or fragility plus consequence | `night` | expected fatalities |
 
-**Damage states:**  
-Damage states describe some predefined types and extent of damage which structures can experience after an earthquake. The damage states used in this program are defined by the fragility functions. Often, these are _slight_, _moderate_, _extensive_ and _complete_. Please note that this program computes damage for only four damage states (probabilities of exceeding four damage states is calculated regardless of the damage states names in the fragility functions, but the result file header for the number of buildings of each damage states remain as: structural_no_damage, structural_slight, structural_moderate, structural_extensive and structural_complete)  
+Run the installed entry point or repository script:
 
-**Taxonomy:**  
-Schema used to classify assets. For buildings, the classification schema considers a number of attributes including lateral-load resisting system and the building’s material, height and year of construction. Please see the [GEM taxonomy](https://taxonomy.openquake.org/) for a good example.  
+```bash
+losscalculator --help
+python main.py --help
+```
 
-Definitions in this terminology section are taken from the `Glossary` section of the [OpenQuake documentation](https://docs.openquake.org/manuals/OpenQuake%20Manual%20%28latest%29.pdf).  
+The general form is:
 
-## Usage  
+```bash
+python main.py COMMAND \
+  --exposure EXPOSURE \
+  --ground-motion-field GROUND_MOTION \
+  --resistance-source RESISTANCE \
+  --taxonomy-map TAXONOMY_MAP \
+  --output-filepath OUTPUT \
+  --assessment-type ASSESSMENT_ID \
+  --hazard-source EVENT_NAME,earthquake
+```
 
-To run the program please call:  
+`COMMAND` is `damage`, `buildingloss`, or `humanloss`.
 
-`losscalculator damage [OPTIONS] -e filepath -f pathname (or -c pathname/searchpattern) -g filepath -t filepath -S string`  
+### Complete building-loss example
 
-or
+The Andorra risk example publishes the expanded command for each magnitude:
 
-`python3 main.py damage [OPTIONS] -e filepath -f pathname (or -c pathname/searchpattern) -g filepath -t filepath -S string`  
+```bash
+python main.py buildingloss \
+  -e docs/andorra/outputs/exposure.csv \
+  -g docs/andorra/outputs/ground_motion_mw7.csv \
+  -r data/andorra/vulnerability/vulnerability_structural.xml \
+  -t docs/andorra/outputs/taxonomy_mapping.csv \
+  -o build/andorra_mw7_loss.csv \
+  -S andorra_mw7_openquake \
+  -z AND_M7_openquake,earthquake
+```
 
-Please use   
-
-`losscalculator --help`   
-
-for information on how to use the program input options.  
-
-## Program input parameters
-
-### Required parameters 
-
-**`-e`, `--exposure=filepath`**  
-Defines the filepath to the database exposure model.  
-
-An exposure database can be created with `utils/preprocessor.py` using a CSV exposure model with the format given as the example below:
-
-    "id","lon","lat","taxonomy","number","structural","night","occupancy","admin_name","admin_ID","tile_id"
-    "GDE_Ind_65386",23.6317973417,38.063296952,"CR/LFINF+CDM/H:2",0.224973135611,401840.352396,0.0,"Ind","Aspropyrgos","GR_3515002","tile_1111111111"
-    "GDE_Com_940036",23.6319444444,38.0625,"CR/LDUAL+CDM/H:1/8.0",12.5,61.8328463283,0.0,"Com","Aspropyrgos","GR_3515002","tile_1111111111"
-Exposure items definition:  
-Please note that the assets of the region of interest can be presented differently in an exposure model. One way is to divide the region of interest into a grid and all the assets inside each tile will be represented by aggregated assets in the center of that tile. In the other way, all assets (buildings) will be given with their exact location (building centroid).  
-	
-    id:  
-    Unique ID for each asset in the exposure model. It can consist of both letters and numbers. The ID relates each asset in the exposure model to the respective entries in the results. IDs can be freely defined as long as they contain numbers, letters and `_` only.  
-    
-    lon:  
-    Longitude of the asset (centroid of either a building or a tile, depending on the exposure type) given in the WGS84 coordinate reference system (EPSG:4326).  
-    
-    lat:  
-    Latitude of the asset (centroid of either a building or a tile, depending on the exposure type) given in the WGS84 coordinate reference system (EPSG:4326).  
-    
-    taxonomy:  
-    Explained above in Section `Terminology`.
-
-    number:  
-    Number of buildings for the given asset (float). Due to the probabilistic assessment of building types, each building’s possible structural type is represented by a different asset with a respective frequency. Also, the distribution of aggregated exposure models to tiles can cause non-cardinal building numbers per tile.
-    
-    structural:  
-    Reconstruction cost of the asset in an undefined currency. The user needs to make sure that only one currency is used. 
-    
-    night:  
-    Number of people expected at night-time in the asset.  
-    
-    occupancy:  
-    Occupancy type of the asset. Common types are `industrial`, `commercial`, and `residential`, but other types are possible.
-    
-    admin_name:  
-    Name of the administrative unit of the asset location.  
-    
-    admin_ID:  
-    ID of the administrative unit of the asset location.  
-    
-    tile_id:
-    An ID with the prefix `tile_` (eg. tile_111111012) referring to the Quadtree tile in which the asset is located. For a building asset, the ID refers to the Quadtree tile in which the centroid of the buildings falls in.
-
-**`-f` `--fragility-file=filepath`**  
-Path to the XML fragility function file. Please note that if this option is used, the use of CSV fragility function files (`-c` option) is not possible.
-
-**`-c`, `--csv-directory=filesearchpattern`**
-Search pattern for fragility functions as CSV files (e.g. `pathname/*.csv`). Please note that if this option is used, the use of XML fragility function file (`-f` option) is not possible.
-
-A CSV fragility-function file example extract:  
-
-	PGA,0.050000 ,0.052179 ,0.054454 ,0.056827 ,... ,3.271841 ,3.414451
-	slight,0.000000 ,0.000000 ,0.000000 ,0.000000 ,... ,0.873138 ,0.887882
-	moderate,0.000000 ,0.000000 ,0.000000 ,0.000000 ,... ,0.440287 ,0.469610
-	extensive,0.000000 ,0.000000 ,0.000000 ,0.000000 ,... ,0.222803 ,0.245484
-	complete,0.000000 ,0.000000 ,0.000000 ,0.000000 ,... ,0.121331 ,0.136897
-
-In a fragility function, sets of probabilities of exceedance (one row per damage state) are defined for a set of ground-motion values (first row).
-Each fragility function can be defined based on any ground-motion type such as `PGA`, `SA(0.3)`, `SA(0.6)`, `SA(1.0)` etc. 
-
-**`-t` `--taxonomy-map=filepath`**  
-Path to the file that maps taxonomies to their relevant fragility-function names.  
-
-File example extract:  
-	
-	taxonomy,fragility_function_name  
-	CR/LDUAL+CDM/HBET:6-/11.0,CR_LDUAL-DUM_H6  
-	CR/LDUAL+CDM/HBET:6-/5.0,CR_LDUAL-DUL_H6  
-	...  
-	CR/LDUAL+CDM/HBET:6-/SOS/11.0,CR_LDUAL-DUL_H6  
-
-**`-g` `--ground-motion-field=filepath`**  
-Path to the file that contains the ground-motion field.  
-
-The ground-motion field needs to include values for all ground-motion types present in all fragility functions used for a computation.  
-
-File example extract:  
-
-	lon,lat,gmv_PGA,gmv_SA(0.3),gmv_SA(0.6),gmv_SA(1.0)  
-	23.62917,38.06528,0.1291617,0.2559737,0.1626296,0.08834055  
-	...  
-	23.63472,38.05972,0.1246124,0.2471472,0.1570672,0.08533953  
-
-The ground-motion values at asset locations are estimated through interpolation, thus the ground-motion field needs to extend further around the asset locations. 
-
-## Optional Parameters
-
-**`-h`, `--help`**  
-Provides information on the inputs and terminates the program.  
-
-**`-i`, `--interpolation-method={linear, nearest, cubic}`**  
-Defines the method for interpolating ground-motion values. Default is `linear`.  
-The ground-motion values are interpolated at the asset locations using the requested method.
-
-## Output
-
-The output file is the same input database exposure model file given by the option `-e`, filled with the damage data. Thus the structure of the output database does not change during a damage assessment. 
-Therefore, to see the tables and their fields for an output damage assessment database, please refer to the example extract of the `preprocessor` output at the end of this manual.
-    
-# Preprocessor
-
-This program imports an OpenQuake format CSV exposure model into a database for further use (damage calculation using the `losscalculator`).
-The `losscalculator` computes earthquake-related damage in a building-specific way. For a building-specific calculation, the exposure model needs to include both the geometries of tiles (As explained above in the section `-e` input, each asset in an exposure model can be represented either by their exact locations or in center of a tile.) and the buildings in addition to the data provided by
-an OpenQuake-compatible exposure model (An OpenQuake-compatible exposure model CSV file, with minimum information provided, has the headers: `id,lon,lat,taxonomy,number,structural,night,occupancy`). In fact, this program puts the geometries of both tiles and buildings together along with the OpenQuake-compatible exposure model information in a database format.  
-In addition to the `import` command (which use is explained above), the `preprocessor.py` provides an `export` command for exporting the database exposure model to a CSV file.  
-
-## Usage 
-
-To learn how to import an input CSV exposure model into a database, see
-`docs/examples/example_preprocessor/`.
-The same example also demonstrates exporting an exposure database to CSV.
+Use `make run-andorra-risk` for the maintained three-magnitude workflow.
 
 ## Program input parameters
 
-**`-i`, `--import-search-pattern`**: str, optional  
-Search pattern for the input CSV exposure model files (e.g. `*.csv`).  
-Each input CSV exposure model file should follow the format below:   
-`id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID,origin_id`   
-Where `origin_id` is a unique ID which enables us to trace an asset back to either the tile or the building it is originated from.
-Only required when using the `import` command.  
+Exposure, ground motion and resistance are validated immediately after parsing and are required
+for normal calculations, alongside the parser-required output and provenance identifiers.
 
-**`-d`, `--exposure-database`**: str, required  
-Defines the path to an exposure model database file.  
-When using the `import` command, it points to a file where the exposure database file is to be stored.  
-When using the `export` command, it points to an (existing) exposure database file to be exported into CSV format.
-The exported exposure model will have the header as below:  
-`id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID, tile_id,
-tile_geometry, building_id ,building_geometry`  
+## Required parameters
 
-**`-f`, `--field-name-osm-id`**: str, required
-Name of the field (of the table given as the `-t` input in which the data of the building GeoPackage file is stored) that contains the building IDs.
+### Assessment command
 
-**`-g`, `--building-geometries`**: str, optional  
-Defines the path to the GeoPackage file that contains the building geometries along with their OSM IDs.
-Only required if there are building assets in the `-i` input file (the input OpenQuake-compatible CSV exposure model file).  
+The positional command determines which model is loaded and which exposure quantity is weighted.
+A vulnerability XML cannot be used for `damage`; fragility without a consequence model cannot
+directly produce monetary or human loss.
 
-**`-o`, `--export-filepath`**: str, optional  
-Defines the path to a file, to which the database exposure model is exported in CSV format.
-The exported CSV exposure model file follows the format below:
-`id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID, tile_id,
-tile_geometry, building_id ,building_geometry`  
-Only required when using the `export` module.  
+### `-e`, `--exposure`
 
-**`-s`, `--spatialite-extension`**: str, optional  
-Defines the filepath of the Spatialite extension. (default: `mod_spatialite`)  
+Path to an exposure CSV or SpatiaLite database ending in `.csv`, `.sqlite`, or `.db`.
 
-**`-t`, `--table-name`**: str, required
-Name of the table with the building information in the building GeoPackage file.
+The current CSV contract requires:
 
-**`-w`** overwrite existing result file: optional  
-To overwrite an existing database exposure model file.
+| Column | Meaning |
+| --- | --- |
+| `id` | unique result-row identifier |
+| `id_1` | entity or location identifier used for aggregation |
+| `lon`, `lat` | WGS 84 coordinates (EPSG:4326) |
+| `taxonomy` | exposure taxonomy before optional mapping |
+| `number` | represented building count; fractional values are allowed |
+| `structural` | total structural value represented by the row |
+| `night` | people represented at night |
+| `occupancy` | building-use category |
 
-In order to use this program, please note that the input exposure model should be defined based on Quadtree tiles. 
+```csv
+id,id_1,lon,lat,taxonomy,number,structural,night,occupancy
+AND_1_1,1,1.491713,42.466001,CR/CDL+ERM/H:1/IND,0.004702,564.06,0.0288,IND
+```
+
+`structural` must use one documented currency and valuation basis. `night` must have a
+documented population concept and reference date. Neither is inferred by the calculator.
+
+For database input, the calculator copies the source database to the output before creating or
+updating calculation tables. The original is not modified.
+
+See the [exposure concept](workshop/exposure/index.md) and
+[Andorra exposure example](workshop/exposure/andorra_exposure.ipynb).
+
+### `-g`, `--ground-motion-field`
+
+Path to either an OpenQuake-style CSV, or a USGS ShakeMap HDF file when `--usgs-shakemap` is set.
+
+```csv
+lon,lat,gmv_PGA,gmv_SA(0.3),gmv_SA(0.6),gmv_SA(1.0)
+1.386296,42.393284,0.214179,0.421185,0.217922,0.110417
+```
+
+The field must cover exposure locations and supply every intensity measure required by mapped
+resistance functions. Ground motion is interpolated at asset locations; exposure outside the
+field's spatial hull is excluded.
+
+See the [hazard guide](workshop/hazard/index.md) and the four city hazard examples.
+
+### `-r`, `--resistance-source`
+
+Path to an NRML XML fragility/vulnerability model or a directory of CSV function files.
+
+`damage` loads fragility. `buildingloss` and `humanloss` load vulnerability unless
+`--consequence-file` is supplied, in which case fragility is combined with consequence.
+
+### `-o`, `--output-filepath`
+
+The extension must match the exposure:
+
+- CSV exposure → CSV output;
+- `.sqlite` exposure → `.sqlite` output;
+- `.db` exposure → `.db` output.
+
+A non-empty CSV output is rejected rather than overwritten. Database exposure is copied to the
+output, so use a different path from the source.
+
+### `-S`, `--assessment-type`
+
+A stable, descriptive calculation identifier, such as `andorra_mw7_openquake`. Use a unique
+identifier when multiple assessments are stored in one database.
+
+### `-z`, `--hazard-source`
+
+Event name and hazard type separated by a comma:
+
+```text
+AND_M7_openquake,earthquake
+```
+
+Keep it stable across reruns of the same hazard release and change it when the event or field
+changes.
+
+## Optional parameters
+
+### `-t`, `--taxonomy-map`
+
+CSV mapping from exposure taxonomy to resistance-function identifier:
+
+```csv
+taxonomy,conversion
+CR/CDL+ERM/H:4/RES,CR/LFINF/CDL+ERM/H:4/RES
+```
+
+If omitted, exposure taxonomies are passed directly to the resistance model. Mapping is a
+scientific decision: retain exact matches, fallbacks, confidence and review notes separately.
+
+### `-i`, `--interpolation-method`
+
+One of `linear` (default), `nearest`, or `cubic`. Validate the choice against field spacing,
+geometry and intended interpretation.
+
+### `-c`, `--consequence-file`
+
+CSV consequence model used with fragility to calculate building or human loss. It is not used when
+loss is supplied directly by vulnerability functions.
+
+### `-m`, `--intensity-type-map`
+
+CSV mapping between ground-motion intensity names and names used in resistance functions. Defaults
+cover consistently named IMTs such as `PGA`, `SA(0.3)`, `SA(0.6)`, and `SA(1.0)`.
+
+### `-u`, `--usgs-shakemap`
+
+Interpret the ground-motion input as USGS ShakeMap HDF. The converted field is also written as a
+neighbouring CSV.
+
+### `-a`, `--use-avg-sa`
+
+Only with `--usgs-shakemap`. Derives SA(1.5) and SA(2.0) using geometric means over interpolated
+spectral subperiods.
+
+### `-s`, `--spatialite-extension`
+
+Path or loadable name for SpatiaLite. Default: `mod_spatialite`. Relevant only to database
+exposure.
+
+### `-d`, `--debug`
+
+Enable verbose logging.
 
 ## Output
 
-### Using import command
+### CSV exposure
 
-The output using the `import` command is a database exposure model file with tables and their fields as below:  
+The output begins with comments recording command, hazard source, ground-motion file, exposure and
+resistance source. The result table follows.
 
-table_name (fieldname1, fieldname2, ...)
-`AssessmentSource` (id, name, method, comment)           
-`Asset` (entity_id, taxonomy_id, number, structural, night, occupancy)
-`Building` (osm_id, quadkey, occupancy, geom)
-`Damage` (assessment_id, damage_state_id, damage_probability)
-`DamageAssessment` (id, entity_id, assessment_source, date, comment)            
-`DamageState` (id, damage_scale_name, damage_state_name)
-`Entity` (id, quadkey, osm_id, geom, status)
-`GMField` (entity_id, gm_data_row)
-`Taxonomy` (id, taxonomy_string)
-`Tile` (quadkey, built_Area_size, built_up_ratio, completeness, geom)
+Loss commands retain exposure and interpolated intensity information and add `im_type`,
+`im_value`, and `loss_value`. Damage adds probabilities or expected values for the model's
+damage states.
 
-### Using export command
+```python
+import pandas as pd
 
-The output using the export command is a CSV exposure model file (OQ-compatible) exported from a database exposure model with headers as below:  
-`id,lon,lat,taxonomy,number,structural,night,occupancy,admin_name,admin_ID,tile_id,tile_geometry,building_id,building_geometry`  
-You can find the definition of each column of the header above, in the `-e` input parameter of the `losscalculator`.
+result = pd.read_csv("build/andorra_mw7_loss.csv", comment="#")
+```
+
+### Database exposure
+
+The copied database receives calculation metadata and impact ratios. Relevant tables include
+`AssessmentSource`, `ImpactRatio`, and existing exposure entity, asset and taxonomy tables.
+The legacy database workflow is demonstrated in the
+[tile example](legacy/example_tile/index.md).
+
+## Validate before calculating
+
+```bash
+python utils/check_data_sources.py \
+  --exposure path/to/exposure.csv \
+  --ground-motion path/to/ground_motion.csv \
+  --resistance path/to/vulnerability.xml \
+  --taxonomy-map path/to/taxonomy_mapping.csv
+```
+
+For bundled inputs:
+
+```bash
+make check-data-sources
+```
+
+Validation confirms structural compatibility. It does not establish scientific suitability, local
+calibration, valuation meaning, or completeness.
+
+## Preprocessor
+
+`utils/preprocessor.py` imports OpenQuake-style CSV exposure and optional building geometries
+into SpatiaLite, or exports a database to CSV.
+
+```bash
+python utils/preprocessor.py --help
+```
+
+Import:
+
+```bash
+python utils/preprocessor.py import \
+  --import-search-pattern 'path/to/exposure*.csv' \
+  --exposure-database build/exposure.db \
+  --building-geometries path/to/buildings.gpkg \
+  --table-name buildings \
+  --field-name-osm-id osm_id
+```
+
+Export:
+
+```bash
+python utils/preprocessor.py export \
+  --exposure-database build/exposure.db \
+  --export-filepath build/exposure.csv
+```
+
+Use `--overwrite` only when replacing the requested database is intentional. Historical examples
+are under [`docs/legacy/example_preprocessor/`](legacy/example_preprocessor/index.md).
+
+The Andorra SQLite database uses the newer exposure-share schema and is transformed by
+`utils/prepare_country_scenario.py`; it is not produced by this legacy preprocessor.
 
 ## API
 
-The loss-calculator comes with an http API based on [fastAPI](https://fastapi.tiangolo.com/). The API requires the
-environment variables:
+The FastAPI application in `losscalculator/api.py` supports scenario databases, damage reports
+and mission-planning integration:
 
- * `HOSTNAME_SHAKEMAP`: URL of the shakemap service (default: `https://shakemapi.openbuildingmap.org/`)
- * `LOSSCALCULATOR_DATA`: Path where loss-calculator data is located. In this directory, the configuration file is located
-   as well as all exposure models databases, taxonomy mappings CSV files and fragility XML files. 
- * `GDE_DATABASE`: Location of the initial exposure database. 
-
-Start the API on a console with:
 ```bash
 uvicorn losscalculator.api:app
 ```
 
-### API workflow
+Configuration includes:
 
-All functions referenced in this section can be found in `docs/examples/api-use/`.
+- `HOSTNAME_SHAKEMAP` — ShakeMap service URL;
+- `LOSSCALCULATOR_DATA` — calculator configuration and data directory;
+- `GDE_DATABASE` — initial exposure database.
 
-**Creating a first scenario**
+The API follows the database-oriented legacy workflow and is separate from the current city
+examples. See [the legacy API example](legacy/api-use/index.md).
 
-If an earthquake occurs, a QuakeML file should be created. This is used as input for the `losscalculator`. 
-To run the loss-calculator, a scenario needs to be created with the post request `create_scenario`. 
-Afterwards the scenario can be run in the `losscalculator` using `run_scenario`. They can also be combined using the
-function `create_and_run_scenario`. To retrieve the SpatiaLite database, `get_scenario_database` can be used. 
+## Reproducibility checklist
 
-**Updating a scenario**
+For every published run, retain:
 
-If the earthquake turned out to have different parameters, a new QuakeML can be uploaded with a new `assessment_source`,
-in the same scenario. This time, the scenario is not created but only run using `run_scenario`.
+1. exact exposure, resistance, mapping and hazard files;
+2. checksums and upstream source/version/licence records;
+3. the complete command and calculator version;
+4. assessment and hazard identifiers;
+5. interpolation and intensity-mapping choices;
+6. validation findings and reviewer decisions;
+7. unambiguous value currency/year and population concept;
+8. results and a small independently checkable summary.
 
-**Assessment reports**
-
-A damage assessment can be uploaded using the `create_damage_assessment_report` endpoint. The input is the scenario name,
-an assessment source name (e.g. '_damage assessment 23-06-2022_') and the damage assessment itself in JSON format. 
-
-**Mission planning**
-
-The API can also be used for mission planning. To update the mission planning of OSM buildings, 
-`update_mission_planning_status` should be used. The input is a status ID and a list of OSM IDs.
-The status IDs are: 0 for buildings not visited; 1 for buildings being visited and 2 for buildings 
-that are visited).
-
-### Running the API in a docker container
-
-The API can be hosted using the `Dockerfile` shipped at the repository root.
+The [Andorra reproduction guide](andorra/reproduction.md) implements this checklist.

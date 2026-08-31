@@ -1,0 +1,20 @@
+# Andorra synthetic structural-loss scenarios
+# Deterministic synthetic ground-motion fields; illustrative, not calibrated.
+
+## Mw 6
+Entity/function results: 46,182
+Exposed structural value: 788,571,584.22
+Scenario structural loss: 73,393,837.59
+Portfolio loss ratio: 9.3072%
+
+## Mw 7
+Entity/function results: 46,182
+Exposed structural value: 788,571,584.22
+Scenario structural loss: 117,705,926.57
+Portfolio loss ratio: 14.9265%
+
+## Mw 8
+Entity/function results: 46,182
+Exposed structural value: 788,571,584.22
+Scenario structural loss: 129,909,655.68
+Portfolio loss ratio: 16.4740%

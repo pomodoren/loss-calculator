@@ -1,0 +1,20 @@
+# Andorra OpenQuake structural-loss scenarios
+# OpenQuake 3.26.2 KothaEtAl2020Site median scenario fields; illustrative, not calibrated.
+
+## Mw 6
+Entity/function results: 58,879
+Exposed structural value: 694,247,569.16
+Scenario structural loss: 981,631.93
+Portfolio loss ratio: 0.1414%
+
+## Mw 7
+Entity/function results: 58,879
+Exposed structural value: 694,247,569.16
+Scenario structural loss: 8,053,735.91
+Portfolio loss ratio: 1.1601%
+
+## Mw 8
+Entity/function results: 58,879
+Exposed structural value: 694,247,569.16
+Scenario structural loss: 81,322,570.16
+Portfolio loss ratio: 11.7138%

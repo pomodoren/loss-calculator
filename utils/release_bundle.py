@@ -29,8 +29,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST_DIR = ROOT / "dist"
-REGISTRY_DIR = ROOT / "docs" / "examples" / "countries" / "registry"
-COUNTRIES_DIR = ROOT / "docs" / "examples" / "countries"
+REGISTRY_DIR = ROOT / "docs" / "workshop" / "hazard" / "registry"
+COUNTRIES_DIR = ROOT / "docs"
 
 # (archive directory, glob relative to the scenario folder). Order is the archive order.
 INPUT_GLOBS = [
@@ -129,7 +129,7 @@ def build(slug, scenario_dir, registry_dir, run_ids, dist_dir=DIST_DIR):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("slug", help="Scenario folder name under docs/examples/countries/")
+    parser.add_argument("slug", help="Scenario folder name under docs/")
     args = parser.parse_args()
 
     runs_csv = REGISTRY_DIR / "runs.csv"

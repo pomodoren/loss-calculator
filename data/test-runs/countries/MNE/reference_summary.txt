@@ -1,0 +1,21 @@
+# Montenegro synthetic structural-loss scenarios
+# Deterministic synthetic ground-motion fields; illustrative, not calibrated.
+
+## Mw 6
+Entity/function results: 1,685,456
+Exposed structural value: 11,579,312,877.73
+Scenario structural loss: 21,428,661.54
+Portfolio loss ratio: 0.1851%
+
+## Mw 7
+Entity/function results: 1,685,456
+Exposed structural value: 11,579,312,877.73
+Scenario structural loss: 42,150,604.18
+Portfolio loss ratio: 0.3640%
+
+## Mw 8
+Entity/function results: 1,685,456
+Exposed structural value: 11,579,312,877.73
+Scenario structural loss: 71,977,781.42
+Portfolio loss ratio: 0.6216%
+

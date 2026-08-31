@@ -3,6 +3,12 @@ site_description: Earthquake damage and loss calculation documentation
 repo_url: https://git.gfz-potsdam.de/dynamicexposure/globaldynamicexposure/loss-calculator
 docs_dir: docs
 
+plugins:
+  - search
+  - mkdocs-jupyter:
+      include_source: true
+      execute: false
+
 theme:
   name: material
   features:
@@ -28,52 +34,81 @@ theme:
 
 nav:
   - Home: index.md
-  - Getting started:
-      - Overview: getting-started.md
-      - Theory:
-          - Overview: theory/index.md
-          - Exposure: theory/exposure.md
-          - Vulnerability: theory/vulnerability.md
-          - Hazard: theory/hazard.md
-          - Risk: theory/risk.md
-          - Reference manual: manual.md
-  - Hazard Gen:
-      - Earthquake Gen:
-        - Overview: earthquake-gen/index.md
-        - Theory: earthquake-gen/theory.md
-        - Configure scenarios: earthquake-gen/configuration.md
-        - Generate and use fields: earthquake-gen/workflow.md
-        - Validate a scenario: earthquake-gen/validation.md
-        - Andorra building workshop: earthquake-gen/andorra-workshop.md
-      - Flood Gen:
-          - Deferred flood-risk plan: floods.md
-  - Examples:
-      - Overview: examples/index.md
-      - Andorra scenario:
-          - Overview: examples/countries/andorra/index.md
-          - Reproduce the processing chain: examples/countries/andorra/reproduction.md
-      - Baseline:
-        - Tile damage calculation: examples/example_tile/index.md
-        - Exposure preprocessor: examples/example_preprocessor/index.md
-        - API: examples/api-use/index.md
+  - Getting Started:
+      - Intro: getting-started.md
+      - Manual: manual.md
+      - Details:
+        - Theory: theory.md
+        - Earthquake Generation:
+            - Overview: workshop/hazard/index.md
+            - Configure scenarios: workshop/hazard/configuration.md
+            - Generate fields: workshop/hazard/workflow.md
+            - Validate scenarios: workshop/hazard/validation.md
+        - Legacy:
+            - Overview: legacy/index.md
+            - API notebook: legacy/api-use/API Example.ipynb
+  - Tools:
+      - Overview: tools/index.md
+      - PostGIS: tools/postgis.md
+      - GDE Libraries: tools/gde-libs.md
+      - Earthquake Gen: tools/earthquake-gen.md
+      - Loss Calculator: tools/loss-calculator.md
+      - Web Explorer: tools/web-explorer.md
+      - Building Exposure Plugin: tools/building-exposure-plugin.md
+  - Workshop:
+    - RUN: RUN.md
+    - Workflow: workshop/workshop.md
+    - Andorra — Complete Workflow: workshop/andorra_walkthrough.ipynb
+    - Faroe Islands — Complete Workflow: workshop/fro_walkthrough.ipynb
+    - Isle of Man — Complete Workflow: workshop/imn_walkthrough.ipynb
+    - Monaco — Complete Workflow: workshop/mco_walkthrough.ipynb
+
+    - Details:
+      - Andorra:
+          - Overview: cases/andorra/index.md
+          - 1. Exposure: workshop/exposure/andorra_exposure.ipynb
+          - 2. Vulnerability: workshop/vulnerability/andorra_vulnerability.ipynb
+          - 3. Hazard: workshop/hazard/andorra_hazard.ipynb
+          - 4. Risk: workshop/risk/andorra_risk.ipynb
+          - Full reproduction: andorra/reproduction.md
+          - Scenario exploration: workshop/risk/scenario_exploration.ipynb
+          - DRM exploration: workshop/risk/andorra_mw8_drm.ipynb
+      - Tokyo:
+          - Overview: cases/tokyo/index.md
+          - 1. Exposure: cases/tokyo/exposure.md
+          - 2. Vulnerability: cases/tokyo/vulnerability.md
+          - 3. Hazard: workshop/hazard/tokyo_hazard.ipynb
+          - 4. Risk: cases/tokyo/risk.md
+      - Hiroshima:
+          - Overview: cases/hiroshima/index.md
+          - 1. Exposure: cases/hiroshima/exposure.md
+          - 2. Vulnerability: cases/hiroshima/vulnerability.md
+          - 3. Hazard: workshop/hazard/hiroshima_hazard.ipynb
+          - 4. Risk: cases/hiroshima/risk.md
+      - Istanbul:
+          - Overview: cases/istanbul/index.md
+          - 1. Exposure: cases/istanbul/exposure.md
+          - 2. Vulnerability: cases/istanbul/vulnerability.md
+          - 3. Hazard: workshop/hazard/istanbul_hazard.ipynb
+          - 4. Risk: cases/istanbul/risk.md
+
   - About: about.md
 
 exclude_docs: |
-  examples/**/*.db
-  examples/**/*.sqlite
-  examples/**/*.gpkg
-  examples/**/*.ipynb
-  examples/**/*.json
-  examples/**/*.quakeml
-  examples/**/*.csv
-  examples/**/*.xml
-  examples/**/*.sh
-  examples/**/*.py
-  examples/**/*.txt
-  examples/**/.gitignore
-  examples/**/SOURCE.md
-  examples/**/README.md
-  examples/**/registry/*
+  **/*.db
+  **/*.sqlite
+  **/*.gpkg
+  **/*.json
+  **/*.quakeml
+  **/*.csv
+  **/*.xml
+  **/*.sh
+  **/*.py
+  **/*.txt
+  **/.gitignore
+  **/SOURCE.md
+  **/README.md
+  workshop/hazard/registry/*
 
 markdown_extensions:
   - admonition

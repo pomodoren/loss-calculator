@@ -1,3 +1,5 @@
+bugs.csv
+
 # --- Python ---
 __pycache__/
 *.py[cod]
@@ -47,6 +49,7 @@ docs/examples/scenario_exploration/*.executed.ipynb
 config.json
 
 # --- Andorra scenario data too large to track ---
+data/*/exposure/*.sqlite
 # The source exposure database and the bulky regenerated CSVs. The small tracked
 # reference artifacts under docs/examples/countries/*/outputs/
 # (ground_motion_mw*.csv, taxonomy_mapping.csv, asset_vulnerability.csv,
@@ -54,3 +57,9 @@ config.json
 docs/examples/countries/*/data/exposure.sqlite
 docs/examples/countries/*/outputs/exposure.csv
 docs/examples/countries/*/outputs/structural_loss_mw*.csv
+
+# --- Ad-hoc scenario runs (make process DIR=data/test-runs/countries) ---
+# Source databases and regenerated run artifacts are local working data.
+data/test-runs/countries/*.sqlite
+data/test-runs/countries/*/exposure.csv
+data/test-runs/countries/*/structural_loss_mw*.csv

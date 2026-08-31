@@ -45,12 +45,12 @@ def repo_root(pytestconfig) -> Path:
 
 @pytest.fixture(scope="session")
 def examples_dir(repo_root) -> Path:
-    return repo_root / "docs" / "examples"
+    return repo_root / "docs" / "legacy"
 
 
 @pytest.fixture(scope="session")
-def countries_dir(examples_dir) -> Path:
-    return examples_dir / "countries"
+def countries_dir(repo_root) -> Path:
+    return repo_root / "docs"
 
 
 # -------------------- tile example inputs -------------------- #
@@ -98,7 +98,7 @@ def country_dir(countries_dir, country_slug) -> Path:
 
 @pytest.fixture
 def country_vulnerability_xml(country_dir) -> Path:
-    return country_dir / "data" / "vulnerability_structural.xml"
+    return country_dir.parents[1] / "data" / country_dir.name / "vulnerability" / "vulnerability_structural.xml"
 
 
 @pytest.fixture
@@ -109,7 +109,7 @@ def country_reference_summary(country_dir) -> Path:
 @pytest.fixture(scope="session")
 def andorra_vulnerability_xml(countries_dir) -> Path:
     """Non-parametrised handle for tests that assert on specific Andorra functions."""
-    return countries_dir / "andorra" / "data" / "vulnerability_structural.xml"
+    return countries_dir.parent / "data" / "andorra" / "vulnerability" / "vulnerability_structural.xml"
 
 
 @pytest.fixture(scope="session")
@@ -119,7 +119,7 @@ def andorra_exposure_db(countries_dir) -> Path:
     Skips the test when absent so a fresh checkout still passes; regenerate its
     inputs with ``make run-andorra-risk``.
     """
-    path = countries_dir / "andorra" / "data" / "exposure.sqlite"
+    path = countries_dir.parent / "data" / "andorra" / "exposure" / "exposure.sqlite"
     if not path.is_file():
         pytest.skip("Andorra exposure.sqlite is git-ignored; run `make run-andorra-risk`")
     return path

@@ -1,0 +1,21 @@
+# FRO synthetic structural-loss scenarios
+# Deterministic synthetic ground-motion fields; illustrative, not calibrated.
+
+## Mw 6
+Entity/function results: 150,479
+Exposed structural value: 1,229,941,907.01
+Scenario structural loss: 13,161,774.23
+Portfolio loss ratio: 1.0701%
+
+## Mw 7
+Entity/function results: 150,479
+Exposed structural value: 1,229,941,907.01
+Scenario structural loss: 27,308,019.48
+Portfolio loss ratio: 2.2203%
+
+## Mw 8
+Entity/function results: 150,479
+Exposed structural value: 1,229,941,907.01
+Scenario structural loss: 46,739,509.00
+Portfolio loss ratio: 3.8001%
+

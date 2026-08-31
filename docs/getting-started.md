@@ -1,4 +1,4 @@
-# Getting started
+# Intro
 
 ## Requirements
 
@@ -52,8 +52,8 @@ The other three inputs are chosen **to match that exposure model**:
 - the **taxonomy map** is the bridge: one row per exposure taxonomy string to a
   function id.
 
-See [Theory: Exposure](theory/exposure.md) for the modelling concepts and
-[Earthquake Gen](earthquake-gen/index.md) for generating a hazard field sized to a
+See [Exposure](workshop/exposure/index.md) for the modelling concepts and
+[Earthquake hazard](workshop/hazard/index.md) for generating a hazard field sized to a
 given exposure model.
 
 ## Understand the inputs
@@ -66,11 +66,11 @@ A calculation needs:
 4. usually, a taxonomy mapping CSV that connects exposure taxonomies to function IDs;
 5. unique assessment and hazard source names so results remain traceable.
 
-Read the [Theory](theory/index.md) pages for how these sources relate.
+Read the [workshop overview](workshop/workshop.md) for how these sources relate.
 
 ## Validate the bundled sources
 
-The tile example ships its sources in the repository. The Andorra example expects an exposure-share database at `docs/examples/countries/andorra/data/exposure.sqlite` (git-ignored; see the [scenario page](examples/countries/andorra/index.md)). With the Andorra database in place, validate both without changing any database:
+The tile example ships its sources in the repository. The Andorra example expects an exposure-share database at `data/andorra/exposure/exposure.sqlite` (git-ignored; see the [scenario page](andorra/index.md)). With the Andorra database in place, validate both without changing any database:
 
 ```bash
 make check-data-sources
@@ -129,10 +129,10 @@ The equivalent command is:
 
 ```bash
 python3 main.py damage \
-  --exposure docs/examples/example_tile/preprocessing/reference_exposure_tile.db \
-  --ground-motion-field docs/examples/example_tile/damage_calculation/data/ground_motion_field.csv \
-  --resistance-source docs/examples/example_tile/damage_calculation/data/fragility_ESRM20_various_IM.xml \
-  --taxonomy-map docs/examples/example_tile/damage_calculation/data/esrm20_exposure_vulnerability_mapping.csv \
+  --exposure docs/legacy/example_tile/preprocessing/reference_exposure_tile.db \
+  --ground-motion-field docs/legacy/example_tile/damage_calculation/data/ground_motion_field.csv \
+  --resistance-source docs/legacy/example_tile/damage_calculation/data/fragility_ESRM20_various_IM.xml \
+  --taxonomy-map docs/legacy/example_tile/damage_calculation/data/esrm20_exposure_vulnerability_mapping.csv \
   --output-filepath build/example_tile_damage.db \
   --assessment-type my_first_assessment \
   --hazard-source 'Example_tile_M0_2025.01.01,earthquake'

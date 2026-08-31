@@ -6,8 +6,8 @@ LOSS_CALCULATOR ?= $(PYTHON) main.py
 MKDOCS ?= $(PYTHON) -m mkdocs
 OPENQUAKE ?= .venv-openquake/bin/oq
 
-EXAMPLE_DIR := docs/examples/example_tile/damage_calculation
-EXPOSURE ?= docs/examples/example_tile/preprocessing/reference_exposure_tile.db
+EXAMPLE_DIR := docs/legacy/example_tile/damage_calculation
+EXPOSURE ?= docs/legacy/example_tile/preprocessing/reference_exposure_tile.db
 GROUND_MOTION ?= $(EXAMPLE_DIR)/data/ground_motion_field.csv
 RESISTANCE ?= $(EXAMPLE_DIR)/data/fragility_ESRM20_various_IM.xml
 TAXONOMY_MAP ?= $(EXAMPLE_DIR)/data/esrm20_exposure_vulnerability_mapping.csv
@@ -15,22 +15,23 @@ OUTPUT ?= build/example_tile_damage.db
 ASSESSMENT_SOURCE ?= make_example_$(shell date +%Y%m%d_%H%M%S)
 HAZARD_SOURCE ?= Example_tile_M0_2025.01.01,earthquake
 
-# The Andorra scenario lives under docs/examples/countries/andorra/. The source
-# exposure.sqlite is git-ignored; drop it in place before running these targets.
-COUNTRIES_DIR := docs/examples/countries
-AND_EXPOSURE ?= $(COUNTRIES_DIR)/andorra/data/exposure.sqlite
-ANDORRA_OUTPUTS := $(COUNTRIES_DIR)/andorra/outputs
+# Shared case inputs live under data/<case>/; generated results stay under docs/<case>/outputs/.
+COUNTRIES_DIR := docs
+AND_EXPOSURE ?= data/andorra/exposure/exposure.sqlite
+AND_VULNERABILITY ?= data/andorra/vulnerability/vulnerability_structural.xml
+ANDORRA_HAZARD := data/andorra/hazard
+ANDORRA_OUTPUTS := docs/andorra/outputs
 # The scenario runs at Mw 6, 7 and 8; pick which one import-andorra-risk loads.
 ANDORRA_IMPORT_MW ?= 7
 
 .PHONY: check check-code check-data-sources test format run example-andorra \
-	run-andorra-risk scenario-registry andorra-release import-andorra-risk \
+	process run-andorra-risk scenario-registry andorra-release import-andorra-risk \
 	plot-andorra-sources scenario-report openquake-check andorra-openquake-hazard \
 	earthquake-prepare earthquake-generate earthquake-validate-plots andorra-reproduce \
-	andorra-fault-scenario andorra-workshop-plots web-serve docs docs-serve clean-example
+	andorra-fault-scenario andorra-workshop-plots web-up web-bootstrap web-status web-logs \
+	web-down web-serve docs docs-serve clean-example
 
 SCENARIO_DIAGNOSTICS ?= build/scenario-diagnostics
-SCENARIO_NOTEBOOK := docs/examples/scenario_exploration/scenario_exploration.ipynb
 
 check: check-code test check-data-sources
 
@@ -58,7 +59,7 @@ plot-andorra-sources:
 		--ground-motion "$(ANDORRA_OUTPUTS)/ground_motion_mw6.csv" \
 		--ground-motion "$(ANDORRA_OUTPUTS)/ground_motion_mw7.csv" \
 		--ground-motion "$(ANDORRA_OUTPUTS)/ground_motion_mw8.csv" \
-		--vulnerability "$(COUNTRIES_DIR)/andorra/data/vulnerability_structural.xml" \
+		--vulnerability "$(AND_VULNERABILITY)" \
 		--taxonomy-map "$(ANDORRA_OUTPUTS)/taxonomy_mapping.csv" \
 		--runs-csv "$(COUNTRIES_DIR)/registry/runs.csv" \
 		--out "$(SCENARIO_DIAGNOSTICS)"
@@ -86,14 +87,14 @@ earthquake-generate: openquake-check
 earthquake-validate-plots:
 	MPLCONFIGDIR=/tmp/earthquake-gen-mpl $(PYTHON) earthquake-gen/plot_validation.py \
 		--input earthquake-gen/outputs \
-		--output docs/earthquake-gen/images
+		--output docs/workshop/hazard/images
 
 andorra-workshop-plots:
 	MPLCONFIGDIR=/tmp/earthquake-gen-mpl $(PYTHON) earthquake-gen/plot_andorra_workshop.py \
 		--ground-motion earthquake-gen/outputs/andorra/ground_motion_fault-mw7.csv \
 		--loss build/andorra-fault-mw7-loss.csv \
 		--rupture earthquake-gen/scenarios/andorra/rupture_fault-mw7.xml \
-		--output docs/earthquake-gen/images
+		--output docs/workshop/hazard/images
 
 # Run only Andorra's mapped-fault Mw 7 case, validate its inputs, calculate
 # asset-level structural loss, and refresh the workshop figures.
@@ -102,13 +103,13 @@ andorra-fault-scenario: openquake-check
 	$(PYTHON) utils/check_data_sources.py \
 		--exposure "$(ANDORRA_OUTPUTS)/exposure.csv" \
 		--ground-motion earthquake-gen/outputs/andorra/ground_motion_fault-mw7.csv \
-		--resistance "$(COUNTRIES_DIR)/andorra/data/vulnerability_structural.xml" \
+		--resistance "$(AND_VULNERABILITY)" \
 		--taxonomy-map "$(ANDORRA_OUTPUTS)/taxonomy_mapping.csv"
 	mkdir -p build
 	$(LOSS_CALCULATOR) buildingloss \
 		--exposure "$(ANDORRA_OUTPUTS)/exposure.csv" \
 		--ground-motion-field earthquake-gen/outputs/andorra/ground_motion_fault-mw7.csv \
-		--resistance-source "$(COUNTRIES_DIR)/andorra/data/vulnerability_structural.xml" \
+		--resistance-source "$(AND_VULNERABILITY)" \
 		--taxonomy-map "$(ANDORRA_OUTPUTS)/taxonomy_mapping.csv" \
 		--output-filepath build/andorra-fault-mw7-loss.csv \
 		--assessment-type andorra_fault_mw7_openquake \
@@ -118,11 +119,11 @@ andorra-fault-scenario: openquake-check
 andorra-openquake-hazard: openquake-check
 	$(PYTHON) earthquake-gen/run.py andorra --oq "$(OPENQUAKE)"
 	cp earthquake-gen/outputs/andorra/ground_motion_mw6.csv \
-		earthquake-gen/outputs/andorra/ground_motion_mw6.metadata.json "$(ANDORRA_OUTPUTS)"
+		earthquake-gen/outputs/andorra/ground_motion_mw6.metadata.json "$(ANDORRA_HAZARD)"
 	cp earthquake-gen/outputs/andorra/ground_motion_mw7.csv \
-		earthquake-gen/outputs/andorra/ground_motion_mw7.metadata.json "$(ANDORRA_OUTPUTS)"
+		earthquake-gen/outputs/andorra/ground_motion_mw7.metadata.json "$(ANDORRA_HAZARD)"
 	cp earthquake-gen/outputs/andorra/ground_motion_mw8.csv \
-		earthquake-gen/outputs/andorra/ground_motion_mw8.metadata.json "$(ANDORRA_OUTPUTS)"
+		earthquake-gen/outputs/andorra/ground_motion_mw8.metadata.json "$(ANDORRA_HAZARD)"
 
 andorra-reproduce: check-data-sources andorra-openquake-hazard run-andorra-risk scenario-report
 
@@ -146,7 +147,16 @@ example-andorra:
 run-andorra-risk:
 	$(PYTHON) utils/run_country_examples.py andorra
 
-# Rebuild docs/examples/countries/registry/{runs,results}.csv (and the release
+# Generic scenario driver. DIR is either a single scenario folder that holds
+# data/exposure.sqlite, or a batch folder of *.sqlite databases. Runs
+# prepare -> check (advisory) -> buildingloss -> summary and writes the data and
+# results next to the inputs. Touches no tracked catalogue or run registry.
+#   make process DIR=data/test-runs/countries
+DIR ?= data/test-runs/countries
+process:
+	PYTHON="$(PYTHON)" bash utils/run_scenarios.sh "$(DIR)"
+
+# Rebuild docs/workshop/hazard/registry/{runs,results}.csv (and the release
 # zip) from the outputs and reference summary already on disk, without re-running
 # the calculator.
 scenario-registry:
@@ -170,8 +180,23 @@ import-andorra-risk: run-andorra-risk
 		--vulnerability-source \
 		"GEM Global Vulnerability Model, Europe/Andorra, downloaded 2026-08-29"
 
+web-up:
+	$(MAKE) -C web up
+
+web-bootstrap:
+	$(MAKE) -C web bootstrap TARGET=compose
+
+web-status:
+	$(MAKE) -C web ps
+
+web-logs:
+	$(MAKE) -C web logs
+
+web-down:
+	$(MAKE) -C web down
+
 web-serve:
-	cd oxm-web && $(PYTHON) -m oxm_web
+	$(MAKE) -C web web TARGET=compose
 
 docs:
 	$(MKDOCS) build --strict

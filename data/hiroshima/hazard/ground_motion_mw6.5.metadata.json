@@ -1,0 +1,32 @@
+{
+  "hazard": {
+    "engine": "OpenQuake Engine",
+    "description": "Scenario ground-motion field exported by OpenQuake",
+    "gmf_export": "/home/pomodoro/Desktop/experimental/loss-calculator/earthquake-gen/scenarios/hiroshima/exports/mw6.5/gmf-data_1.csv",
+    "site_mesh_export": "/home/pomodoro/Desktop/experimental/loss-calculator/earthquake-gen/scenarios/hiroshima/exports/mw6.5/sitemesh_1.csv",
+    "event_id": "0",
+    "realization": null,
+    "intensity_measure_types": [
+      "PGA",
+      "SA(0.3)",
+      "SA(0.6)",
+      "SA(1.0)"
+    ],
+    "site_count": 81,
+    "scenario": "hiroshima",
+    "scenario_name": "Hiroshima",
+    "event": "mw6.5",
+    "magnitude": 6.5,
+    "rake": 0,
+    "dip": 90,
+    "nominal_center": [
+      132.4553,
+      34.3853
+    ],
+    "gsim": "MorikawaFujiwara2013Crustal",
+    "vs30_m_per_s": 760,
+    "z1pt4_m": 250,
+    "source_config": "earthquake-gen/scenarios.json",
+    "status": "illustrative hypothetical stress test; not calibrated"
+  }
+}

@@ -34,7 +34,7 @@ from nbconvert import HTMLExporter
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_NOTEBOOK = (
-    REPO / "docs" / "examples" / "scenario_exploration" / "scenario_exploration.ipynb"
+    REPO / "docs" / "workshop" / "risk" / "scenario_exploration.ipynb"
 )
 
 

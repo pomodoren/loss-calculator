@@ -1,0 +1,32 @@
+{
+  "hazard": {
+    "engine": "OpenQuake Engine",
+    "description": "Scenario ground-motion field exported by OpenQuake",
+    "gmf_export": "/home/pomodoro/Desktop/experimental/loss-calculator/earthquake-gen/scenarios/tokyo/exports/mw7.3/gmf-data_2.csv",
+    "site_mesh_export": "/home/pomodoro/Desktop/experimental/loss-calculator/earthquake-gen/scenarios/tokyo/exports/mw7.3/sitemesh_2.csv",
+    "event_id": "0",
+    "realization": null,
+    "intensity_measure_types": [
+      "PGA",
+      "SA(0.3)",
+      "SA(0.6)",
+      "SA(1.0)"
+    ],
+    "site_count": 81,
+    "scenario": "tokyo",
+    "scenario_name": "Tokyo",
+    "event": "mw7.3",
+    "magnitude": 7.3,
+    "rake": 90,
+    "dip": 45,
+    "nominal_center": [
+      139.6917,
+      35.6895
+    ],
+    "gsim": "MorikawaFujiwara2013Crustal",
+    "vs30_m_per_s": 760,
+    "z1pt4_m": 250,
+    "source_config": "earthquake-gen/scenarios.json",
+    "status": "illustrative hypothetical stress test; not calibrated"
+  }
+}

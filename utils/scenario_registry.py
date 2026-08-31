@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A small CSV registry of loss-calculator runs, for comparing scenarios later.
 
-Two flat files live side by side under ``docs/examples/countries/registry/``:
+Two flat files live side by side under ``docs/workshop/hazard/registry/``:
 
 ``runs.csv``
     One row per ``(scenario, magnitude)`` run: the annotations (slug, ISO 3166
@@ -26,7 +26,7 @@ import csv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY_DIR = ROOT / "docs" / "examples" / "countries" / "registry"
+REGISTRY_DIR = ROOT / "docs" / "workshop" / "hazard" / "registry"
 
 RUNS_FILE = "runs.csv"
 RESULTS_FILE = "results.csv"

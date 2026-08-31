@@ -26,7 +26,7 @@ from losscalculator.api import app
 client = TestClient(app)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-EXAMPLE_QUAKEML = REPO_ROOT / "docs/examples/api-use/athens.quakeml"
+EXAMPLE_QUAKEML = REPO_ROOT / "docs/legacy/api-use/athens.quakeml"
 
 
 def test_get_scenarios_returns_mapping():

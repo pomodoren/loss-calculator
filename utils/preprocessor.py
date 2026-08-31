@@ -69,8 +69,8 @@ To overwrite an existing exposure model file.
 
 How to execute:
 ---------------
-Please check out `docs/examples/example_preprocessor/import/run_preprocessor_import.sh`
-and `docs/examples/example_preprocessor/export/run_preprocessor_export.sh` for examples
+Please check out `docs/legacy/example_preprocessor/import/run_preprocessor_import.sh`
+and `docs/legacy/example_preprocessor/export/run_preprocessor_export.sh` for examples
 on how to run the `import` and `export` commands of the `preprocessor`, respectively.
 """
 

@@ -1,0 +1,21 @@
+# IMN synthetic structural-loss scenarios
+# Deterministic synthetic ground-motion fields; illustrative, not calibrated.
+
+## Mw 6
+Entity/function results: 171,984
+Exposed structural value: 3,937,444,159.62
+Scenario structural loss: 171,172,293.87
+Portfolio loss ratio: 4.3473%
+
+## Mw 7
+Entity/function results: 171,984
+Exposed structural value: 3,937,444,159.62
+Scenario structural loss: 343,484,612.26
+Portfolio loss ratio: 8.7235%
+
+## Mw 8
+Entity/function results: 171,984
+Exposed structural value: 3,937,444,159.62
+Scenario structural loss: 509,226,797.84
+Portfolio loss ratio: 12.9329%
+

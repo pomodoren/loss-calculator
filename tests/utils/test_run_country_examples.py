@@ -37,9 +37,7 @@ def test_countries_table_matches_folders_on_disk():
     # A scenario folder is one with an index.md; `registry/` holds the run
     # registry CSVs, not a scenario.
     on_disk = {
-        p.name
-        for p in (REPO_ROOT / "docs/examples/countries").iterdir()
-        if p.is_dir() and (p / "index.md").is_file()
+        slug for slug in EXPECTED_ISO3 if (REPO_ROOT / "docs" / slug / "index.md").is_file()
     }
     assert set(rce.COUNTRIES) == on_disk
 
@@ -56,9 +54,9 @@ def test_only_andorra_overrides_the_epicentre():
 
 
 def test_country_dir_has_tracked_inputs(country_slug):
-    base = rce.country_dir(country_slug)
-    assert (base / "data" / "vulnerability_structural.xml").is_file()
-    assert (base / "data" / "SOURCE.md").is_file()
+    base = REPO_ROOT / "data" / country_slug / "vulnerability"
+    assert (base / "vulnerability_structural.xml").is_file()
+    assert (base / "SOURCE.md").is_file()
 
 
 def test_help_runs():
@@ -129,15 +127,19 @@ def test_reference_summary_loss_does_not_shrink_with_magnitude(country_reference
 
 def test_reference_outputs_present(country_slug):
     outputs = rce.country_dir(country_slug) / "outputs"
-    expected = [
+    hazard = rce.ROOT / "data" / country_slug / "hazard"
+    for name in [
         "ground_motion_mw6.csv",
         "ground_motion_mw7.csv",
         "ground_motion_mw8.csv",
+    ]:
+        assert (hazard / name).is_file(), name
+
+    for name in [
         "taxonomy_mapping.csv",
         "asset_vulnerability.csv",
         "reference_summary.txt",
-    ]
-    for name in expected:
+    ]:
         assert (outputs / name).is_file(), name
 
 

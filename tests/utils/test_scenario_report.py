@@ -22,7 +22,8 @@ import scenario_report as sr
 
 VULNERABILITY_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <nrml xmlns="http://openquake.org/xmlns/nrml/0.5">
-<vulnerabilityModel id="vulnerability_model" assetCategory="buildings" lossCategory="structural">
+<vulnerabilityModel id="vulnerability_model"
+assetCategory="buildings" lossCategory="structural">
 <vulnerabilityFunction id="CR/LFM/CDL+ERL/H:1/RES" dist="LN">
 <imls imt="PGA"> 0.1 0.5 1.0 2.0 </imls>
 <meanLRs> 0.0 0.2 0.6 0.9 </meanLRs>

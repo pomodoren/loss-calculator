@@ -1,0 +1,4 @@
+run_id,slug,iso3,country,magnitude,entity_function_results,exposed_structural_value,scenario_structural_loss,portfolio_loss_ratio,loss_ratio_pct,currency
+andorra_mw6,andorra,AND,Andorra,6,46182,788571584.22,73393837.59,0.09307200,9.3072,unspecified
+andorra_mw7,andorra,AND,Andorra,7,46182,788571584.22,117705926.57,0.14926500,14.9265,unspecified
+andorra_mw8,andorra,AND,Andorra,8,46182,788571584.22,129909655.68,0.16474000,16.4740,unspecified

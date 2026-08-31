@@ -12,8 +12,8 @@ The command-line interface supports three assessments:
 
 ## Documentation map
 
-- [Getting started](getting-started.md) covers installation, input validation, and a complete example run.
-- [Theory](theory/index.md) explains exposure, vulnerability, hazard, and risk in the context of this software.
-- `docs/examples/` contains runnable workflows and their input data.
+- **Practical Info** covers installation, the shared workflow, modelling concepts, validation and the reference manual.
+- **Andorra**, **Tokyo**, **Hiroshima** and **Istanbul** each follow the same Exposure → Vulnerability → Hazard → Risk sequence.
+- `docs/workshop/` contains the organized workshop and published notebooks; `docs/legacy/` retains the older runnable examples.
 - [Reference manual](manual.md) documents detailed inputs, outputs, preprocessing, and the API.
 - [About](about.md) describes the project, its scope, and license.

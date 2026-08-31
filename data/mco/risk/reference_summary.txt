@@ -1,0 +1,21 @@
+# MCO synthetic structural-loss scenarios
+# Deterministic synthetic ground-motion fields; illustrative, not calibrated.
+
+## Mw 6
+Entity/function results: 4,090
+Exposed structural value: 2,135,660,971.50
+Scenario structural loss: 257,158,303.43
+Portfolio loss ratio: 12.0412%
+
+## Mw 7
+Entity/function results: 4,090
+Exposed structural value: 2,135,660,971.50
+Scenario structural loss: 355,809,031.32
+Portfolio loss ratio: 16.6604%
+
+## Mw 8
+Entity/function results: 4,090
+Exposed structural value: 2,135,660,971.50
+Scenario structural loss: 355,809,031.32
+Portfolio loss ratio: 16.6604%
+

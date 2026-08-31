@@ -21,7 +21,7 @@ from setuptools import setup, find_packages
 
 tests_require = ["pytest"]
 linters_require = ["black", "pylint", "flake8", "pytest"]
-docs_require = ["mkdocs-material>=9.5,<10"]
+docs_require = ["mkdocs-material>=9.5,<10", "mkdocs-jupyter>=0.25,<0.26"]
 
 setup(
     name="losscalculator",
